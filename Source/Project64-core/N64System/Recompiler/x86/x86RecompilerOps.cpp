@@ -9629,12 +9629,16 @@ void CX86RecompilerOps::OverflowDelaySlot(bool TestTimer)
     {
         m_Assembler.MoveVariableToX86reg(asmjit::x86::ecx, &g_System->m_JumpToLocation, "System::m_JumpToLocation");
         m_Assembler.MoveX86regToVariable(&m_Reg.m_PROGRAM_COUNTER, "PROGRAM_COUNTER", asmjit::x86::ecx);
+        m_Assembler.MoveVariableToX86reg(asmjit::x86::ecx, ((uint8_t *)&g_System->m_JumpToLocation) + 4, "System::m_JumpToLocation + 4");
+        m_Assembler.MoveX86regToVariable(((uint8_t *)&m_Reg.m_PROGRAM_COUNTER) + 4, "PROGRAM_COUNTER + 4", asmjit::x86::ecx);
         m_Assembler.MoveVariableToX86reg(asmjit::x86::ecx, &g_System->m_JumpDelayLocation, "System::JumpDelayLocation");
         m_Assembler.MoveX86regToVariable(&g_System->m_JumpToLocation, "System::m_JumpToLocation", asmjit::x86::ecx);
+        m_Assembler.MoveVariableToX86reg(asmjit::x86::ecx, ((uint8_t *)&g_System->m_JumpDelayLocation) + 4, "System::JumpDelayLocation + 4");
+        m_Assembler.MoveX86regToVariable(((uint8_t *)&g_System->m_JumpToLocation) + 4, "System::m_JumpToLocation + 4", asmjit::x86::ecx);
     }
     else
     {
-        m_Assembler.MoveConstToVariable(&m_Reg.m_PROGRAM_COUNTER, "PROGRAM_COUNTER", m_CompilePC + 4);
+        m_Assembler.MoveConst64ToVariable(&m_Reg.m_PROGRAM_COUNTER, "PROGRAM_COUNTER", (int32_t)(m_CompilePC + 4));
     }
     m_Assembler.MoveConstToVariable(&g_System->m_PipelineStage, "System->m_PipelineStage", PIPELINE_STAGE_JUMP);
     if (g_SyncSystem)
