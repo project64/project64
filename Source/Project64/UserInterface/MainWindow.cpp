@@ -615,7 +615,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
         // Record class for future usage
         LPCREATESTRUCT lpcs = (LPCREATESTRUCT)lParam;
         CMainGui * _this = (CMainGui *)lpcs->lpCreateParams;
-        SetProp(hWnd, L"Class", _this);
+        SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)_this);
 
         _this->m_hMainWindow = hWnd;
         _this->CreateStatusBar();
@@ -638,7 +638,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
         case SC_SCREENSAVE:
         case SC_MONITORPOWER:
         {
-            CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+            CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
             if (_this && _this->bCPURunning() && !g_Settings->LoadBool(GameRunning_CPU_Paused) && UISettingsLoadBool(Setting_DisableScrSaver))
             {
                 return 0;
@@ -647,7 +647,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
         break;
         case SC_MAXIMIZE:
         {
-            CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+            CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
             if (_this)
             {
                 if (_this->RomBrowserVisible())
@@ -662,7 +662,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
         break;
     case WM_MOVE:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 
         if (!_this->m_bMainWindow || !_this->m_Created || _this->m_AttachingMenu || _this->m_MakingVisible || IsIconic(hWnd) || _this->ShowingRomBrowser())
         {
@@ -712,14 +712,14 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
         if (wParam == Timer_SetWindowPos)
         {
             KillTimer(hWnd, Timer_SetWindowPos);
-            CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+            CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
             _this->SaveWindowLoc();
             break;
         }
         break;
     case WM_SIZE:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         if (_this)
         {
             _this->Resize(wParam, LOWORD(lParam), HIWORD(lParam));
@@ -746,7 +746,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     break;
     case WM_NOTIFY:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         if (_this == nullptr || !_this->RomBrowserVisible() || !_this->RomListNotify(wParam, lParam))
         {
             return DefWindowProc(hWnd, uMsg, wParam, lParam);
@@ -755,7 +755,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     break;
     case WM_DRAWITEM:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         if (_this)
         {
             if (!_this->RomListDrawItem(wParam, lParam))
@@ -781,7 +781,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     break;
     case WM_KEYUP:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 
         if (_this->m_bMainWindow && bCPURunning())
         {
@@ -797,7 +797,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     break;
     case WM_KEYDOWN:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 
         if (_this->m_bMainWindow && bCPURunning())
         {
@@ -813,7 +813,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     break;
     case WM_SETFOCUS:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         if (_this->RomBrowserVisible())
         {
             PostMessage(hWnd, WM_BROWSER_TOP, 0, 0);
@@ -831,7 +831,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     break;
     case WM_KILLFOCUS:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         if (_this->RomBrowserVisible())
         {
             break;
@@ -856,7 +856,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     break;
     case WM_ACTIVATEAPP:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         DWORD fActive = (BOOL)wParam;
 
         if (fActive && _this->RomBrowserVisible())
@@ -902,19 +902,19 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
         break;
     case WM_MAKE_FOCUS:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         _this->BringToTop();
     }
     break;
     case WM_BROWSER_TOP:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         _this->RomBrowserToTop();
     }
     break;
     case WM_RESET_PLUGIN:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         if (_this->m_ResetInfo != nullptr)
         {
             g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -925,7 +925,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     break;
     case WM_GAME_CLOSED:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         Notify().WindowMode();
         if (UISettingsLoadBool(RomBrowser_Enabled))
         {
@@ -1022,7 +1022,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
         break;
     case WM_COMMAND:
     {
-        CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+        CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         if (_this == nullptr)
         {
             break;
@@ -1188,7 +1188,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
     case WM_DESTROY:
         WriteTrace(TraceUserInterface, TraceDebug, "WM_DESTROY - start");
         {
-            CMainGui * _this = (CMainGui *)GetProp(hWnd, L"Class");
+            CMainGui * _this = (CMainGui *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
             if (_this->m_bMainWindow)
             {
                 Notify().WindowMode();
@@ -1203,7 +1203,7 @@ LRESULT CALLBACK CMainGui::MainGui_Proc(HWND hWnd, DWORD uMsg, WPARAM wParam, LP
             }
         }
         WriteTrace(TraceUserInterface, TraceDebug, "WM_DESTROY - 3");
-        RemoveProp(hWnd, L"Class");
+        SetWindowLongPtr(hWnd, GWLP_USERDATA, 0);
         WriteTrace(TraceUserInterface, TraceDebug, "WM_DESTROY - 4");
         PostQuitMessage(0);
         WriteTrace(TraceUserInterface, TraceDebug, "WM_DESTROY - Done");
