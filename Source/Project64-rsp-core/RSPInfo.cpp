@@ -16,6 +16,7 @@
 #endif
 
 RSP_INFO RSPInfo;
+RSP_CALLBACKS * g_RspCallbacks = nullptr;
 uint32_t RdramSize = 0;
 
 #if defined(__i386__) || defined(_M_IX86)
@@ -117,6 +118,7 @@ void RspPluginLoaded(void)
 void InitilizeRSP(RSP_INFO & Rsp_Info)
 {
     RSPInfo = Rsp_Info;
+    g_RspCallbacks = nullptr;
 
     AudioHle = Set_AudioHle != 0 ? GetSystemSetting(Set_AudioHle) != 0 : false;
     GraphicsHle = Set_GraphicsHle != 0 ? GetSystemSetting(Set_GraphicsHle) != 0 : true;
@@ -165,6 +167,23 @@ void RspRomClosed(void)
 
 #ifdef GenerateLog
     Stop_Log();
+#endif
+}
+
+void RspSetCallbacks(RSP_CALLBACKS * Callbacks)
+{
+    static RSP_CALLBACKS RspCallbacks;
+    if (Callbacks == nullptr || Callbacks->Size < sizeof(RSP_CALLBACKS))
+    {
+        g_RspCallbacks = nullptr;
+    }
+    else
+    {
+        RspCallbacks = *Callbacks;
+        g_RspCallbacks = &RspCallbacks;
+    }
+#if defined(__i386__) || defined(_M_IX86)
+    ClearAllx86Code();
 #endif
 }
 

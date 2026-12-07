@@ -63,19 +63,28 @@ class DisplayControlRegHandler :
     private SPRegistersReg
 {
 public:
-    DisplayControlRegHandler(CN64System & N64System, CPlugins * Plugins, CRegisters & Reg);
+    DisplayControlRegHandler(CN64System & N64System, CPlugins * Plugins, CRegisters & Reg, CriticalSection & RegistersCS);
 
     bool Read32(uint32_t Address, uint32_t & Value);
     bool Write32(uint32_t Address, uint32_t Value, uint32_t Mask);
+
+    uint32_t RspReadReg(uint32_t Reg);
+    void RspWriteReg(uint32_t Reg, uint32_t Value);
+    void RspProcessRdpList(void);
 
 private:
     DisplayControlRegHandler();
     DisplayControlRegHandler(const DisplayControlRegHandler &);
     DisplayControlRegHandler & operator=(const DisplayControlRegHandler &);
 
+    uint32_t ReadRegister(uint32_t Address);
+    void WriteRegister(uint32_t Address, uint32_t Value, uint32_t Mask);
+    void RequestRDPList(void);
     void ProcessRDPList(void);
 
     CN64System & m_System;
     CPlugins * m_Plugins;
     uint64_t & m_PC;
+    CriticalSection & m_RegistersCS;
+    bool m_RspAccess;
 };

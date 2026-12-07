@@ -22,7 +22,7 @@ CMipsMemoryVM::CMipsMemoryVM(CN64System & System, bool SavesReadOnly) :
     m_CartridgeDomain2Address1Handler(System.m_Reg),
     m_CartridgeDomain2Address2Handler(System, System.m_Reg, *this, SavesReadOnly),
     m_RDRAMRegistersHandler(System.m_Reg),
-    m_DPCommandRegistersHandler(System, System.GetPlugins(), System.m_Reg),
+    m_DPCommandRegistersHandler(System, System.GetPlugins(), System.m_Reg, m_RspRegistersCS),
     m_ISViewerHandler(System, m_RomMemoryHandler, *g_Rom),
     m_MIPSInterfaceHandler(System.m_Reg),
     m_PeripheralInterfaceHandler(System, *this, System.m_Reg, m_CartridgeDomain2Address2Handler),
@@ -30,7 +30,7 @@ CMipsMemoryVM::CMipsMemoryVM(CN64System & System, bool SavesReadOnly) :
     m_RDRAMInterfaceHandler(System.m_Reg),
     m_RomMemoryHandler(System, System.m_Reg, *g_Rom),
     m_SerialInterfaceHandler(*this, System.m_Reg),
-    m_SPRegistersHandler(System, *this, System.m_Reg),
+    m_SPRegistersHandler(System, *this, System.m_Reg, m_RspRegistersCS),
     m_VideoInterfaceHandler(System, *this, System.m_Reg),
     m_MemoryReadMap(nullptr),
     m_MemoryWriteMap(nullptr),
@@ -49,6 +49,37 @@ CMipsMemoryVM::~CMipsMemoryVM()
 {
     g_Settings->UnregisterChangeCB(Game_RDRamSize, this, (CSettings::SettingChangedFunc)RdramChanged);
     FreeMemory();
+}
+
+uint32_t CMipsMemoryVM::RspReadCop0Reg(uint32_t Reg)
+{
+    if (Reg < 8)
+    {
+        return m_SPRegistersHandler.RspReadReg(Reg);
+    }
+    return m_DPCommandRegistersHandler.RspReadReg(Reg & 7);
+}
+
+void CMipsMemoryVM::RspWriteCop0Reg(uint32_t Reg, uint32_t Value)
+{
+    if (Reg < 8)
+    {
+        m_SPRegistersHandler.RspWriteReg(Reg, Value);
+    }
+    else
+    {
+        m_DPCommandRegistersHandler.RspWriteReg(Reg & 7, Value);
+    }
+}
+
+void CMipsMemoryVM::RspBreak(void)
+{
+    m_SPRegistersHandler.RspBreak();
+}
+
+void CMipsMemoryVM::RspProcessRdpList(void)
+{
+    m_DPCommandRegistersHandler.RspProcessRdpList();
 }
 
 void CMipsMemoryVM::Reset(bool /*EraseMemory*/)

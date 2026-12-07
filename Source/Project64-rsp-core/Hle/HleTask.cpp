@@ -153,7 +153,8 @@ void CHleTask::ExecuteTask_1a13a51a(const TASK_INFO & TaskInfo)
     *((uint32_t *)(m_DMEM + 0x320)) = 0;
     GPR_T8 = 0x360;
     GPR_S7 = 0xF90;
-    if ((*m_DPC_STATUS_REG & 1) != 0 || *m_SP_SEMAPHORE_REG != 0 || *m_SP_DMA_FULL_REG != 0)
+    m_RSPRegisterHandler->AcquireSemaphore();
+    if ((*m_DPC_STATUS_REG & 1) != 0 || *m_SP_DMA_FULL_REG != 0)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
         return;
@@ -166,7 +167,7 @@ void CHleTask::ExecuteTask_1a13a51a(const TASK_INFO & TaskInfo)
         g_Notify->BreakPoint(__FILE__, __LINE__);
         return;
     }
-    *m_SP_SEMAPHORE_REG = 0;
+    m_RSPRegisterHandler->ReleaseSemaphore();
     if (SyncCPU)
     {
         *m_SP_PC_REG = 0x0E4;
@@ -211,8 +212,15 @@ void CHleTask::ExecuteTask_1a13a51a(const TASK_INFO & TaskInfo)
         {
             if (GPR_K1 <= 0)
             {
-                m_RSPRegisterHandler->WriteReg(RSPRegister_STATUS, 0x4000);
-                RSPSystem.m_Op.Special_BREAK();
+                if (g_RspCallbacks != nullptr)
+                {
+                    m_RSPRegisterHandler->Break(SP_STATUS_SIG2);
+                }
+                else
+                {
+                    m_RSPRegisterHandler->WriteReg(RSPRegister_STATUS, 0x4000);
+                    RSPSystem.m_Op.Special_BREAK();
+                }
                 if (SyncCPU)
                 {
                     *m_SP_PC_REG = 0x144;
@@ -223,7 +231,8 @@ void CHleTask::ExecuteTask_1a13a51a(const TASK_INFO & TaskInfo)
             }
             uint32_t ReadLen = (GPR_K1 > 0x140) ? 0x140 : GPR_K1;
             GPR_S8 = ReadLen;
-            if (*m_SP_SEMAPHORE_REG != 0 || *m_SP_DMA_FULL_REG != 0)
+            m_RSPRegisterHandler->AcquireSemaphore();
+            if (*m_SP_DMA_FULL_REG != 0)
             {
                 g_Notify->BreakPoint(__FILE__, __LINE__);
             }
@@ -235,7 +244,7 @@ void CHleTask::ExecuteTask_1a13a51a(const TASK_INFO & TaskInfo)
             {
                 g_Notify->BreakPoint(__FILE__, __LINE__);
             }
-            *m_SP_SEMAPHORE_REG = 0;
+            m_RSPRegisterHandler->ReleaseSemaphore();
             if (SyncCPU)
             {
                 *m_SP_PC_REG = 0x0E4;
@@ -296,9 +305,8 @@ void CHleTask::ExecuteTask_c2193700(const TASK_INFO & TaskInfo)
             }
             GPR_S8 = GPR_V1;
             GPR_V1 -= 1;
-            *m_SP_SEMAPHORE_REG = 0;
-
-            if (*m_SP_SEMAPHORE_REG != 0 || *m_SP_DMA_FULL_REG != 0)
+            m_RSPRegisterHandler->AcquireSemaphore();
+            if (*m_SP_DMA_FULL_REG != 0)
             {
                 g_Notify->BreakPoint(__FILE__, __LINE__);
             }
@@ -309,7 +317,7 @@ void CHleTask::ExecuteTask_c2193700(const TASK_INFO & TaskInfo)
             {
                 g_Notify->BreakPoint(__FILE__, __LINE__);
             }
-            *m_SP_SEMAPHORE_REG = 0;
+            m_RSPRegisterHandler->ReleaseSemaphore();
             GPR_SP = 0x02F0;
             if (SyncCPU)
             {
@@ -319,20 +327,27 @@ void CHleTask::ExecuteTask_c2193700(const TASK_INFO & TaskInfo)
             }
         }
     } while (GPR_S8 > 0);
-    m_RSPRegisterHandler->WriteReg(RSPRegister_STATUS, 0x4000);
-    *m_SP_STATUS_REG |= (SP_STATUS_HALT | SP_STATUS_BROKE);
-    if ((*m_SP_STATUS_REG & SP_STATUS_INTR_BREAK) != 0)
+    if (g_RspCallbacks != nullptr)
     {
-        *m_MI_INTR_REG |= MI_INTR_SP;
-        CheckInterrupts();
+        m_RSPRegisterHandler->Break(SP_STATUS_SIG2);
+    }
+    else
+    {
+        m_RSPRegisterHandler->WriteReg(RSPRegister_STATUS, 0x4000);
+        *m_SP_STATUS_REG |= (SP_STATUS_HALT | SP_STATUS_BROKE);
+        if ((*m_SP_STATUS_REG & SP_STATUS_INTR_BREAK) != 0)
+        {
+            *m_MI_INTR_REG |= MI_INTR_SP;
+            CheckInterrupts();
+        }
     }
     ((FuncPtr)m_TaskLeave)();
 }
 
 void CHleTask::SetupTask_B4C62BFC(const TASK_INFO & TaskInfo)
 {
-    *m_SP_SEMAPHORE_REG = 0;
-    if (*m_SP_SEMAPHORE_REG != 0 || *m_SP_DMA_FULL_REG != 0)
+    m_RSPRegisterHandler->AcquireSemaphore();
+    if (*m_SP_DMA_FULL_REG != 0)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
     }
@@ -343,14 +358,15 @@ void CHleTask::SetupTask_B4C62BFC(const TASK_INFO & TaskInfo)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
     }
-    *m_SP_SEMAPHORE_REG = 0;
+    m_RSPRegisterHandler->ReleaseSemaphore();
 
     GPR_T8 = 0x02E0;
     GPR_S7 = 0x0FB0;
     GPR_GP = TaskInfo.DataPtr;
     GPR_K1 = TaskInfo.DataSize;
     GPR_S8 = 0x40;
-    if (*m_DPC_STATUS_REG != 0 || *m_SP_SEMAPHORE_REG != 0 || *m_SP_DMA_FULL_REG != 0)
+    m_RSPRegisterHandler->AcquireSemaphore();
+    if (*m_DPC_STATUS_REG != 0 || *m_SP_DMA_FULL_REG != 0)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
     }
@@ -366,7 +382,7 @@ void CHleTask::SetupTask_B4C62BFC(const TASK_INFO & TaskInfo)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
     }
-    *m_SP_SEMAPHORE_REG = 0;
+    m_RSPRegisterHandler->ReleaseSemaphore();
     GPR_SP = 0x2F0;
     GPR_AT = 0x2F0;
     if (SyncCPU)
@@ -385,6 +401,7 @@ void CHleTask::SetupTask_CAB15710(const TASK_INFO & TaskInfo)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
     }
+    m_RSPRegisterHandler->AcquireSemaphore();
     if (*m_SP_DMA_FULL_REG != 0)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -403,7 +420,7 @@ void CHleTask::SetupTask_CAB15710(const TASK_INFO & TaskInfo)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
     }
-    *m_SP_SEMAPHORE_REG = 0;
+    m_RSPRegisterHandler->ReleaseSemaphore();
     if (SyncCPU)
     {
         *m_SP_PC_REG = 0x80;
@@ -442,6 +459,11 @@ bool CHleTask::ProcessHleTask(void)
 
     if (((HLETaskType)TaskInfo.Type) == HLETaskType::Audio && m_hle.try_fast_audio_dispatching())
     {
+        if (g_RspCallbacks != nullptr)
+        {
+            m_RSPRegisterHandler->Break(SP_STATUS_SIG2);
+            return true;
+        }
         *m_SP_STATUS_REG |= SP_STATUS_SIG2 | SP_STATUS_BROKE | SP_STATUS_HALT;
         if ((*m_SP_STATUS_REG & SP_STATUS_INTR_BREAK) != 0)
         {

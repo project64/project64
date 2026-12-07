@@ -1,6 +1,7 @@
 #pragma once
 #include "MIPSInterfaceHandler.h"
 #include "MemoryHandler.h"
+#include <Common\CriticalSection.h>
 #include <Project64-core\Logging.h>
 #include <Project64-core\Settings\DebugSettings.h>
 #include <Project64-core\Settings\GameSettings.h>
@@ -44,9 +45,13 @@ class SPRegistersHandler :
     private CLogging
 {
 public:
-    SPRegistersHandler(CN64System & N64System, CMipsMemoryVM & MMU, CRegisters & Reg);
+    SPRegistersHandler(CN64System & N64System, CMipsMemoryVM & MMU, CRegisters & Reg, CriticalSection & RegistersCS);
     bool Read32(uint32_t Address, uint32_t & Value);
     bool Write32(uint32_t Address, uint32_t Value, uint32_t Mask);
+
+    uint32_t RspReadReg(uint32_t Reg);
+    void RspWriteReg(uint32_t Reg, uint32_t Value);
+    void RspBreak(void);
 
     uint8_t * Imem()
     {
@@ -68,6 +73,8 @@ private:
         _this->SystemReset();
     }
 
+    uint32_t ReadRegister(uint32_t Address);
+    void WriteRegister(uint32_t Address, uint32_t Value, uint32_t Mask);
     void ClearSPInterrupt(void);
     void SetSPInterrupt(void);
     void SetHalt(void);
@@ -81,6 +88,8 @@ private:
     CRegisters & m_Reg;
     uint32_t & m_RspIntrReg;
     uint64_t & m_PC;
+    CriticalSection & m_RegistersCS;
+    bool m_RspAccess;
 };
 
 #pragma warning(pop)

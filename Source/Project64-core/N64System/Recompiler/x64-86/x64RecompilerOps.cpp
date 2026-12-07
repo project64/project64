@@ -6493,10 +6493,6 @@ bool CX64RecompilerOps::LW_KnownAddress(const asmjit::x86::Gp & Reg, uint32_t VA
             case 0x04040010u: m_Assembler.MoveVariableToX64reg(Reg, &m_Reg.SP_STATUS_REG, "SP_STATUS_REG", ResultSigned); break;
             case 0x04040014u: m_Assembler.MoveVariableToX64reg(Reg, &m_Reg.SP_DMA_FULL_REG, "SP_DMA_FULL_REG", ResultSigned); break;
             case 0x04040018u: m_Assembler.MoveVariableToX64reg(Reg, &m_Reg.SP_DMA_BUSY_REG, "SP_DMA_BUSY_REG", ResultSigned); break;
-            case 0x0404001Cu:
-                m_Assembler.MoveVariableToX64reg(Reg, &m_Reg.SP_SEMAPHORE_REG, "SP_SEMAPHORE_REG", ResultSigned);
-                m_Assembler.MoveConstToVariable(&m_Reg.SP_SEMAPHORE_REG, "SP_SEMAPHORE_REG", 1);
-                break;
             case 0x04080000u: m_Assembler.MoveVariableToX64reg(Reg, &m_Reg.SP_PC_REG, "SP_PC_REG", ResultSigned); break;
             default:
                 LW_PhysicalAddressCall(Reg, PAddr, ResultSigned);
@@ -6836,6 +6832,7 @@ void CX64RecompilerOps::SW_KnownAddress(uint32_t VAddr, const asmjit::x86::Gp * 
             case 0x04040008u:
             case 0x0404000Cu:
             case 0x04040010u:
+            case 0x0404001Cu:
             {
                 if (PAddr == 0x04040010u)
                 {
@@ -6863,9 +6860,6 @@ void CX64RecompilerOps::SW_KnownAddress(uint32_t VAddr, const asmjit::x86::Gp * 
                 m_RegWorkingSet.AfterCallDirect();
                 break;
             }
-            case 0x0404001Cu:
-                m_Assembler.MoveConstToVariable(&m_Reg.SP_SEMAPHORE_REG, "SP_SEMAPHORE_REG", 0);
-                break;
             case 0x04080000u:
                 if (ValueReg != nullptr)
                 {

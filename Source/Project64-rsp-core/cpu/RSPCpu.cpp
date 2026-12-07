@@ -80,20 +80,9 @@ void Build_RSP(void)
     }
 }
 
-/*
-Function: DoRspCycles
-Purpose: This function is to allow the RSP to run in parallel with
-the r4300i switching control back to the r4300i once the
-function ends.
-Input: The number of cycles that is meant to be executed.
-Output: The number of cycles that was executed. This value can
-be greater than the number of cycles that the RSP should have performed.
-(this value is ignored if the RSP has been stopped)
-*/
-
 #define MI_INTR_SP 0x01 /* Bit 0: SP intr */
 
-uint32_t DoRspCycles(uint32_t Cycles)
+static void RunRspTask(void)
 {
 #if defined(__amd64__) || defined(_M_X64)
     if (CRSPSettings::CPUMethod() == RSPCpuMethod::RecompilerTasks)
@@ -112,12 +101,12 @@ uint32_t DoRspCycles(uint32_t Cycles)
                 RSPSystem.ExecuteOps((uint32_t)-1, (uint32_t)-1);
             }
         }
-        return Cycles;
+        return;
     }
 #endif
     if (CRSPSettings::CPUMethod() == RSPCpuMethod::HighLevelEmulation && RSPSystem.ProcessHleTask())
     {
-        return Cycles;
+        return;
     }
 
     if (g_RSPDebugger != nullptr)
@@ -140,6 +129,25 @@ uint32_t DoRspCycles(uint32_t Cycles)
     if (g_RSPDebugger != nullptr)
     {
         g_RSPDebugger->RspCyclesStop();
+    }
+}
+
+/*
+Function: DoRspCycles
+Purpose: This function is to allow the RSP to run in parallel with
+the r4300i switching control back to the r4300i once the
+function ends.
+Input: The number of cycles that is meant to be executed.
+Output: The number of cycles that was executed. This value can
+be greater than the number of cycles that the RSP should have performed.
+(this value is ignored if the RSP has been stopped)
+*/
+uint32_t DoRspCycles(uint32_t Cycles)
+{
+    RunRspTask();
+    if (g_RspCallbacks != nullptr)
+    {
+        RspTaskDone();
     }
     return Cycles;
 }

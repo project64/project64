@@ -75,6 +75,11 @@ public:
         return m_SPRegistersHandler.Imem();
     }
 
+    uint32_t RspReadCop0Reg(uint32_t Reg);
+    void RspWriteCop0Reg(uint32_t Reg, uint32_t Value);
+    void RspBreak(void);
+    void RspProcessRdpList(void);
+
     CSram & GetSram()
     {
         return m_CartridgeDomain2Address2Handler.Sram();
@@ -224,6 +229,7 @@ private:
     CN64System & m_System;
     CRegisters & m_Reg;
     CTLB & m_TLB;
+    CriticalSection m_RspRegistersCS;
     AudioInterfaceHandler m_AudioInterfaceHandler;
     CartridgeDomain1Address1Handler m_CartridgeDomain1Address1Handler;
     CartridgeDomain1Address3Handler m_CartridgeDomain1Address3Handler;

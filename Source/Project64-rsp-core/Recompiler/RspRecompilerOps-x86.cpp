@@ -119,6 +119,33 @@ void BreakPoint()
     *(RecompPos++) = 0xCC;
 }
 
+void CRSPRecompilerOps::ExitIfRspStopped(void)
+{
+    if (m_NextInstruction == RSPPIPELINE_DELAY_SLOT)
+    {
+        m_NextInstruction = RSPPIPELINE_DELAY_SLOT_EXIT;
+        return;
+    }
+    CompConstToVariable(0, &RSP_Running, "RSP_Running");
+    JneLabel8("Running", 0);
+    uint8_t * Jump = RecompPos - 1;
+    MoveConstToVariable(m_CompilePC + 4, m_System.m_SP_PC_REG, "RSP PC");
+    Ret();
+    CPU_Message("   Running:");
+    x86_SetBranch8b(Jump, RecompPos);
+}
+
+void CRSPRecompilerOps::ExitIfRspHalted(void)
+{
+    TestConstToVariable(SP_STATUS_HALT, RSPInfo.SP_STATUS_REG, "SP_STATUS_REG");
+    JeLabel8("NotHalted", 0);
+    uint8_t * Jump = RecompPos - 1;
+    MoveConstToVariable(0, &RSP_Running, "RSP_Running");
+    CPU_Message("   NotHalted:");
+    x86_SetBranch8b(Jump, RecompPos);
+    ExitIfRspStopped();
+}
+
 void CRSPRecompilerOps::CompileBranchExit(uint32_t TargetPC, uint32_t ContinuePC)
 {
     uint32_t * X86Loc = NULL;
@@ -2164,6 +2191,39 @@ void CRSPRecompilerOps::Cop0_MF(void)
         Call_Direct(AddressOf(&CRDPLog::LogMF0), "CRDPLog::LogMF0");
     }
 
+    if (g_RspCallbacks != nullptr && m_OpCode.rd == 7)
+    {
+        uint8_t *Held, *Done;
+        MoveVariableToX86reg(RSPInfo.SP_SEMAPHORE_REG, "SP_SEMAPHORE_REG", x86_EAX);
+        TestX86RegToX86Reg(x86_EAX, x86_EAX);
+        JneLabel32("Held", 0);
+        Held = RecompPos - 4;
+        Cheat_r4300iOpcodeNoMessage(&RSPOp::Cop0_MF, "RSPOp::Cop0_MF");
+        JmpLabel32("Done", 0);
+        Done = RecompPos - 4;
+        CPU_Message("   Held:");
+        x86_SetBranch32b(Held, RecompPos);
+        MoveX86regToVariable(x86_EAX, &m_GPR[m_OpCode.rt].W, GPR_Name(m_OpCode.rt));
+        CPU_Message("   Done:");
+        x86_SetBranch32b(Done, RecompPos);
+        if (m_OpCode.rt == 0)
+        {
+            MoveConstToVariable(0, &m_GPR[0].W, GPR_Name(0));
+        }
+        ExitIfRspHalted();
+        return;
+    }
+    if (g_RspCallbacks != nullptr && m_OpCode.rd > 12)
+    {
+        Cheat_r4300iOpcodeNoMessage(&RSPOp::Cop0_MF, "RSPOp::Cop0_MF");
+        if (m_OpCode.rt == 0)
+        {
+            MoveConstToVariable(0, &m_GPR[0].W, GPR_Name(0));
+        }
+        ExitIfRspStopped();
+        return;
+    }
+
 #ifndef Compile_Cop0
     Cheat_r4300iOpcode(RSP_Cop0_MF, "RSP_Cop0_MF");
     if (m_NextInstruction == RSPPIPELINE_NORMAL)
@@ -2275,6 +2335,10 @@ void CRSPRecompilerOps::Cop0_MF(void)
     default:
         g_Notify->DisplayError(stdstr_f("We have not implemented RSP MF CP0 reg %s (%d)", COP0_Name(m_OpCode.rd), m_OpCode.rd).c_str());
     }
+    if (g_RspCallbacks != nullptr)
+    {
+        ExitIfRspHalted();
+    }
 #else
     g_Notify->BreakPoint(__FILE__, __LINE__);
 #endif
@@ -2296,6 +2360,14 @@ void CRSPRecompilerOps::Cop0_MT(void)
         PushImm32(str, m_CompilePC);
         MoveConstToX86reg((uint32_t)(&RDPLog), x86_ECX);
         Call_Direct(AddressOf(&CRDPLog::LogMT0), "CRDPLog::LogMT0");
+    }
+
+    if (g_RspCallbacks != nullptr)
+    {
+        Cheat_r4300iOpcodeNoMessage(&RSPOp::Cop0_MT, "RSPOp::Cop0_MT");
+        ExitIfRspStopped();
+        ExitIfImemDmaRead();
+        return;
     }
 
 #ifndef Compile_Cop0
@@ -2419,20 +2491,26 @@ void CRSPRecompilerOps::Cop0_MT(void)
 #else
     g_Notify->BreakPoint(__FILE__, __LINE__);
 #endif
-    if (m_OpCode.rd == 2 && !ChangedPC)
+    ExitIfImemDmaRead();
+}
+
+void CRSPRecompilerOps::ExitIfImemDmaRead(void)
+{
+    if (m_OpCode.rd != 2 || ChangedPC)
     {
-        uint8_t * Jump;
-
-        TestConstToVariable(0x1000, RSPInfo.SP_MEM_ADDR_REG, "RSPInfo.SP_MEM_ADDR_REG");
-        JeLabel8("DontExit", 0);
-        Jump = RecompPos - 1;
-
-        MoveConstToVariable(m_CompilePC + 4, m_System.m_SP_PC_REG, "RSP PC");
-        Ret();
-
-        CPU_Message("DontExit:");
-        x86_SetBranch8b(Jump, RecompPos);
+        return;
     }
+    uint8_t * Jump;
+
+    TestConstToVariable(0x1000, RSPInfo.SP_MEM_ADDR_REG, "RSPInfo.SP_MEM_ADDR_REG");
+    JeLabel8("DontExit", 0);
+    Jump = RecompPos - 1;
+
+    MoveConstToVariable(m_CompilePC + 4, m_System.m_SP_PC_REG, "RSP PC");
+    Ret();
+
+    CPU_Message("DontExit:");
+    x86_SetBranch8b(Jump, RecompPos);
 }
 
 // COP2 functions

@@ -12,8 +12,11 @@
 #include <Project64-core/N64System/SystemGlobals.h>
 #include <Project64-core/Plugins/AudioPlugin.h>
 
+CMipsMemoryVM * CRSP_Plugin::m_CallbackMMU = nullptr;
+
 CRSP_Plugin::CRSP_Plugin(void) :
     m_DoRspCycles(nullptr),
+    m_SetRspCallbacks(nullptr),
     m_EnableDebugging(nullptr),
     m_GetDebugInfo(nullptr),
     m_InitiateDebugger(nullptr),
@@ -24,7 +27,9 @@ CRSP_Plugin::CRSP_Plugin(void) :
     m_AlistCount(0),
     m_DlistCount(0),
     m_UnknownCount(0),
-    m_RomOpened(false)
+    m_RomOpened(false),
+    m_ThreadRunning(false),
+    m_CallbacksActive(false)
 {
     memset(&m_RSPDebug, 0, sizeof(m_RSPDebug));
 }
@@ -42,6 +47,7 @@ bool CRSP_Plugin::LoadFunctions(void)
     m_GetDebugInfo = (void(CALL *)(RSPDEBUG_INFO * GFXDebugInfo)) DynamicLibraryGetProc(m_LibHandle, "GetRspDebugInfo");
     m_InitiateDebugger = (void(CALL *)(DEBUG_INFO DebugInfo))DynamicLibraryGetProc(m_LibHandle, "InitiateRSPDebugger");
     m_EnableDebugging = (void(CALL *)(int32_t Enable))DynamicLibraryGetProc(m_LibHandle, "EnableDebugging");
+    m_SetRspCallbacks = (void(CALL *)(RSP_CALLBACKS * Callbacks)) DynamicLibraryGetProc(m_LibHandle, "SetRspCallbacks");
 
     if (m_DoRspCycles == nullptr)
     {
@@ -87,6 +93,8 @@ void CRSP_Plugin::RomOpened(RenderWindow * Render)
     m_DlistCount = 0;
     m_UnknownCount = 0;
     m_RomOpened = true;
+    m_ThreadRunning = false;
+    m_ThreadDoneEvent.Trigger();
     m_RunEvent.Reset();
     m_Thread.Start(this);
 }
@@ -94,6 +102,10 @@ void CRSP_Plugin::RomOpened(RenderWindow * Render)
 void CRSP_Plugin::RomClose(RenderWindow * Render)
 {
     m_RomOpened = false;
+    if (m_ThreadRunning)
+    {
+        m_System->m_Reg.SP_STATUS_REG |= SP_STATUS_HALT;
+    }
     m_RunEvent.Trigger();
     for (uint32_t i = 0; i < 300; i++)
     {
@@ -394,11 +406,64 @@ bool CRSP_Plugin::Initiate(CPlugins * Plugins, CN64System * System)
 
         InitiateRSP(Info, &m_CycleCount);
     }
+    m_CallbackMMU = System != nullptr ? &System->m_MMU_VM : nullptr;
+    m_CallbacksActive = false;
 
     m_Initialized = true;
 
     WriteTrace(TraceRSPPlugin, TraceDebug, "Done (res: %s)", m_Initialized ? "true" : "false");
     return m_Initialized;
+}
+
+void CRSP_Plugin::UpdateCallbacks(bool Threaded)
+{
+    if (Threaded == m_CallbacksActive)
+    {
+        return;
+    }
+    static RSP_CALLBACKS Callbacks = {sizeof(RSP_CALLBACKS), stReadCop0Reg, stWriteCop0Reg, stBreak};
+    m_SetRspCallbacks(Threaded ? &Callbacks : nullptr);
+    m_CallbacksActive = Threaded;
+}
+
+bool CRSP_Plugin::MultiThreaded(void) const
+{
+    if (g_GameSettings.cpuType == CPU_SyncCores)
+    {
+        return false;
+    }
+    return g_GameSettings.rspMultiThreaded && m_SetRspCallbacks != nullptr && m_CallbackMMU != nullptr;
+}
+
+bool CRSP_Plugin::IsOsTask(void)
+{
+    CMipsMemoryVM & Memory = m_System->m_MMU_VM;
+    if (m_System->m_Reg.SP_PC_REG != 0)
+    {
+        return false;
+    }
+    uint32_t BootAddress = *(uint32_t *)(Memory.Dmem() + 0xFC8) & 0x1FFFFFFF;
+    uint32_t BootSize = *(uint32_t *)(Memory.Dmem() + 0xFCC);
+    if (BootSize == 0 || BootSize > 0x1000 || BootAddress + BootSize > Memory.RdramSize())
+    {
+        return false;
+    }
+    return memcmp(Memory.Imem(), Memory.Rdram() + BootAddress, BootSize) == 0;
+}
+
+uint32_t CALL CRSP_Plugin::stReadCop0Reg(uint32_t Reg)
+{
+    return m_CallbackMMU->RspReadCop0Reg(Reg);
+}
+
+void CALL CRSP_Plugin::stWriteCop0Reg(uint32_t Reg, uint32_t Value)
+{
+    m_CallbackMMU->RspWriteCop0Reg(Reg, Value);
+}
+
+void CALL CRSP_Plugin::stBreak(void)
+{
+    m_CallbackMMU->RspBreak();
 }
 
 void CRSP_Plugin::EnableDebugging(int32_t Enable)
@@ -418,6 +483,12 @@ void CRSP_Plugin::RunRSP()
     if ((Reg.SP_STATUS_REG & SP_STATUS_HALT) != 0)
     {
         WriteTrace(TraceRSP, TraceDebug, "Done (SP Status %X)", Reg.SP_STATUS_REG);
+        return;
+    }
+    CGuard Guard(m_ThreadCS);
+    if (m_ThreadRunning)
+    {
+        WriteTrace(TraceRSP, TraceDebug, "Done (RSP thread running)");
         return;
     }
     CProfiling & CPU_Usage = m_System->m_CPU_Usage;
@@ -508,8 +579,14 @@ void CRSP_Plugin::RunRSP()
 
     if (ExecuteCycles)
     {
-        if (g_GameSettings.rspMultiThreaded)
+        if (m_SetRspCallbacks != nullptr)
         {
+            UpdateCallbacks(MultiThreaded() && IsOsTask());
+        }
+        if (m_CallbacksActive)
+        {
+            m_ThreadRunning = true;
+            m_ThreadDoneEvent.Reset();
             m_RunEvent.Trigger();
         }
         else
@@ -533,7 +610,7 @@ void CRSP_Plugin::RunRSP()
         }
     }
 
-    if (ExecuteCycles && (Reg.SP_STATUS_REG & SP_STATUS_HALT) == 0 && Reg.m_RspIntrReg == 0)
+    if (ExecuteCycles && !m_ThreadRunning && (Reg.SP_STATUS_REG & SP_STATUS_HALT) == 0 && Reg.m_RspIntrReg == 0)
     {
         g_SystemTimer->SetTimer(CSystemTimer::RspTimer, 0x200, false);
     }
@@ -550,9 +627,19 @@ void CRSP_Plugin::UnloadPluginDetails(void)
 {
     memset(&m_RSPDebug, 0, sizeof(m_RSPDebug));
     m_DoRspCycles = nullptr;
+    m_SetRspCallbacks = nullptr;
     m_EnableDebugging = nullptr;
     m_GetDebugInfo = nullptr;
     m_InitiateDebugger = nullptr;
+}
+
+void CRSP_Plugin::WaitForThread(void)
+{
+    const int32_t MaxWaitMs = 100;
+    if (m_ThreadRunning)
+    {
+        m_ThreadDoneEvent.IsTriggered(MaxWaitMs);
+    }
 }
 
 uint32_t CRSP_Plugin::RspThread(void)
@@ -560,11 +647,8 @@ uint32_t CRSP_Plugin::RspThread(void)
     CRegisters & Reg = m_System->m_Reg;
     for (;;)
     {
-        if ((Reg.SP_STATUS_REG & SP_STATUS_HALT) != 0 || !g_GameSettings.rspMultiThreaded)
-        {
-            m_RunEvent.Reset();
-            m_RunEvent.IsTriggered(SyncEvent::INFINITE_TIMEOUT);
-        }
+        m_RunEvent.IsTriggered(SyncEvent::INFINITE_TIMEOUT);
+        m_RunEvent.Reset();
         if (!m_RomOpened)
         {
             break;
@@ -572,6 +656,14 @@ uint32_t CRSP_Plugin::RspThread(void)
         if ((Reg.SP_STATUS_REG & SP_STATUS_HALT) == 0)
         {
             m_DoRspCycles(100);
+        }
+
+        CGuard Guard(m_ThreadCS);
+        m_ThreadRunning = false;
+        m_ThreadDoneEvent.Trigger();
+        if ((Reg.SP_STATUS_REG & SP_STATUS_HALT) == 0)
+        {
+            m_System->ExternalEvent(SysEvent_RspRun);
         }
     }
     return 0;

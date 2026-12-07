@@ -28,6 +28,15 @@ void pjutil::Sleep(uint32_t timeout)
 #endif
 }
 
+uint32_t pjutil::AtomicExchange(uint32_t * Target, uint32_t Value)
+{
+#ifdef _WIN32
+    return (uint32_t)InterlockedExchange((volatile LONG *)Target, (LONG)Value);
+#else
+    return __atomic_exchange_n(Target, Value, __ATOMIC_SEQ_CST);
+#endif
+}
+
 #ifdef _WIN32
 bool pjutil::TerminatedExistingExe()
 {

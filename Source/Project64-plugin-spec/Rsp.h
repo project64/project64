@@ -86,8 +86,25 @@ typedef struct
     void(*Enter_RSP_Commands_Window) (void);
 } RSPDEBUG_INFO;
 
+// Optional: the emulator passes callbacks when it runs DoRspCycles on its own thread, and nullptr
+// when it goes back to running it on the emulation thread. While set, the RSP must write the SP
+// and DPC registers (COP0) and signal BREAK through the callbacks, so the emulator is the only
+// thing changing them. Other registers can still be read through RSP_INFO.
+// SP_SEMAPHORE is taken with an atomic exchange of 1 and released by writing 0, both directly
+// through RSP_INFO. While the RSP holds it, the RSP owns the SP DMA registers and can write them
+// and run the DMA itself.
+// Reg is the RSP COP0 register number (0-7 SP, 8-15 DPC)
+typedef struct
+{
+    uint32_t Size; // sizeof(RSP_CALLBACKS)
+    uint32_t(*ReadCop0Reg)(uint32_t Reg);
+    void(*WriteCop0Reg)(uint32_t Reg, uint32_t Value);
+    void(*Break)(void);
+} RSP_CALLBACKS;
+
 EXPORT uint32_t DoRspCycles(uint32_t Cycles);
 EXPORT void GetRspDebugInfo(RSPDEBUG_INFO * DebugInfo);
 EXPORT void InitiateRSP(RSP_INFO Rsp_Info, uint32_t * CycleCount);
 EXPORT void InitiateRSPDebugger(DEBUG_INFO Debug_Info);
 EXPORT void EnableDebugging(int Enabled);
+EXPORT void SetRspCallbacks(RSP_CALLBACKS * Callbacks);

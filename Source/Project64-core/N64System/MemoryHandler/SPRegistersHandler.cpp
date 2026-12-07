@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "SPRegistersHandler.h"
+#include <Common\Util.h>
 #include <Project64-core\N64System\Mips\MemoryVirtualMem.h>
 #include <Project64-core\N64System\Mips\Register.h>
 #include <Project64-core\N64System\N64System.h>
@@ -20,14 +21,16 @@ SPRegistersReg::SPRegistersReg(uint32_t * SignalProcessorInterface) :
 {
 }
 
-SPRegistersHandler::SPRegistersHandler(CN64System & System, CMipsMemoryVM & MMU, CRegisters & Reg) :
+SPRegistersHandler::SPRegistersHandler(CN64System & System, CMipsMemoryVM & MMU, CRegisters & Reg, CriticalSection & RegistersCS) :
     RSPRegisterHandler(Reg.m_SigProcessor_Interface, MMU.Rdram(), MMU.RdramSize(), m_IMEM, m_DMEM),
     MIPSInterfaceReg(Reg.m_Mips_Interface),
     m_System(System),
     m_MMU(MMU),
     m_Reg(Reg),
     m_RspIntrReg(Reg.m_RspIntrReg),
-    m_PC(Reg.m_PROGRAM_COUNTER)
+    m_PC(Reg.m_PROGRAM_COUNTER),
+    m_RegistersCS(RegistersCS),
+    m_RspAccess(false)
 {
     System.RegisterCallBack(CN64SystemCB_Reset, this, (CN64System::CallBackFunction)stSystemReset);
 }
@@ -47,26 +50,9 @@ bool SPRegistersHandler::Read32(uint32_t Address, uint32_t & Value)
         return true;
     }
 
-    switch (Address & 0x1FFFFFFF)
     {
-    case 0x04040000: Value = SP_MEM_ADDR_REG; break;
-    case 0x04040004: Value = SP_DRAM_ADDR_REG; break;
-    case 0x04040008: Value = SP_RD_LEN_REG.Value; break;
-    case 0x0404000C: Value = SP_WR_LEN_REG.Value; break;
-    case 0x04040010: Value = SP_STATUS_REG; break;
-    case 0x04040014: Value = SP_DMA_FULL_REG; break;
-    case 0x04040018: Value = SP_DMA_BUSY_REG; break;
-    case 0x0404001C:
-        Value = SP_SEMAPHORE_REG;
-        SP_SEMAPHORE_REG = 1;
-        break;
-    case 0x04080000: Value = SP_PC_REG; break;
-    default:
-        Value = 0;
-        if (g_DebugSettings.breakOnUnhandledMemory)
-        {
-            g_Notify->BreakPoint(__FILE__, __LINE__);
-        }
+        CGuard Guard(m_RegistersCS);
+        Value = ReadRegister(Address);
     }
 
     if (g_LogSettings.logSpRegisters)
@@ -128,21 +114,79 @@ bool SPRegistersHandler::Write32(uint32_t Address, uint32_t Value, uint32_t Mask
         }
     }
 
-    switch (Address & 0x1FFFFFFF)
+    CGuard Guard(m_RegistersCS);
+    WriteRegister(Address, Value, Mask);
+    if ((Address & 0x1FFFFFFF) == 0x04040010)
     {
-    case 0x04040000: WriteReg(RSPRegister_MEM_ADDR, (SP_MEM_ADDR_REG & ~Mask) | (MaskedValue)); break;
-    case 0x04040004: WriteReg(RSPRegister_DRAM_ADDR, (SP_DRAM_ADDR_REG & ~Mask) | (MaskedValue)); break;
-    case 0x04040008: WriteReg(RSPRegister_RD_LEN, MaskedValue); break;
-    case 0x0404000C: WriteReg(RSPRegister_WR_LEN, MaskedValue); break;
-    case 0x04040010:
-        WriteReg(RSPRegister_STATUS, MaskedValue);
         if ((MaskedValue & SP_SET_SIG0) != 0 && g_GameSettings.rspAudioSignal)
         {
             MI_INTR_REG |= MI_INTR_SP;
             m_Reg.CheckInterrupts();
         }
         m_System.GetPlugins()->RSP()->RunRSP();
-        break;
+    }
+    return true;
+}
+
+uint32_t SPRegistersHandler::RspReadReg(uint32_t Reg)
+{
+    CGuard Guard(m_RegistersCS);
+    return ReadRegister(0x04040000 | (Reg << 2));
+}
+
+void SPRegistersHandler::RspWriteReg(uint32_t Reg, uint32_t Value)
+{
+    CGuard Guard(m_RegistersCS);
+    m_RspAccess = true;
+    WriteRegister(0x04040000 | (Reg << 2), Value, 0xFFFFFFFF);
+    m_RspAccess = false;
+}
+
+void SPRegistersHandler::RspBreak(void)
+{
+    CGuard Guard(m_RegistersCS);
+    SP_STATUS_REG |= SP_STATUS_HALT | SP_STATUS_BROKE;
+    if ((SP_STATUS_REG & SP_STATUS_INTR_BREAK) != 0)
+    {
+        m_RspAccess = true;
+        SetSPInterrupt();
+        m_RspAccess = false;
+    }
+}
+
+uint32_t SPRegistersHandler::ReadRegister(uint32_t Address)
+{
+    uint32_t Value = 0;
+    switch (Address & 0x1FFFFFFF)
+    {
+    case 0x04040000: Value = SP_MEM_ADDR_REG; break;
+    case 0x04040004: Value = SP_DRAM_ADDR_REG; break;
+    case 0x04040008: Value = SP_RD_LEN_REG.Value; break;
+    case 0x0404000C: Value = SP_WR_LEN_REG.Value; break;
+    case 0x04040010: Value = SP_STATUS_REG; break;
+    case 0x04040014: Value = SP_DMA_FULL_REG; break;
+    case 0x04040018: Value = SP_DMA_BUSY_REG; break;
+    case 0x0404001C: Value = pjutil::AtomicExchange(&SP_SEMAPHORE_REG, 1); break;
+    case 0x04080000: Value = SP_PC_REG; break;
+    default:
+        if (g_DebugSettings.breakOnUnhandledMemory)
+        {
+            g_Notify->BreakPoint(__FILE__, __LINE__);
+        }
+    }
+    return Value;
+}
+
+void SPRegistersHandler::WriteRegister(uint32_t Address, uint32_t Value, uint32_t Mask)
+{
+    uint32_t MaskedValue = Value & Mask;
+    switch (Address & 0x1FFFFFFF)
+    {
+    case 0x04040000: WriteReg(RSPRegister_MEM_ADDR, (SP_MEM_ADDR_REG & ~Mask) | (MaskedValue)); break;
+    case 0x04040004: WriteReg(RSPRegister_DRAM_ADDR, (SP_DRAM_ADDR_REG & ~Mask) | (MaskedValue)); break;
+    case 0x04040008: WriteReg(RSPRegister_RD_LEN, MaskedValue); break;
+    case 0x0404000C: WriteReg(RSPRegister_WR_LEN, MaskedValue); break;
+    case 0x04040010: WriteReg(RSPRegister_STATUS, MaskedValue); break;
     case 0x0404001C: SP_SEMAPHORE_REG = 0; break;
     case 0x04080000: SP_PC_REG = MaskedValue & 0xFFC; break;
     default:
@@ -151,20 +195,29 @@ bool SPRegistersHandler::Write32(uint32_t Address, uint32_t Value, uint32_t Mask
             g_Notify->BreakPoint(__FILE__, __LINE__);
         }
     }
-    return true;
 }
 
 void SPRegistersHandler::ClearSPInterrupt(void)
 {
-    MI_INTR_REG &= ~MI_INTR_SP;
     m_RspIntrReg &= ~MI_INTR_SP;
+    if (m_RspAccess)
+    {
+        m_System.ExternalEvent(SysEvent_RspInterrupt);
+        return;
+    }
+    MI_INTR_REG &= ~MI_INTR_SP;
     m_Reg.CheckInterrupts();
 }
 
 void SPRegistersHandler::SetSPInterrupt(void)
 {
-    MI_INTR_REG |= MI_INTR_SP;
     m_RspIntrReg |= MI_INTR_SP;
+    if (m_RspAccess)
+    {
+        m_System.ExternalEvent(SysEvent_RspInterrupt);
+        return;
+    }
+    MI_INTR_REG |= MI_INTR_SP;
     m_Reg.CheckInterrupts();
 }
 

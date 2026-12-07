@@ -237,6 +237,9 @@ void CN64System::ExternalEvent(SystemEvent action)
     case SysEvent_Interrupt_VI:
     case SysEvent_Interrupt_PI:
     case SysEvent_Interrupt_DP:
+    case SysEvent_RspInterrupt:
+    case SysEvent_RspRun:
+    case SysEvent_RspProcessRdpList:
     case SysEvent_ResetCPU_Hard:
     case SysEvent_ResetCPU_Soft:
     case SysEvent_CloseCPU:
@@ -2322,6 +2325,7 @@ void CN64System::DelayedRelativeJump(uint64_t RelativeLocation)
 
 void CN64System::RefreshScreen()
 {
+    m_Plugins->RSP()->WaitForThread();
     PROFILE_TIMERS CPU_UsageAddr = Timer_None /*, ProfilingAddr = Timer_None*/;
     uint32_t VI_INTR_TIME = 500000;
 

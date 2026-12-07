@@ -47,8 +47,6 @@ RSPRegisterHandler::RSPRegisterHandler(CRSPSystem & System) :
 
 void RSPRegisterHandler::SP_DMA_READ()
 {
-    SP_STATUS_REG |= SP_STATUS_DMA_BUSY;
-
     uint8_t * Dest = ((m_PendingSPMemAddr & 0x1000) != 0 ? m_IMEM : m_DMEM);
     uint8_t * Source = m_Rdram;
     uint32_t ReadPos = m_PendingSPDramAddr & 0x00FFFFF8;
@@ -128,7 +126,6 @@ void RSPRegisterHandler::SP_DMA_READ()
     }
 
     SP_DMA_BUSY_REG = 0;
-    SP_STATUS_REG &= ~SP_STATUS_DMA_BUSY;
 
     SP_MEM_ADDR_REG = (Pos & 0xFFF) | (m_PendingSPMemAddr & 0x1000);
     SP_DRAM_ADDR_REG = ReadPos;
@@ -139,8 +136,6 @@ void RSPRegisterHandler::SP_DMA_READ()
 
 void RSPRegisterHandler::SP_DMA_WRITE()
 {
-    SP_STATUS_REG |= SP_STATUS_DMA_BUSY;
-
     uint8_t * Source = ((m_PendingSPMemAddr & 0x1000) != 0 ? m_IMEM : m_DMEM);
     uint8_t * Dest = m_Rdram;
     uint32_t WritePos = m_PendingSPDramAddr & 0x00FFFFF8;
@@ -200,7 +195,6 @@ void RSPRegisterHandler::SP_DMA_WRITE()
     }
 
     SP_DMA_BUSY_REG = 0;
-    SP_STATUS_REG &= ~SP_STATUS_DMA_BUSY;
 
     SP_MEM_ADDR_REG = (Pos & 0xFFF) | (m_PendingSPMemAddr & 0x1000);
     SP_DRAM_ADDR_REG = WritePos;

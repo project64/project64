@@ -719,6 +719,11 @@ void RSPOp::Special_JALR(void)
 
 void RSPOp::Special_BREAK(void)
 {
+    if (g_RspCallbacks != nullptr)
+    {
+        m_RSPRegisterHandler->Break(0);
+        return;
+    }
     RSP_Running = false;
     *m_SP_STATUS_REG |= (SP_STATUS_HALT | SP_STATUS_BROKE);
     if ((*m_SP_STATUS_REG & SP_STATUS_INTR_BREAK) != 0)
@@ -814,6 +819,20 @@ void RSPOp::Cop0_MF(void)
     {
         g_RSPDebugger->RDP_LogMF0(*m_SP_PC_REG, m_OpCode.rd);
     }
+    if (g_RspCallbacks != nullptr && m_OpCode.rd == 7)
+    {
+        m_GPR[m_OpCode.rt].UW = m_RSPRegisterHandler->ReadSemaphore();
+        return;
+    }
+    if (g_RspCallbacks != nullptr && m_OpCode.rd > 12)
+    {
+        m_GPR[m_OpCode.rt].UW = m_RSPRegisterHandler->ReadCop0Reg(m_OpCode.rd);
+        return;
+    }
+    if (g_RspCallbacks != nullptr && (*m_SP_STATUS_REG & SP_STATUS_HALT) != 0)
+    {
+        RSP_Running = false;
+    }
     switch (m_OpCode.rd)
     {
     case 0: m_GPR[m_OpCode.rt].UW = m_RSPRegisterHandler->ReadReg(RSPRegister_MEM_ADDR); break;
@@ -823,17 +842,7 @@ void RSPOp::Cop0_MF(void)
     case 4: m_GPR[m_OpCode.rt].UW = m_RSPRegisterHandler->ReadReg(RSPRegister_STATUS); break;
     case 5: m_GPR[m_OpCode.rt].UW = *m_SP_DMA_FULL_REG; break;
     case 6: m_GPR[m_OpCode.rt].UW = *m_SP_DMA_BUSY_REG; break;
-    case 7:
-        if (RspMultiThreaded)
-        {
-            m_GPR[m_OpCode.rt].W = *m_SP_SEMAPHORE_REG;
-            *m_SP_SEMAPHORE_REG = 1;
-        }
-        else
-        {
-            m_GPR[m_OpCode.rt].W = 0;
-        }
-        break;
+    case 7: m_GPR[m_OpCode.rt].W = 0; break;
     case 8: m_GPR[m_OpCode.rt].UW = *m_DPC_START_REG; break;
     case 9: m_GPR[m_OpCode.rt].UW = *m_DPC_END_REG; break;
     case 10: m_GPR[m_OpCode.rt].UW = *m_DPC_CURRENT_REG; break;
@@ -849,6 +858,11 @@ void RSPOp::Cop0_MT(void)
     if (LogRDP && CPUMethod() == RSPCpuMethod::Interpreter)
     {
         RDPLog.LogMT0(*m_SP_PC_REG, m_OpCode.rd, m_GPR[m_OpCode.rt].UW);
+    }
+    if (g_RspCallbacks != nullptr)
+    {
+        m_RSPRegisterHandler->WriteCop0Reg(m_OpCode.rd, m_GPR[m_OpCode.rt].UW);
+        return;
     }
     switch (m_OpCode.rd)
     {

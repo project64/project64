@@ -46,6 +46,9 @@ const char * SystemEventName(SystemEvent event)
     case SysEvent_Interrupt_VI: return "SysEvent_Interrupt_VI";
     case SysEvent_Interrupt_PI: return "SysEvent_Interrupt_PI";
     case SysEvent_Interrupt_DP: return "SysEvent_Interrupt_DP";
+    case SysEvent_RspInterrupt: return "SysEvent_RspInterrupt";
+    case SysEvent_RspRun: return "SysEvent_RspRun";
+    case SysEvent_RspProcessRdpList: return "SysEvent_RspProcessRdpList";
     case SysEvent_ResetFunctionTimes: return "SysEvent_ResetFunctionTimes";
     case SysEvent_DumpFunctionTimes: return "SysEvent_DumpFunctionTimes";
     case SysEvent_ResetRecompilerCode: return "SysEvent_ResetRecompilerCode";
@@ -145,6 +148,19 @@ void CSystemEvents::ExecuteEvents()
         case SysEvent_Interrupt_DP:
             m_Reg.MI_INTR_REG |= MI_INTR_DP;
             m_Reg.DoIntrException();
+            break;
+        case SysEvent_RspInterrupt:
+            if ((m_Reg.m_RspIntrReg & MI_INTR_SP) == 0)
+            {
+                m_Reg.MI_INTR_REG &= ~MI_INTR_SP;
+            }
+            m_Reg.CheckInterrupts();
+            break;
+        case SysEvent_RspRun:
+            m_Plugins->RSP()->RunRSP();
+            break;
+        case SysEvent_RspProcessRdpList:
+            m_System.m_MMU_VM.RspProcessRdpList();
             break;
         case SysEvent_SaveMachineState:
             if (!m_System.SaveState())

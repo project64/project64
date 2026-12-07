@@ -13,8 +13,8 @@ RSPCpuMethod CRSPSettings::m_CPUMethod = RSPCpuMethod::Recompiler;
 RSPCpuMethod CRSPSettings::m_CPUMethod = RSPCpuMethod::HighLevelEmulation;
 #endif
 
-uint16_t Set_AudioHle = 0, Set_GraphicsHle = 0, Set_MultiThreaded = 0, Set_AllocatedRdramSize = 0, Set_DirectoryLog = 0;
-bool GraphicsHle = true, AudioHle, ConditionalMove, SyncCPU = false, RspMultiThreaded = false, LogAsmCode = false;
+uint16_t Set_AudioHle = 0, Set_GraphicsHle = 0, Set_AllocatedRdramSize = 0, Set_DirectoryLog = 0;
+bool GraphicsHle = true, AudioHle, ConditionalMove, SyncCPU = false, LogAsmCode = false;
 bool DebuggingEnabled = false, Profiling, IndvidualBlock, ShowErrors, BreakOnStart = false, LogRDP = false;
 
 void CRSPSettings::EnableDebugging(bool Enabled)
@@ -28,7 +28,6 @@ void CRSPSettings::InitializeRspSetting(void)
     SetModuleName("RSP");
     Set_GraphicsHle = FindSystemSettingId("HLE GFX");
     Set_AudioHle = FindSystemSettingId("HLE Audio");
-    Set_MultiThreaded = FindSystemSettingId("Rsp Multi Threaded");
     Set_AllocatedRdramSize = FindSystemSettingId("AllocatedRdramSize");
     Set_DirectoryLog = FindSystemSettingId("Dir:Log");
 
@@ -61,7 +60,6 @@ void CRSPSettings::InitializeRspSetting(void)
 
     AudioHle = Set_AudioHle != 0 ? GetSystemSetting(Set_AudioHle) != 0 : false;
     GraphicsHle = Set_GraphicsHle != 0 ? GetSystemSetting(Set_GraphicsHle) != 0 : true;
-    RspMultiThreaded = Set_MultiThreaded != 0 ? GetSystemSetting(Set_MultiThreaded) != 0 : false;
 
     RefreshSettings();
 }
