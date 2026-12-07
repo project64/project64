@@ -81,6 +81,14 @@ void CX86RecompilerOps::x86CompilerBreakPoint()
     }
 }
 
+void CX86RecompilerOps::x86TestInterruptPending()
+{
+    if (g_Reg->InterruptPending())
+    {
+        g_System->m_TestTimer = true;
+    }
+}
+
 void CX86RecompilerOps::x86BreakPointDelaySlot()
 {
     g_System->m_OpCodes.ExecuteOps(g_GameSettings.countPerOp);
@@ -4567,6 +4575,7 @@ void CX86RecompilerOps::SPECIAL_JR()
         R4300iOpcode DelaySlot;
         if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) && R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
         {
+            UpdateCounters(m_RegWorkingSet, true, true);
             CompileExit(m_CompilePC, (uint32_t)-1, m_RegWorkingSet, ExitReason_CheckPCAlignment, true, nullptr);
         }
         else
@@ -4673,6 +4682,7 @@ void CX86RecompilerOps::SPECIAL_JALR()
         if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) &&
             R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
         {
+            UpdateCounters(m_RegWorkingSet, true, true);
             CompileExit(m_CompilePC, (uint32_t)-1, m_RegWorkingSet, ExitReason_CheckPCAlignment, true, nullptr);
         }
         else
@@ -7509,6 +7519,7 @@ void CX86RecompilerOps::COP0_MT()
     m_Assembler.push(m_Opcode.rd);
     m_Assembler.CallThis((uint32_t)g_Reg, AddressOf(&CRegisters::Cop0_MT), "CRegisters::Cop0_MT", 16);
     m_RegWorkingSet.AfterCallDirect();
+    CompileTestInterruptPending();
 }
 
 void CX86RecompilerOps::COP0_DMT()
@@ -7548,6 +7559,7 @@ void CX86RecompilerOps::COP0_DMT()
     m_Assembler.push(m_Opcode.rd);
     m_Assembler.CallThis((uint32_t)g_Reg, AddressOf(&CRegisters::Cop0_MT), "CRegisters::Cop0_MT", 16);
     m_RegWorkingSet.AfterCallDirect();
+    CompileTestInterruptPending();
 }
 
 // COP0 CO functions
@@ -9553,6 +9565,21 @@ void CX86RecompilerOps::CompileSystemCheck(uint32_t TargetPC, const CRegInfo & R
     m_Assembler.bind(Jump);
 }
 
+void CX86RecompilerOps::CompileTestInterruptPending()
+{
+    if (m_PipelineStage != PIPELINE_STAGE_NORMAL)
+    {
+        return;
+    }
+    m_RegWorkingSet.BeforeCallDirect();
+    m_Assembler.CallFunc((uint32_t)x86TestInterruptPending, "x86TestInterruptPending");
+    m_RegWorkingSet.AfterCallDirect();
+    m_Assembler.CompConstByteToVariable(&g_System->m_TestTimer, "System->m_TestTimer", 0);
+    m_RegWorkingSet.SetBlockCycleCount(m_RegWorkingSet.GetBlockCycleCount() + g_GameSettings.countPerOp);
+    CompileExit(m_CompilePC, m_CompilePC + 4, m_RegWorkingSet, ExitReason_TestTimer, false, &CX86Ops::JneLabel);
+    m_RegWorkingSet.SetBlockCycleCount(m_RegWorkingSet.GetBlockCycleCount() - g_GameSettings.countPerOp);
+}
+
 void CX86RecompilerOps::CompileExecuteBP(void)
 {
     bool bDelay = m_PipelineStage == PIPELINE_STAGE_JUMP || m_PipelineStage == PIPELINE_STAGE_DELAY_SLOT;
@@ -9679,7 +9706,7 @@ void CX86RecompilerOps::CompileExit(uint32_t JumpPC, uint32_t TargetPC, CRegInfo
     if (TargetPC != (uint32_t)-1)
     {
         m_Assembler.MoveConstToVariable(&g_Reg->m_PROGRAM_COUNTER, "PROGRAM_COUNTER", TargetPC);
-        UpdateCounters(ExitRegSet, TargetPC <= JumpPC && JumpPC != (uint32_t)-1, reason == ExitReason_Normal);
+        UpdateCounters(ExitRegSet, reason == ExitReason_TestTimer || (TargetPC <= JumpPC && JumpPC != (uint32_t)-1), reason == ExitReason_Normal || reason == ExitReason_TestTimer);
     }
     else
     {
@@ -9873,6 +9900,12 @@ void CX86RecompilerOps::CompileExit(uint32_t JumpPC, uint32_t TargetPC, CRegInfo
             ExitRegSet.SetBlockCycleCount(0);
             UpdateCounters(ExitRegSet, false, false, false);
         }
+        ExitCodeBlock();
+        break;
+    case ExitReason_TestTimer:
+        m_Assembler.MoveConstByteToVariable(&g_System->m_TestTimer, "System->m_TestTimer", false);
+        ExitRegSet.SetBlockCycleCount(0);
+        CompileSystemCheck((uint32_t)-1, ExitRegSet);
         ExitCodeBlock();
         break;
     default:

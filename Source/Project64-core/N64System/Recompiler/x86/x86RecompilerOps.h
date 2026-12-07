@@ -247,6 +247,7 @@ public:
     void UpdateSyncCPU(CRegInfo & RegSet, uint32_t Cycles);
     void UpdateCounters(CRegInfo & RegSet, bool CheckTimer, bool ClearValues = false, bool UpdateTimer = true);
     void CompileSystemCheck(uint32_t TargetPC, const CRegInfo & RegSet);
+    void CompileTestInterruptPending();
     void CompileExecuteBP(void);
     void CompileExecuteDelaySlotBP(void);
     static void ChangeDefaultRoundingModel();
@@ -287,6 +288,7 @@ private:
     void COP1_S_CVT(CRegBase::FPU_ROUND RoundMethod, CRegInfo::FPU_STATE OldFormat, CRegInfo::FPU_STATE NewFormat);
 
     static void x86CompilerBreakPoint();
+    static void x86TestInterruptPending();
     static void x86BreakPointDelaySlot();
     static void x86MemoryBreakPoint();
     static void x86TestReadBreakPoint8();

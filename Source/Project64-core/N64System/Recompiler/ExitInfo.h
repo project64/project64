@@ -26,6 +26,7 @@ enum ExitReason
     ExitReason_AddressErrorExceptionWrite32,
     ExitReason_IllegalInstruction,
     ExitReason_Exception,
+    ExitReason_TestTimer,
 };
 
 struct CExitInfo
