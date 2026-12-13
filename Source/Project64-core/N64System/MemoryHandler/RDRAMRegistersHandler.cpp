@@ -26,7 +26,11 @@ RDRAMRegistersHandler::RDRAMRegistersHandler(CRegisters & Reg) :
     memset(m_Device, 0, sizeof(m_Device));
     for (RDRAM_DEVICE & Device : m_Device)
     {
+        // State left by the IPL3 RDRAM initialization, which is skipped when booting post PIF
         Device.DeviceType = 0xB4190010;
+        Device.Delay = 0x2B3B1A0B;
+        Device.Mode = 0xC0C0C0C0;
+        Device.RasInterval = 0x101C0A04;
     }
 }
 
@@ -35,7 +39,7 @@ bool RDRAMRegistersHandler::Read32(uint32_t Address, uint32_t & Value)
     uint32_t DeviceID = Address >> 13 & 3;
     RDRAM_DEVICE & Device = m_Device[DeviceID];
 
-    switch (Address & 0x3fc)
+    switch (Address & 0x3c)
     {
     case 0x00: Value = Device.DeviceType; break;
     case 0x04: Value = Device.DeviceId; break;
@@ -48,16 +52,12 @@ bool RDRAMRegistersHandler::Read32(uint32_t Address, uint32_t & Value)
     case 0x20: Value = Device.AddressSelect; break;
     case 0x24: Value = Device.DeviceManufacturer; break;
     case 0x28: Value = Device.CurrentControl; break;
-    default:
-        if (g_DebugSettings.haveDebugger)
-        {
-            g_Notify->BreakPoint(__FILE__, __LINE__);
-        }
+    default: Value = 0; break;
     }
 
     if (g_LogSettings.logRdRamRegisters)
     {
-        switch (Address & 0x3fc)
+        switch (Address & 0x3c)
         {
         case 0x00: LogMessage("%016llX: read from Device[%d].DeviceType (%08X)", m_PC, DeviceID, Value); break;
         case 0x04: LogMessage("%016llX: read from Device[%d].DeviceId (%08X)", m_PC, DeviceID, Value); break;
@@ -70,11 +70,7 @@ bool RDRAMRegistersHandler::Read32(uint32_t Address, uint32_t & Value)
         case 0x20: LogMessage("%016llX: read from Device[%d].AddressSelect (%08X)", m_PC, DeviceID, Value); break;
         case 0x24: LogMessage("%016llX: read from Device[%d].DeviceManufacturer (%08X)", m_PC, DeviceID, Value); break;
         case 0x28: LogMessage("%016llX: read from Device[%d].CurrentControl (%08X)", m_PC, DeviceID, Value); break;
-        default:
-            if (g_DebugSettings.haveDebugger)
-            {
-                g_Notify->BreakPoint(__FILE__, __LINE__);
-            }
+        default: LogMessage("%016llX: read from Device[%d] unused register 0x%02X (%08X)", m_PC, DeviceID, Address & 0x3c, Value); break;
         }
     }
     return true;
@@ -87,7 +83,7 @@ bool RDRAMRegistersHandler::Write32(uint32_t Address, uint32_t Value, uint32_t M
 
     if (g_LogSettings.logRdRamRegisters)
     {
-        switch (Address & 0x3fc)
+        switch (Address & 0x3c)
         {
         case 0x00: LogMessage("%016llX: Writing 0x%08X (Mask: 0x%08X) to Device[%d].DeviceType", m_PC, Value, Mask, DeviceID); break;
         case 0x04: LogMessage("%016llX: Writing 0x%08X (Mask: 0x%08X) to Device[%d].DeviceId", m_PC, Value, Mask, DeviceID); break;
@@ -100,15 +96,11 @@ bool RDRAMRegistersHandler::Write32(uint32_t Address, uint32_t Value, uint32_t M
         case 0x20: LogMessage("%016llX: Writing 0x%08X (Mask: 0x%08X) to Device[%d].AddressSelect", m_PC, Value, Mask, DeviceID); break;
         case 0x24: LogMessage("%016llX: Writing 0x%08X (Mask: 0x%08X) to Device[%d].DeviceManufacturer", m_PC, Value, Mask, DeviceID); break;
         case 0x28: LogMessage("%016llX: Writing 0x%08X (Mask: 0x%08X) to Device[%d].CurrentControl", m_PC, Value, Mask, DeviceID); break;
-        default:
-            if (g_DebugSettings.haveDebugger)
-            {
-                g_Notify->BreakPoint(__FILE__, __LINE__);
-            }
+        default: LogMessage("%016llX: Writing 0x%08X (Mask: 0x%08X) to Device[%d] unused register 0x%02X", m_PC, Value, Mask, DeviceID, Address & 0x3c); break;
         }
     }
 
-    switch (Address & 0x3fc)
+    switch (Address & 0x3c)
     {
     case 0x00: break; // Read only
     case 0x04: Device.DeviceId = (Device.DeviceId & ~Mask) | (Value & Mask); break;
@@ -121,11 +113,7 @@ bool RDRAMRegistersHandler::Write32(uint32_t Address, uint32_t Value, uint32_t M
     case 0x20: Device.AddressSelect = (Device.AddressSelect & ~Mask) | (Value & Mask); break;
     case 0x24: Device.DeviceManufacturer = (Device.DeviceManufacturer & ~Mask) | (Value & Mask); break;
     case 0x28: Device.CurrentControl = (Device.CurrentControl & ~Mask) | (Value & Mask); break;
-    default:
-        if (g_DebugSettings.haveDebugger)
-        {
-            g_Notify->BreakPoint(__FILE__, __LINE__);
-        }
+    default: break; // Unused
     }
     return true;
 }
