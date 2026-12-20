@@ -240,6 +240,7 @@ void CN64System::ExternalEvent(SystemEvent action)
     case SysEvent_RspInterrupt:
     case SysEvent_RspRun:
     case SysEvent_RspProcessRdpList:
+    case SysEvent_RspSemaphoreWait:
     case SysEvent_ResetCPU_Hard:
     case SysEvent_ResetCPU_Soft:
     case SysEvent_CloseCPU:

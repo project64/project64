@@ -13,6 +13,7 @@
 #include <Project64-core/Plugins/AudioPlugin.h>
 
 CMipsMemoryVM * CRSP_Plugin::m_CallbackMMU = nullptr;
+CRSP_Plugin * CRSP_Plugin::m_CallbackPlugin = nullptr;
 
 CRSP_Plugin::CRSP_Plugin(void) :
     m_DoRspCycles(nullptr),
@@ -27,6 +28,7 @@ CRSP_Plugin::CRSP_Plugin(void) :
     m_AlistCount(0),
     m_DlistCount(0),
     m_UnknownCount(0),
+    m_SemaphoreBusyReads(0),
     m_RomOpened(false),
     m_ThreadRunning(false),
     m_CallbacksActive(false)
@@ -107,6 +109,7 @@ void CRSP_Plugin::RomClose(RenderWindow * Render)
         m_System->m_Reg.SP_STATUS_REG |= SP_STATUS_HALT;
     }
     m_RunEvent.Trigger();
+    m_SemaphoreWaitEvent.Trigger();
     for (uint32_t i = 0; i < 300; i++)
     {
         if (!m_Thread.isRunning())
@@ -407,6 +410,7 @@ bool CRSP_Plugin::Initiate(CPlugins * Plugins, CN64System * System)
         InitiateRSP(Info, &m_CycleCount);
     }
     m_CallbackMMU = System != nullptr ? &System->m_MMU_VM : nullptr;
+    m_CallbackPlugin = this;
     m_CallbacksActive = false;
 
     m_Initialized = true;
@@ -421,7 +425,7 @@ void CRSP_Plugin::UpdateCallbacks(bool Threaded)
     {
         return;
     }
-    static RSP_CALLBACKS Callbacks = {sizeof(RSP_CALLBACKS), stReadCop0Reg, stWriteCop0Reg, stBreak};
+    static RSP_CALLBACKS Callbacks = {sizeof(RSP_CALLBACKS), stReadCop0Reg, stWriteCop0Reg, stBreak, stSemaphoreBusy};
     m_SetRspCallbacks(Threaded ? &Callbacks : nullptr);
     m_CallbacksActive = Threaded;
 }
@@ -433,22 +437,6 @@ bool CRSP_Plugin::MultiThreaded(void) const
         return false;
     }
     return g_GameSettings.rspMultiThreaded && m_SetRspCallbacks != nullptr && m_CallbackMMU != nullptr;
-}
-
-bool CRSP_Plugin::IsOsTask(void)
-{
-    CMipsMemoryVM & Memory = m_System->m_MMU_VM;
-    if (m_System->m_Reg.SP_PC_REG != 0)
-    {
-        return false;
-    }
-    uint32_t BootAddress = *(uint32_t *)(Memory.Dmem() + 0xFC8) & 0x1FFFFFFF;
-    uint32_t BootSize = *(uint32_t *)(Memory.Dmem() + 0xFCC);
-    if (BootSize == 0 || BootSize > 0x1000 || BootAddress + BootSize > Memory.RdramSize())
-    {
-        return false;
-    }
-    return memcmp(Memory.Imem(), Memory.Rdram() + BootAddress, BootSize) == 0;
 }
 
 uint32_t CALL CRSP_Plugin::stReadCop0Reg(uint32_t Reg)
@@ -464,6 +452,11 @@ void CALL CRSP_Plugin::stWriteCop0Reg(uint32_t Reg, uint32_t Value)
 void CALL CRSP_Plugin::stBreak(void)
 {
     m_CallbackMMU->RspBreak();
+}
+
+void CALL CRSP_Plugin::stSemaphoreBusy(void)
+{
+    m_CallbackPlugin->SemaphoreBusy();
 }
 
 void CRSP_Plugin::EnableDebugging(int32_t Enable)
@@ -581,11 +574,12 @@ void CRSP_Plugin::RunRSP()
     {
         if (m_SetRspCallbacks != nullptr)
         {
-            UpdateCallbacks(MultiThreaded() && IsOsTask());
+            UpdateCallbacks(MultiThreaded());
         }
         if (m_CallbacksActive)
         {
             m_ThreadRunning = true;
+            m_SemaphoreBusyReads = 0;
             m_ThreadDoneEvent.Reset();
             m_RunEvent.Trigger();
         }
@@ -640,6 +634,44 @@ void CRSP_Plugin::WaitForThread(void)
     {
         m_ThreadDoneEvent.IsTriggered(MaxWaitMs);
     }
+}
+enum
+{
+    SemaphoreBusyReads = 256,
+    SemaphoreWaitCycles = SemaphoreBusyReads * 3 * 3 / 4,
+};
+
+void CRSP_Plugin::SemaphoreBusy(void)
+{
+    m_SemaphoreBusyReads += 1;
+    if (m_SemaphoreBusyReads < SemaphoreBusyReads)
+    {
+        return;
+    }
+    m_SemaphoreBusyReads = 0;
+
+    CRegisters & Reg = m_System->m_Reg;
+    m_SemaphoreWaitEvent.Reset();
+    m_ThreadDoneEvent.Trigger();
+    m_System->ExternalEvent(SysEvent_RspSemaphoreWait);
+    while (!m_SemaphoreWaitEvent.IsTriggered(10))
+    {
+        if (!m_RomOpened || (Reg.SP_STATUS_REG & SP_STATUS_HALT) != 0)
+        {
+            break;
+        }
+    }
+    m_ThreadDoneEvent.Reset();
+}
+
+void CRSP_Plugin::SemaphoreWaitStart(void)
+{
+    g_SystemTimer->SetTimer(CSystemTimer::RspSemaphoreTimer, SemaphoreWaitCycles, false);
+}
+
+void CRSP_Plugin::SemaphoreWaitDone(void)
+{
+    m_SemaphoreWaitEvent.Trigger();
 }
 
 uint32_t CRSP_Plugin::RspThread(void)

@@ -52,6 +52,7 @@ class CRSP_Plugin :
         uint32_t(CALL * ReadCop0Reg)(uint32_t Reg);
         void(CALL * WriteCop0Reg)(uint32_t Reg, uint32_t Value);
         void(CALL * Break)(void);
+        void(CALL * SemaphoreBusy)(void);
     } RSP_CALLBACKS;
 
 public:
@@ -64,6 +65,8 @@ public:
     void EnableDebugging(int32_t Enable);
     void RunRSP(void);
     void WaitForThread(void);
+    void SemaphoreWaitStart(void);
+    void SemaphoreWaitDone(void);
 
     void * GetDebugMenu(void);
     void ProcessMenuItem(int32_t id);
@@ -86,11 +89,12 @@ private:
     void UnloadPluginDetails(void);
     void UpdateCallbacks(bool Threaded);
     bool MultiThreaded(void) const;
-    bool IsOsTask(void);
+    void SemaphoreBusy(void);
 
     static uint32_t CALL stReadCop0Reg(uint32_t Reg);
     static void CALL stWriteCop0Reg(uint32_t Reg, uint32_t Value);
     static void CALL stBreak(void);
+    static void CALL stSemaphoreBusy(void);
 
     void(CALL * m_EnableDebugging)(int32_t Enable);
     void(CALL * m_GetDebugInfo)(RSPDEBUG_INFO * GFXDebugInfo);
@@ -103,6 +107,8 @@ private:
     uint32_t m_AlistCount, m_DlistCount, m_UnknownCount;
     SyncEvent m_RunEvent;
     SyncEvent m_ThreadDoneEvent;
+    SyncEvent m_SemaphoreWaitEvent;
+    uint32_t m_SemaphoreBusyReads;
     CThread m_Thread;
     RSPDEBUG_INFO m_RSPDebug;
     uint32_t m_CycleCount;
@@ -112,4 +118,5 @@ private:
     bool m_CallbacksActive;
 
     static CMipsMemoryVM * m_CallbackMMU;
+    static CRSP_Plugin * m_CallbackPlugin;
 };

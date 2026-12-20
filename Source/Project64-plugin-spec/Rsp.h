@@ -93,6 +93,9 @@ typedef struct
 // SP_SEMAPHORE is taken with an atomic exchange of 1 and released by writing 0, both directly
 // through RSP_INFO. While the RSP holds it, the RSP owns the SP DMA registers and can write them
 // and run the DMA itself.
+// Each time the RSP reads SP_SEMAPHORE and finds it taken it must call SemaphoreBusy. The RSP is
+// then waiting on the CPU, so the emulator can hold it back to keep its polling in step with
+// emulated CPU time.
 // Reg is the RSP COP0 register number (0-7 SP, 8-15 DPC)
 typedef struct
 {
@@ -100,6 +103,7 @@ typedef struct
     uint32_t(*ReadCop0Reg)(uint32_t Reg);
     void(*WriteCop0Reg)(uint32_t Reg, uint32_t Value);
     void(*Break)(void);
+    void(*SemaphoreBusy)(void);
 } RSP_CALLBACKS;
 
 EXPORT uint32_t DoRspCycles(uint32_t Cycles);

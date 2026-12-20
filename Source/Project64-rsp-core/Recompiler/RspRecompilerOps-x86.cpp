@@ -2193,19 +2193,7 @@ void CRSPRecompilerOps::Cop0_MF(void)
 
     if (g_RspCallbacks != nullptr && m_OpCode.rd == 7)
     {
-        uint8_t *Held, *Done;
-        MoveVariableToX86reg(RSPInfo.SP_SEMAPHORE_REG, "SP_SEMAPHORE_REG", x86_EAX);
-        TestX86RegToX86Reg(x86_EAX, x86_EAX);
-        JneLabel32("Held", 0);
-        Held = RecompPos - 4;
         Cheat_r4300iOpcodeNoMessage(&RSPOp::Cop0_MF, "RSPOp::Cop0_MF");
-        JmpLabel32("Done", 0);
-        Done = RecompPos - 4;
-        CPU_Message("   Held:");
-        x86_SetBranch32b(Held, RecompPos);
-        MoveX86regToVariable(x86_EAX, &m_GPR[m_OpCode.rt].W, GPR_Name(m_OpCode.rt));
-        CPU_Message("   Done:");
-        x86_SetBranch32b(Done, RecompPos);
         if (m_OpCode.rt == 0)
         {
             MoveConstToVariable(0, &m_GPR[0].W, GPR_Name(0));

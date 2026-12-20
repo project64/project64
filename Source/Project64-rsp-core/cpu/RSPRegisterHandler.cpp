@@ -61,10 +61,6 @@ void RSPRegisterHandler::SP_DMA_READ()
         if ((Pos + Length) > 0x1000)
         {
             CopyLength = 0x1000 - Pos;
-            if (CopyLength <= 0)
-            {
-                break;
-            }
         }
 
         uint32_t NullLen = 0;
@@ -117,7 +113,7 @@ void RSPRegisterHandler::SP_DMA_READ()
             }
         }
         ReadPos += CopyLength + Skip;
-        Pos += CopyLength;
+        Pos = (Pos + CopyLength) & 0xFFF;
     }
 
     if (Count > 1)
@@ -131,7 +127,7 @@ void RSPRegisterHandler::SP_DMA_READ()
     SP_DRAM_ADDR_REG = ReadPos;
     SP_RD_LEN_REG.Value = (SP_RD_LEN_REG.Value & 0xFF800000) | 0x00000FF8;
     SP_WR_LEN_REG.Value = (SP_WR_LEN_REG.Value & 0xFF800000) | 0x00000FF8;
-    DmaReadDone(Pos);
+    DmaReadDone(Pos != 0 ? Pos : 0x1000);
 }
 
 void RSPRegisterHandler::SP_DMA_WRITE()
@@ -150,10 +146,6 @@ void RSPRegisterHandler::SP_DMA_WRITE()
         if (Pos + Length > 0x1000)
         {
             CopyLength = 0x1000 - Pos;
-            if (CopyLength <= 0)
-            {
-                break;
-            }
         }
 
         if (WritePos < m_RdramSize)
@@ -186,7 +178,7 @@ void RSPRegisterHandler::SP_DMA_WRITE()
             }
         }
         WritePos += CopyLength + Skip;
-        Pos += CopyLength;
+        Pos = (Pos + CopyLength) & 0xFFF;
     }
 
     if (Count > 1)

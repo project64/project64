@@ -248,6 +248,10 @@ void CSystemTimer::TimerDone()
         StopTimer(CSystemTimer::RspTimer);
         m_System.GetPlugins()->RSP()->RunRSP();
         break;
+    case CSystemTimer::RspSemaphoreTimer:
+        StopTimer(CSystemTimer::RspSemaphoreTimer);
+        m_System.GetPlugins()->RSP()->SemaphoreWaitDone();
+        break;
     case CSystemTimer::RSPTimerDlist:
         StopTimer(CSystemTimer::RSPTimerDlist);
         m_Reg.m_GfxIntrReg |= MI_INTR_DP;

@@ -28,6 +28,7 @@ public:
         DDSeekTimer,
         DDMotorTimer,
         RomWriteDecay,
+        RspSemaphoreTimer,
         MaxTimer
     };
 

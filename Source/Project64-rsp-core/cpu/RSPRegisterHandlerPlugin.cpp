@@ -42,6 +42,10 @@ uint32_t RSPRegisterHandlerPlugin::ReadSemaphore(void)
         Semaphore = pjutil::AtomicExchange(RSPInfo.SP_SEMAPHORE_REG, 1);
         HoldsSemaphore = Semaphore == 0;
     }
+    if (Semaphore != 0)
+    {
+        g_RspCallbacks->SemaphoreBusy();
+    }
     CheckHalt();
     return Semaphore;
 }
