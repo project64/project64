@@ -69,8 +69,6 @@ typedef struct
 
 typedef struct
 {
-    typedef void(*SettingChangedFunc)(void *);
-
     void(*RegisterChangeCB)(void * handle, int ID, void * Data, SettingChangedFunc Func);
     void(*UnregisterChangeCB)(void * handle, int ID, void * Data, SettingChangedFunc Func);
 } PLUGIN_SETTINGS_NOTIFICATION;
