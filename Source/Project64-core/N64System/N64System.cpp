@@ -2307,7 +2307,7 @@ void CN64System::DelayedRelativeJump(uint64_t RelativeLocation)
     if (m_PipelineStage == PIPELINE_STAGE_JUMP)
     {
         m_PipelineStage = PIPELINE_STAGE_JUMP_DELAY_SLOT;
-        m_JumpDelayLocation = m_Reg.m_PROGRAM_COUNTER + RelativeLocation + 4;
+        m_JumpDelayLocation = m_JumpToLocation + RelativeLocation - 4;
     }
     else
     {
