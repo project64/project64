@@ -53,20 +53,26 @@ bool ISViewerHandler::Write32(uint32_t Address, uint32_t Value, uint32_t Mask)
             }
             memcpy(&m_Buffer[m_BufferPos], (const char *)&m_Data[0x20], MaskedValue);
             m_BufferPos += MaskedValue;
-            char * NewLine = (char *)memchr((void *)&m_Buffer[0], '\n', m_BufferPos);
-            if (NewLine != nullptr)
+
+            uint32_t LineEnd = m_BufferPos;
+            while (LineEnd > 0 && m_Buffer[LineEnd - 1] != '\n')
             {
-                m_BufferPos = 0;
+                LineEnd -= 1;
+            }
+            if (LineEnd > 0)
+            {
                 if (m_hLogFile == nullptr)
                 {
                     CPath LogFile(g_Settings->LoadStringVal(Directory_Log).c_str(), "ISViewer.log");
                     m_hLogFile.reset(new CFile(LogFile, CFileBase::modeCreate | CFileBase::modeWrite));
                 }
-                if (m_hLogFile != nullptr && NewLine != m_Buffer)
+                if (m_hLogFile != nullptr)
                 {
-                    m_hLogFile->Write(m_Buffer, (uint32_t)((NewLine - m_Buffer) + 1));
+                    m_hLogFile->Write(m_Buffer, LineEnd);
                     m_hLogFile->Flush();
                 }
+                m_BufferPos -= LineEnd;
+                memmove(&m_Buffer[0], &m_Buffer[LineEnd], m_BufferPos);
             }
         }
         else
