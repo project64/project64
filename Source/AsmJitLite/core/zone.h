@@ -133,11 +133,6 @@ public:
   //! Allocates `size` bytes of zeroed memory. See `alloc()` for more details.
   ASMJIT_API void* allocZeroed(size_t size, size_t alignment = 1) noexcept;
 
-  //! Like `alloc()`, but the return pointer is casted to `T*`.
-  template<typename T>
-  inline T* allocT(size_t size = sizeof(T), size_t alignment = alignof(T)) noexcept {
-    return static_cast<T*>(alloc(size, alignment));
-  }
   //! Like `allocZeroed()`, but the return pointer is casted to `T*`.
   template<typename T>
   inline T* allocZeroedT(size_t size = sizeof(T), size_t alignment = alignof(T)) noexcept {

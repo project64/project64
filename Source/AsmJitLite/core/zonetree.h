@@ -74,8 +74,6 @@ public:
   //! \{
 
   inline NodeT* child(size_t i) const noexcept { return static_cast<NodeT*>(_getChild(i)); }
-  inline NodeT* left() const noexcept { return static_cast<NodeT*>(_getLeft()); }
-  inline NodeT* right() const noexcept { return static_cast<NodeT*>(_getRight()); }
 
   //! \}
 };
