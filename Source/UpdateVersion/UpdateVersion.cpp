@@ -150,9 +150,11 @@ int main()
     }
     InFile.SeekToBegin();
     uint32_t FileLen = InFile.GetLength();
-    std::auto_ptr<uint8_t> InputData(new uint8_t[FileLen]);
+    std::unique_ptr<uint8_t[]> InputData = std::make_unique<uint8_t[]>(FileLen);
     InFile.Read(InputData.get(), FileLen);
-    strvector VersionData = stdstr(std::string((char *)InputData.get(), FileLen)).Tokenize("\n");
+    stdstr InputText(std::string((char *)InputData.get(), FileLen));
+    InputText.Replace("\r", "");
+    strvector VersionData = InputText.Tokenize("\n");
 
     uint32_t VersionMajor = 0, VersionMinor = 0, VersionRevison = 0;
     std::string VersionPrefix;
@@ -195,41 +197,41 @@ int main()
         n -= 1;
     }
     
+    const char * LineFeed = "\r\n";
     std::string OutData;
     for (size_t i = 0, n = VersionData.size(); i < n; i++)
     {
         stdstr &line = VersionData[i];
-        line += "\n";
         if (_strnicmp(line.c_str(), "#define GIT_VERSION ", 20) == 0)
         {
-            line.Format("#define GIT_VERSION                 \"%s%s%s\"\n", RevisionShort.c_str(), BuildDirty ? "-" : "", BuildDirty ? "Dirty" : "");
+            line.Format("#define GIT_VERSION                 \"%s%s%s\"", RevisionShort.c_str(), BuildDirty ? "-" : "", BuildDirty ? "Dirty" : "");
         }
         else if (_strnicmp(line.c_str(), "#define VERSION_BUILD ", 22) == 0)
         {
-            line.Format("#define VERSION_BUILD               %d\n", VersionBuild);
+            line.Format("#define VERSION_BUILD               %d", VersionBuild);
         }
         else if (_strnicmp(line.c_str(), "#define VERSION_BUILD_YEAR ", 27) == 0)
         {
             time_t now = time(NULL);
             struct tm * tnow = gmtime(&now);
 
-            line.Format("#define VERSION_BUILD_YEAR          %d\n", tnow->tm_year + 1900);
+            line.Format("#define VERSION_BUILD_YEAR          %d", tnow->tm_year + 1900);
         }
         else if (_strnicmp(line.c_str(), "#define GIT_REVISION ", 21) == 0)
         {
-            line.Format("#define GIT_REVISION                \"%s\"\n", Revision.c_str());
+            line.Format("#define GIT_REVISION                \"%s\"", Revision.c_str());
         }
         else if (_strnicmp(line.c_str(), "#define GIT_REVISION_SHORT ", 26) == 0)
         {
-            line.Format("#define GIT_REVISION_SHORT          \"%s\"\n", RevisionShort.c_str());
+            line.Format("#define GIT_REVISION_SHORT          \"%s\"", RevisionShort.c_str());
         }
         else if (_strnicmp(line.c_str(), "#define GIT_DIRTY ", 11) == 0)
         {
-            line.Format("#define GIT_DIRTY                   \"%s\"\n", BuildDirty ? "Dirty" : "");
+            line.Format("#define GIT_DIRTY                   \"%s\"", BuildDirty ? "Dirty" : "");
         }
         else if (_strnicmp(line.c_str(), "        versionCode = ", 22) == 0)
         {
-            line.Format("        versionCode = %d\n", VersionBuild);
+            line.Format("        versionCode = %d", VersionBuild);
         }
         else if (_strnicmp(line.c_str(), "        versionName = ", 22) == 0)
         {
@@ -238,9 +240,10 @@ int main()
             {
                 line += stdstr_f(" (%s)", VersionPrefix.c_str());
             }
-            line += "\"\n";
+            line += "\"";
         }
         OutData += line.c_str();
+        OutData += LineFeed;
     }
 
     MD5Digest OutHash;
