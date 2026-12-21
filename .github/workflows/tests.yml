@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [Win32, x64]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: |
+          $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          # Building the test projects directly, not the solution, needs no submodules; the property sheets locate themselves through SolutionDir.
+          foreach ($project in Get-ChildItem Source/Tests -Recurse -Filter *.vcxproj) {
+            & $msbuild $project.FullName -p:Configuration=Release -p:Platform=${{ matrix.platform }} -p:SolutionDir=$env:GITHUB_WORKSPACE/ -m -v:minimal -nologo
+            if ($LASTEXITCODE -ne 0) { throw "$($project.Name) failed to build" }
+          }
+      - name: Test
+        run: |
+          $tests = @(Get-ChildItem bin/${{ matrix.platform }}/Release -Filter *Test.exe)
+          if ($tests.Count -eq 0) { throw 'No tests were built' }
+          $failed = @()
+          foreach ($test in $tests) {
+            Write-Host "== $($test.Name)"
+            & $test.FullName
+            if ($LASTEXITCODE -ne 0) { $failed += $test.Name }
+          }
+          if ($failed.Count -ne 0) { throw "Failed: $($failed -join ', ')" }
