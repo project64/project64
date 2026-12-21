@@ -1,6 +1,9 @@
 #pragma once
 
+#include <Project64-core/Multilanguage.h>
 #include <Project64-core/Settings.h>
+#include <Project64/UserInterface/MainWindow.h>
+#include <windows.h>
 
 class CPluginList
 {

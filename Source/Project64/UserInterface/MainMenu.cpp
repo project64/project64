@@ -1,13 +1,12 @@
-#include "stdafx.h"
-
-#include "Debugger/Breakpoints.h"
-#include "Debugger/ScriptSystem.h"
+#include "MainMenu.h"
+#include "About.h"
 #include "DiscordRPC.h"
+#include "Notification.h"
 #include "RomInformation.h"
+#include "SettingsConfig.h"
+#include "SupportWindow.h"
 #include <Project64-core/N64System/N64Disk.h>
-#include <Project64\UserInterface\About.h>
-#include <commdlg.h>
-#include <windows.h>
+#include <Project64-core/N64System/N64System.h>
 
 CMainMenu::CMainMenu(CMainGui * hMainWindow) :
     CBaseMenu(),

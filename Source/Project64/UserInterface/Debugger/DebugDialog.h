@@ -1,6 +1,10 @@
 #pragma once
 
+#include <Common/Trace.h>
 #include <Project64-core/Settings/SettingType/SettingsType-Application.h>
+#include <Project64-core/TraceModulesProject64.h>
+#include <Project64/UserInterface/MainWindow.h>
+
 template <class T>
 class CDebugDialog :
     public CDialogImpl<T>

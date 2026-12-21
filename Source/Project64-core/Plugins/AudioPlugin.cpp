@@ -1,13 +1,10 @@
-#include "stdafx.h"
-
-#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
-#include <Project64-core/N64System/Mips/Register.h>
+#include "AudioPlugin.h"
 #include <Project64-core/N64System/N64Disk.h>
 #include <Project64-core/N64System/N64Rom.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/SystemGlobals.h>
-#include <Project64-core/Plugins/AudioPlugin.h>
 #include <Project64-plugin-spec/Audio.h>
+
 #ifdef _WIN32
 #include <Windows.h>
 #endif

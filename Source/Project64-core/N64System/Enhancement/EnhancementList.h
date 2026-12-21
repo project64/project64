@@ -1,5 +1,7 @@
 #pragma once
+
 #include <Common/Platform.h>
+#include <Project64-core/Multilanguage.h>
 #include <Project64-core/N64System/Enhancement/Enhancement.h>
 #include <string>
 #include <vector>

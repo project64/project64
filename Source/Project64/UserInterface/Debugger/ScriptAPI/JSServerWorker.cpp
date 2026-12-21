@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "JSServerWorker.h"
 #include "JSSocketWorker.h"
 

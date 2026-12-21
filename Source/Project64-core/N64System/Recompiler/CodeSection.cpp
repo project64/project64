@@ -1,15 +1,9 @@
-#include "stdafx.h"
-
+#include "CodeSection.h"
+#include "CodeBlock.h"
 #include <Project64-core/Debugger.h>
 #include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
-#include <Project64-core/N64System/Mips/R4300iOpcode.h>
-#include <Project64-core/N64System/N64System.h>
-#include <Project64-core/N64System/Recompiler/CodeBlock.h>
-#include <Project64-core/N64System/Recompiler/CodeSection.h>
-#include <Project64-core/N64System/Recompiler/LoopAnalysis.h>
-#include <Project64-core/N64System/Recompiler/SectionInfo.h>
 #include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Notification.h>
 
 CCodeSection::CCodeSection(CCodeBlock & CodeBlock, uint32_t EnterPC, uint32_t ID, bool LinkAllowed) :
     m_CodeBlock(CodeBlock),

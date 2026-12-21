@@ -1,9 +1,7 @@
-#include "stdafx.h"
-
-#include <Project64/Settings/UISettings.h>
-
-#include <commctrl.h>
-#include <shlobj.h>
+#include "MainMenu.h"
+#include "Notification.h"
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
 
 std::string CRomBrowser::m_UnknownGoodName;
 

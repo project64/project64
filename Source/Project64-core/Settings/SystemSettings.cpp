@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
+#include "SystemSettings.h"
 #include <Project64-core/N64System/N64Types.h>
-#include <Project64-core/Settings/SystemSettings.h>
+#include <Project64-core/Settings.h>
 
 SystemSettings g_SystemSettings = {};
 

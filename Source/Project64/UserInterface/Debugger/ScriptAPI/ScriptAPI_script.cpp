@@ -1,5 +1,3 @@
-#include <stdafx.h>
-
 #include "ScriptAPI.h"
 
 #pragma warning(disable : 4702) // disable unreachable code warning

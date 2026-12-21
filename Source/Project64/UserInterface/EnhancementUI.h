@@ -1,4 +1,6 @@
 #pragma once
+
+#include "CheatUI.h"
 #include <Project64\WTLApp.h>
 
 class CEditEnhancement;

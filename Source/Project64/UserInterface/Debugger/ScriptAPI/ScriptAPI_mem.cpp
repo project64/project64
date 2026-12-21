@@ -1,10 +1,6 @@
-#include "stdafx.h"
-
 #include "ScriptAPI.h"
-#include <Project64/UserInterface/Debugger/DebugMMU.h>
-#include <Project64/UserInterface/Debugger/debugger.h>
-#include <stdio.h>
-#include <string>
+#include <Project64-core/N64System/N64Rom.h>
+#include <Project64/UserInterface/Notification.h>
 
 #pragma warning(disable : 4702) // disable unreachable code warning
 

@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
 #include "ScriptAPI.h"
-#include <Project64-core/Settings/DebugSettings.h>
 
 void ScriptAPI::Define_debug(duk_context * ctx)
 {

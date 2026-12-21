@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "SettingsPage.h"
 
 CDiskDrivePage::CDiskDrivePage(HWND hParent, const RECT & rcDispay)

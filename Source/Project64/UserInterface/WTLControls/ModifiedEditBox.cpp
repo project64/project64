@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "ModifiedEditBox.h"
 
 CModifiedEditBox::CModifiedEditBox(bool bString /* = true */, HWND hWnd /* = nullptr */) :
     CEdit(hWnd),

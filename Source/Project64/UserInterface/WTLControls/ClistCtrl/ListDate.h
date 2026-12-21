@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ListTypes.h"
+#include <Project64/WTLApp.h>
 
 #define DATE_STRING 32
 

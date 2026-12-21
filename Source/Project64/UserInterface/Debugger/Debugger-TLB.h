@@ -1,5 +1,11 @@
 #pragma once
 
+#include "DebugDialog.h"
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/Settings.h>
+#include <Project64/UserInterface/MainWindow.h>
+#include <windows.h>
+
 class CDebugTlb :
     public CDebugDialog<CDebugTlb>
 {

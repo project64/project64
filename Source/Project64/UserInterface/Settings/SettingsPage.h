@@ -1,5 +1,12 @@
 #pragma once
 
+#include <Project64-core/Multilanguage.h>
+#include <Project64-core/Settings.h>
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
+#include <Project64/UserInterface/WTLControls/ModifiedCheckBox.h>
+#include <Project64/UserInterface/WTLControls/ModifiedComboBox.h>
+#include <Project64/UserInterface/WTLControls/ModifiedEditBox.h>
+#include <Project64/WTLApp.h>
 #include <prsht.h>
 
 class CSettingsPage

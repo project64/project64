@@ -1,5 +1,8 @@
 #pragma once
 
+#include "SettingsPage.h"
+#include <Project64/UserInterface/SettingsConfig.h>
+
 class CGeneralOptionsPage :
     public CSettingsPageImpl<CGeneralOptionsPage>,
     public CSettingsPage

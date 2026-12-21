@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
 #include "N64Image.h"
-#include <3rdParty/png/png.h>
+#include <Project64/UserInterface/Notification.h>
+#include <png/png.h>
 
 #pragma warning(disable : 4611) // disable setjmp/c++ deconstruction warning
 

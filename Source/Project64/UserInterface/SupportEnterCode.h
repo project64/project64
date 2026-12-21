@@ -1,5 +1,11 @@
 #pragma once
+
+#include "MainWindow.h"
 #include "resource.h"
+#include <Project64-core/Settings.h>
+#include <Project64/UserInterface/WTLControls/ClistCtrl/ListCtrl.h>
+#include <Project64/WTLApp.h>
+#include <windows.h>
 
 class CSupportEnterCode :
     public CDialogImpl<CSupportEnterCode>

@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
 #include "SettingsPage-Game-Status.h"
-#include "SettingsPage.h"
 
 CGameStatusPage::CGameStatusPage(HWND hParent, const RECT & rcDispay)
 {

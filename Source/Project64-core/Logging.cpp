@@ -1,12 +1,8 @@
-#include "stdafx.h"
-#include <Project64-core/Logging.h>
-
+#include "Logging.h"
+#include "Settings.h"
 #include <Common/path.h>
-#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
-#include <Project64-core/N64System/N64Rom.h>
-#include <Project64-core/N64System/SystemGlobals.h>
-#include <stdarg.h>
-#include <stdio.h>
+#include <Project64-core/Settings/DebugSettings.h>
+#include <Project64-core/Settings/LoggingSettings.h>
 
 CFile * CLogging::m_hLogFile = nullptr;
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Project64-core/Multilanguage.h>
+
 #pragma warning(disable : 4786)
 #include <list>
 #include <map>

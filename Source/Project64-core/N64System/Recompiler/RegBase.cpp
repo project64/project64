@@ -1,6 +1,6 @@
-#include "stdafx.h"
-
-#include <Project64-core/N64System/Recompiler/RegBase.h>
+#include "RegBase.h"
+#include <Project64-core/Notification.h>
+#include <string.h>
 
 CRegBase::CRegBase() :
     m_CycleCount(0),

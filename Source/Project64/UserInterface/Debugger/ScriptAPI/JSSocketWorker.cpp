@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
 #include "JSSocketWorker.h"
-#include "ScriptAPI.h"
+#include <Project64/UserInterface/Notification.h>
 
 CJSSocketWorker::CJSSocketWorker(CScriptInstance * inst, void * objectHeapPtr, bool bAllowHalfOpen) :
     CScriptWorker(inst, objectHeapPtr),

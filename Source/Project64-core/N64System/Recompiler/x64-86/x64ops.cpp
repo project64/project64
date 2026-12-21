@@ -1,4 +1,5 @@
-#include "stdafx.h"
+#include <Project64-core/Notification.h>
+
 #if defined(__amd64__) || defined(_M_X64)
 
 #include <cctype>

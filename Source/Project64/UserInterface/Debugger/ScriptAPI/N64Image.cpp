@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "N64Image.h"
 
 struct ImgFormatInfo

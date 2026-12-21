@@ -1,6 +1,6 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
+#include "Debugger-Commands.h"
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
+#include <Project64/WTLApp.h>
 
 LRESULT CAddBreakpointDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL & /*bHandled*/)
 {

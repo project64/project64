@@ -1,5 +1,7 @@
 #pragma once
+
 #include "ListTypes.h"
+#include <Project64/WTLApp.h>
 #include <wtl/atlcrack.h>
 
 class CListCombo : public CWindowImpl<CListCombo, CComboBox>

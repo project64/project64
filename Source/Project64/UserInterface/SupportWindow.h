@@ -1,5 +1,8 @@
 #pragma once
+
 #include "resource.h"
+#include <Project64/UserInterface/WTLControls/ClistCtrl/ListCtrl.h>
+#include <Project64/WTLApp.h>
 #include <Project64\UserInterface\WTLControls\wtl-BitmapPicture.h>
 
 class CSupportWindow :

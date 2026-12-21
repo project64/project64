@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ListTypes.h"
+#include <Project64/WTLApp.h>
 
 class CListEdit : public CWindowImpl<CListEdit, CEdit>
 {

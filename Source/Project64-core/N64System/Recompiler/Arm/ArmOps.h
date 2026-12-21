@@ -1,6 +1,8 @@
 #pragma once
 #if defined(__arm__) || defined(_M_ARM)
 #include <Project64-core/N64System/Recompiler/asmjit.h>
+#include <map>
+#include <string>
 
 class CCodeBlock;
 

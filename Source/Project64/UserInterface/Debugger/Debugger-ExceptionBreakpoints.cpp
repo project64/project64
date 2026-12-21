@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
+#include "Debugger-Symbols.h"
+#include <Project64/WTLApp.h>
 
 CDebugExcBreakpoints::ExcCheckboxMeta CDebugExcBreakpoints::ExcCheckboxMap[] = {
     {IDC_CHK_INT, 0},

@@ -1,7 +1,7 @@
-#include "stdafx.h"
-
-#include <Project64-core/N64System/SystemGlobals.h>
-#include <Project64-core/Settings/GameSettings.h>
+#include "GameSettings.h"
+#include <Common/Trace.h>
+#include <Project64-core/Settings.h>
+#include <Project64-core/TraceModulesProject64.h>
 
 GameSettings g_GameSettings = {};
 

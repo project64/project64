@@ -1,5 +1,6 @@
 #pragma once
 
+#include "MainWindow.h"
 #include <list>
 
 enum Menu_ID

@@ -1,6 +1,3 @@
-#include "stdafx.h"
-
-#include "SettingsType-Application.h"
 #include "SettingsType-ApplicationIndex.h"
 
 CSettingTypeApplicationIndex::CSettingTypeApplicationIndex(const char * Section, const char * Name, uint32_t DefaultValue) :

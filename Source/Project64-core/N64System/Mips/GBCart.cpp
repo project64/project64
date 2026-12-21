@@ -4,9 +4,10 @@
 // Copyright(C) 2015 Bobby Smiles
 // GNU/GPLv2 licensed: https://gnu.org/licenses/gpl-2.0.html
 
-#include "stdafx.h"
-
 #include "GBCart.h"
+#include <Common/Trace.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 #include <memory>
 #include <time.h>
 

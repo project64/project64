@@ -1,12 +1,6 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-#include <Project64-core\N64System\Mips\R4300iInstruction.h>
-
 #include "CPULog.h"
 #include "DMALog.h"
-#include "Symbols.h"
-#include <sstream>
+#include "Debugger-Symbols.h"
 
 CPj64Module _Module;
 

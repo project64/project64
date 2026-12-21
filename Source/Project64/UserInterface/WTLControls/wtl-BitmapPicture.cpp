@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "wtl-BitmapPicture.h"
 
 CBitmapPicture::CBitmapPicture() :

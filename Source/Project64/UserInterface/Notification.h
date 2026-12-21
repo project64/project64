@@ -1,7 +1,10 @@
 #pragma once
 
 #include "../Settings/NotificationSettings.h"
+#include "MainWindow.h"
 #include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
+#include <windows.h>
 
 class CSettings;
 

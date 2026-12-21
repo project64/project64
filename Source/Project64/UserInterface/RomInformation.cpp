@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
 #include "RomInformation.h"
 #include <Project64-core/N64System/N64Disk.h>
+#include <Project64-core/N64System/N64Rom.h>
 
 RomInformation::RomInformation(const char * RomFile) :
     m_DeleteRomInfo(true),

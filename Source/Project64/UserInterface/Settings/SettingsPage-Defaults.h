@@ -1,5 +1,7 @@
 #pragma once
 
+#include "SettingsPage.h"
+
 class CDefaultsOptionsPage :
     public CSettingsPageImpl<CDefaultsOptionsPage>,
     public CSettingsPage

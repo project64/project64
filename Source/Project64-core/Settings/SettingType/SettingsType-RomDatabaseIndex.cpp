@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
-#include "SettingsType-RomDatabase.h"
 #include "SettingsType-RomDatabaseIndex.h"
+#include <Project64-core/Notification.h>
 
 CSettingTypeRomDatabaseIndex::CSettingTypeRomDatabaseIndex(const char * PreIndex, const char * PostIndex, const char * DefaultValue) :
     CSettingTypeRomDatabase("", DefaultValue),

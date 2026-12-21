@@ -1,5 +1,7 @@
 #pragma once
 
+#include "MainWindow.h"
+
 struct VIRTUAL_KEY
 {
     LPCTSTR Name;

@@ -1,12 +1,12 @@
 // Based on MAME's N64DD driver code by Happy_
-#include "stdafx.h"
 
 #include "Disk.h"
-#include <Project64-core/N64System/Mips/Register.h>
-#include <Project64-core/N64System/Mips/SystemTiming.h>
+#include "SystemTiming.h"
+#include <Common/Trace.h>
 #include <Project64-core/N64System/N64Disk.h>
-#include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Settings.h>
+#include <Project64-core/TraceModulesProject64.h>
 
 #ifdef _WIN32
 #include <Windows.h>

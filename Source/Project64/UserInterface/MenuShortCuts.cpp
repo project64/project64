@@ -1,4 +1,7 @@
-#include "stdafx.h"
+#include "MainMenu.h"
+#include "Notification.h"
+#include <Common/Trace.h>
+#include <Project64-core/Plugins/PluginBase.h>
 
 VIRTUAL_KEY CMenuShortCutKey::m_VirtualKeyList[] = {
     {L"VK_LBUTTON", 0x01, L"VK_LBUTTON"},

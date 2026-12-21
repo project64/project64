@@ -1,7 +1,7 @@
-#include "stdafx.h"
-
 #include "SettingsType-SelectedDirectory.h"
 #include <Common/path.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 
 CSettingTypeSelectedDirectory::CSettingTypeSelectedDirectory(const char * Name, SettingID InitialDir, SettingID SelectedDir, SettingID UseSelected, SettingID NotifyChangeId) :
     m_Name(Name),

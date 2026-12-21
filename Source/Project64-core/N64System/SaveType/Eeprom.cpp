@@ -1,8 +1,7 @@
-#include "stdafx.h"
-
-#include <Project64-core\N64System\N64System.h>
-#include <Project64-core\N64System\SaveType\Eeprom.h>
-#include <Project64-core\N64System\SystemGlobals.h>
+#include "Eeprom.h"
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Notification.h>
 #include <time.h>
 
 CEeprom::CEeprom(bool ReadOnly) :

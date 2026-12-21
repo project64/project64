@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
 #include "ScriptAPI.h"
-#include <windows.h>
 
 void ScriptAPI::Define_exec(duk_context * ctx)
 {

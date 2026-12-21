@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
 #include "SettingsType-TempBool.h"
+#include <Project64-core/Notification.h>
 
 CSettingTypeTempBool::CSettingTypeTempBool(bool initialValue, const char * Name) :
     m_value(initialValue),

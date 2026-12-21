@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "SettingsPage.h"
 
 CDefaultsOptionsPage::CDefaultsOptionsPage(HWND hParent, const RECT & rcDispay)

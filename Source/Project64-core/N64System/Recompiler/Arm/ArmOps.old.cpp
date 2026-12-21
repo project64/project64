@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #if defined(__arm__) || defined(_M_ARM)
 #include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
 #include <Project64-core/N64System/Recompiler/Arm/ArmOpCode.h>

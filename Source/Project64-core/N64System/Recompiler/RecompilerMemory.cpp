@@ -1,9 +1,9 @@
-#include "stdafx.h"
-
+#include "RecompilerMemory.h"
+#include "Recompiler.h"
 #include <Common/MemoryManagement.h>
-#include <Project64-core/N64System/Recompiler/Recompiler.h>
-#include <Project64-core/N64System/Recompiler/RecompilerMemory.h>
 #include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/TraceModulesProject64.h>
 
 CRecompMemory::CRecompMemory() :
     m_RecompCode(nullptr),

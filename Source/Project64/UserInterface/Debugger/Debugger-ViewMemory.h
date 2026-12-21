@@ -1,6 +1,9 @@
 #pragma once
 
+#include "DebugDialog.h"
 #include "Debugger-AddSymbol.h"
+#include <Common/Trace.h>
+#include <Project64-core/Plugins/PluginBase.h>
 #include <Project64/UserInterface/WTLControls/TooltipDialog.h>
 #include <UserInterface/WTLControls/HexEditCtrl.h>
 

@@ -1,8 +1,5 @@
-#include "stdafx.h"
-
 #include "SupportEnterCode.h"
-#include "resource.h"
-#include <Project64-core/Settings/SettingType/SettingsType-Application.h>
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
 
 class CRequestCode :
     public CDialogImpl<CRequestCode>

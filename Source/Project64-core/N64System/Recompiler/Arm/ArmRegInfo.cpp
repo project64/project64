@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
 #if defined(__arm__) || defined(_M_ARM)
 #include <Project64-core/N64System/Recompiler/Arm/ArmRegInfo.h>
+#include <Project64-core/Notification.h>
 
 CArmRegInfo::CArmRegInfo(CCodeBlock & /*CodeBlock*/, CArmOps & /*Assembler*/)
 {

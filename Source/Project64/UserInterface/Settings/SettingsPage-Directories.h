@@ -1,5 +1,8 @@
 #pragma once
 
+#include "SettingsPage.h"
+#include <Project64/UserInterface/WTLControls/PartialGroupBox.h>
+
 class COptionsDirectoriesPage :
     public CDialogImpl<COptionsDirectoriesPage>,
     public CSettingsPage

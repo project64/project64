@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <Project64/WTLApp.h>
+
 #include <algorithm>
 #include <set>
 #pragma warning(push)

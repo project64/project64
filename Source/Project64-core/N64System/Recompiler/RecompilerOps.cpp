@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "RecompilerOps.h"
 #include <Project64-core/N64System/N64System.h>
 

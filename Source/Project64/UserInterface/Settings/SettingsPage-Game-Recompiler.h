@@ -1,5 +1,6 @@
 #pragma once
 #include "SettingsPage.h"
+#include <Project64/UserInterface/WTLControls/PartialGroupBox.h>
 
 class CGameRecompilePage :
     public CSettingsPageImpl<CGameRecompilePage>,

@@ -45,11 +45,4 @@ extern CPj64Module _Module;
 
 #include <Common/StdString.h>
 
-#include "UserInterface/WTLControls/ClistCtrl/ListCtrl.h"
-#include "UserInterface/WTLControls/EditNumber32.h"
-#include "UserInterface/WTLControls/GetCWindowText.h"
-#include "UserInterface/WTLControls/ModifiedCheckBox.h"
-#include "UserInterface/WTLControls/ModifiedComboBox.h"
-#include "UserInterface/WTLControls/ModifiedEditBox.h"
-#include "UserInterface/WTLControls/PartialGroupBox.h"
 #include "UserInterface/resource.h"

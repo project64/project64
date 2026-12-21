@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
-#include "Project64-core/N64System/SpeedLimiter.h"
-
+#include "SpeedLimiter.h"
 #include <Common/Util.h>
 
 const uint32_t CSpeedLimiter::m_DefaultSpeed = 60;

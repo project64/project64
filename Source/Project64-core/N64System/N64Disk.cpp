@@ -1,11 +1,12 @@
-#include "stdafx.h"
-
 #include "N64Disk.h"
 #include "SystemGlobals.h"
 #include <Common/MemoryManagement.h>
-#include <Common/Platform.h>
+#include <Common/Trace.h>
 #include <Common/md5.h>
 #include <Project64-core/N64System/Mips/Register.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
+#include <Project64-core/TraceModulesProject64.h>
 #include <memory>
 
 CN64Disk::CN64Disk() :

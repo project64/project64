@@ -1,9 +1,10 @@
-#include "stdafx.h"
-
-#include <Common\path.h>
-#include <Project64-core\N64System\Mips\MemoryVirtualMem.h>
-#include <Project64-core\N64System\SaveType\FlashRam.h>
-#include <Project64-core\N64System\SystemGlobals.h>
+#include "FlashRam.h"
+#include <Common/path.h>
+#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
+#include <Project64-core/TraceModulesProject64.h>
 
 CFlashRam::CFlashRam(bool ReadOnly) :
     m_FlashRamPointer(nullptr),

@@ -43,9 +43,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="3rdParty\7zip.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
+    <ClCompile Include="3rdParty\7zip.cpp" />
     <ClCompile Include="AppInit.cpp" />
     <ClCompile Include="Logging.cpp" />
     <ClCompile Include="Multilanguage\Language.cpp" />
@@ -149,9 +147,6 @@
     <ClCompile Include="Settings\SettingType\SettingsType-TempBool.cpp" />
     <ClCompile Include="Settings\SettingType\SettingsType-TempNumber.cpp" />
     <ClCompile Include="Settings\SettingType\SettingsType-TempString.cpp" />
-    <ClCompile Include="stdafx.cpp">
-      <PrecompiledHeader>Create</PrecompiledHeader>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\3rdParty\zlib\contrib\minizip\unzip.h" />
@@ -281,7 +276,6 @@
     <ClInclude Include="Settings\SettingType\SettingsType-TempNumber.h" />
     <ClInclude Include="Settings\SettingType\SettingsType-TempString.h" />
     <ClInclude Include="Settings\SettingType\SettingsType-RDBUser.h" />
-    <ClInclude Include="stdafx.h" />
     <ClInclude Include="TraceModulesProject64.h" />
   </ItemGroup>
   <ItemGroup>

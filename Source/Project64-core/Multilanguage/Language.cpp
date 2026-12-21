@@ -1,8 +1,8 @@
-#include "stdafx.h"
-
+#include <Common/Trace.h>
 #include <Common/path.h>
-#include <stdint.h>
-#include <stdio.h>
+#include <Project64-core/Multilanguage.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 
 CLanguage * g_Lang = nullptr;
 

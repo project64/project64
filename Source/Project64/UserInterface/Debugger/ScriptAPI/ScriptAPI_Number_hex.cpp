@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "ScriptAPI.h"
 
 void ScriptAPI::Define_Number_prototype_hex(duk_context * ctx)

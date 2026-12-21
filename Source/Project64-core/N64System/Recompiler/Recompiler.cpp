@@ -1,8 +1,8 @@
-#include "stdafx.h"
-
+#include "Recompiler.h"
 #include <Project64-core/N64System/N64System.h>
-#include <Project64-core/N64System/Recompiler/Recompiler.h>
 #include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings/SystemSettings.h>
 
 CRecompiler::CRecompiler(CN64System & System, bool & EndEmulation) :
     m_System(System),

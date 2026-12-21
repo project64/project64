@@ -1,8 +1,7 @@
-#include "stdafx.h"
-
 #include "SettingsType-GameSetting.h"
-#include "SettingsType-RDBLinking.h"
-#include "SettingsType-RDBUser.h"
+#include <Common/Trace.h>
+#include <Project64-core/Settings.h>
+#include <Project64-core/TraceModulesProject64.h>
 
 bool CSettingTypeGame::m_RdbEditor = false;
 bool CSettingTypeGame::m_EraseDefaults = true;

@@ -1,4 +1,6 @@
 #pragma once
+
+#include <Project64/WTLApp.h>
 #include <shlobj.h>
 #include <vector>
 

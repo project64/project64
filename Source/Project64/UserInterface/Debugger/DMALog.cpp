@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "DMALog.h"
 
 void CDMALog::AddEntry(uint32_t romAddr, uint32_t ramAddr, uint32_t length)

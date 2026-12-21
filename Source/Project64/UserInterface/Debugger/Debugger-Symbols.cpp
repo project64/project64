@@ -1,11 +1,5 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-
-#include <Common/path.h>
-#include <stdio.h>
-
-#include "Symbols.h"
+#include "Debugger-Symbols.h"
+#include <Project64/WTLApp.h>
 
 const CSetValueDlg::ComboItem CDebugSymbols::ModalChangeTypeItems[] = {
     {"code", SYM_CODE},

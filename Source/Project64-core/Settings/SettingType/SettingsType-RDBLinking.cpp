@@ -1,9 +1,7 @@
-#include "stdafx.h"
-
 #include "SettingsType-RDBLinking.h"
-#include "SettingsType-RomDatabase.h"
-#include <Common/Platform.h>
 #include <Project64-core/N64System/N64Types.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 
 CSettingTypeRDBLinking::CSettingTypeRDBLinking(const char * Name, uint32_t DefaultValue) :
     CSettingTypeRomDatabase(Name, DefaultValue)

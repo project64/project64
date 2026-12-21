@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
-#include <Project64-core/Settings/DebugSettings.h>
+#include "DebugSettings.h"
+#include <Project64-core/Settings.h>
 
 DebugSettings g_DebugSettings = {};
 

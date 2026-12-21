@@ -1,9 +1,7 @@
-#include "stdafx.h"
-
-#include <Common/path.h>
+#include "Plugin.h"
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/SystemGlobals.h>
-#include <Project64-core/Plugins/Plugin.h>
+#include <Project64-core/Notification.h>
 
 CPlugins::CPlugins(SettingID PluginDirSetting, bool SyncPlugins) :
     m_MainWindow(nullptr),

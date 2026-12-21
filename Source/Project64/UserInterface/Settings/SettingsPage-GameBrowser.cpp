@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "SettingsPage.h"
 
 COptionsGameBrowserPage::COptionsGameBrowserPage(HWND hParent, const RECT & rcDispay) :

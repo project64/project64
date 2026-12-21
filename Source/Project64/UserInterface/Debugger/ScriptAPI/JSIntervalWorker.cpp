@@ -1,6 +1,3 @@
-#include "stdafx.h"
-
-#include "../ScriptInstance.h"
 #include "JSIntervalWorker.h"
 #include "ScriptAPI.h"
 

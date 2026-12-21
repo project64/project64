@@ -3,6 +3,7 @@
 #include "SettingsPage.h"
 #include <Project64-core/Plugin.h>
 #include <Project64/Plugins/PluginList.h>
+#include <Project64/UserInterface/WTLControls/PartialGroupBox.h>
 
 class CGamePluginPage :
     public CSettingsPageImpl<CGamePluginPage>,

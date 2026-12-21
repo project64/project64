@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-#include "Symbols.h"
+#include "Debugger-CopyCommands.h"
+#include <Project64/WTLApp.h>
 
 LRESULT CCopyCommandsDlg::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, BOOL & /*bHandled*/)
 {

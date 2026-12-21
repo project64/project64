@@ -1,8 +1,5 @@
-#include "stdafx.h"
-
-#include "SettingsType-Application.h"
-#include "SettingsType-GameSetting.h"
 #include "SettingsType-GameSettingIndex.h"
+#include <Project64-core/Notification.h>
 
 CSettingTypeGameIndex::CSettingTypeGameIndex(const char * PreIndex, const char * PostIndex, SettingID DefaultSetting) :
     CSettingTypeGame("", DefaultSetting),

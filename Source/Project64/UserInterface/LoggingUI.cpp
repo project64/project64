@@ -1,8 +1,6 @@
-#include "stdafx.h"
-
-#include <Project64-core/Logging.h>
+#include "SettingsConfig.h"
+#include <Project64-core/Settings.h>
 #include <Project64-core/Settings/LoggingSettings.h>
-#include <prsht.h>
 
 LRESULT CALLBACK LogGeneralProc(HWND, UINT, WPARAM, LPARAM);
 LRESULT CALLBACK LogPifProc(HWND, UINT, WPARAM, LPARAM);

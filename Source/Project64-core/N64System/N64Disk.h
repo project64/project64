@@ -1,5 +1,8 @@
 #pragma once
 
+#include <Common/StdString.h>
+#include <Project64-core/Multilanguage.h>
+#include <Project64-core/N64System/Mips/Mempak.h>
 #include <Project64-core/N64System/N64Types.h>
 #include <stdint.h>
 

@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
 #include "R4300iInstruction.h"
-#include <Project64-core/N64System/Mips/Register.h>
+#include "Register.h"
+#include <Common/StdString.h>
 
 R4300iInstruction::R4300iInstruction(uint64_t Address, uint32_t Instruction) :
     m_Address(Address)

@@ -1,13 +1,10 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-
+#include "Debugger-Commands.h"
 #include "Assembler.h"
 #include "Breakpoints.h"
-#include "OpInfo.h"
 #include "Symbols.h"
-
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
+#include <Project64-core/N64System/N64Rom.h>
+#include <Project64/UserInterface/Notification.h>
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
 
 void CCommandList::Attach(HWND hWndNew)
 {

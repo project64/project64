@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include <Project64/UserInterface/Notification.h>
 
 bool CNotificationSettings::m_bInFullScreen = false;
 

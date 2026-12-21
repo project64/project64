@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "SettingsPage.h"
 
 CConfigSettingSection::CConfigSettingSection(LPCWSTR PageTitle) :

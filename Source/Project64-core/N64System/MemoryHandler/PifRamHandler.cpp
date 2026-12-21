@@ -1,12 +1,11 @@
-#include "stdafx.h"
-
 #include "PifRamHandler.h"
 #include <Project64-core/Debugger.h>
-#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
 #include <Project64-core/N64System/Mips/Rumblepak.h>
 #include <Project64-core/N64System/Mips/Transferpak.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings/LoggingSettings.h>
 
 PifRamHandler::PifRamHandler(CN64System & System, bool SavesReadOnly) :
     m_MMU(System.m_MMU_VM),

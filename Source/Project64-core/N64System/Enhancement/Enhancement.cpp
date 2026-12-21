@@ -1,8 +1,6 @@
-#include "stdafx.h"
-
-#include <Project64-core/N64System/Enhancement/Enhancement.h>
-#include <Project64-core/N64System/N64System.h>
-#include <Project64-core/N64System/SystemGlobals.h>
+#include "Enhancement.h"
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 #include <Project64-core/Settings/SettingType/SettingsType-Application.h>
 
 const char * CEnhancement::CheatIdent = "Cheat";

@@ -1,7 +1,8 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-#include "MemoryScanner.h"
+#include "Debugger-MemorySearch.h"
+#include "Debugger-Commands.h"
+#include <Project64-core/N64System/N64Rom.h>
+#include <Project64/UserInterface/Notification.h>
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
 
 CDebugMemorySearch * CDebugMemorySearch::_this = nullptr;
 HHOOK CDebugMemorySearch::hWinMessageHook = nullptr;

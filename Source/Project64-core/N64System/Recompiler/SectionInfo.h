@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Common/StdString.h>
+
 class CCodeSection;
 class CCodeBlock;
 struct CJumpInfo;

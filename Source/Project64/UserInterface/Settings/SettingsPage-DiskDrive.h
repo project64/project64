@@ -1,5 +1,7 @@
 #pragma once
 
+#include "SettingsPage.h"
+
 class CDiskDrivePage :
     public CSettingsPageImpl<CDiskDrivePage>,
     public CSettingsPage

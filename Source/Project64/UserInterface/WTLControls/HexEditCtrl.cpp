@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
 #include "HexEditCtrl.h"
+#include <Project64/UserInterface/WTLControls/ClistCtrl/ListCtrl.h>
 #include <unordered_map>
 
 CHexEditCtrl::CHexEditCtrl(void) :

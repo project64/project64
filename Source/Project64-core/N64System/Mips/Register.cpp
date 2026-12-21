@@ -1,12 +1,10 @@
-#include "stdafx.h"
-
-#include <Project64-core/Logging.h>
-#include <Project64-core/N64System/Mips/Register.h>
+#include "Register.h"
 #include <Project64-core/N64System/N64Disk.h>
 #include <Project64-core/N64System/N64Rom.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/SystemGlobals.h>
-#include <fenv.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings/LoggingSettings.h>
 
 const char * CRegName::GPR[32] = {
     "R0",

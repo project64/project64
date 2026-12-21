@@ -1,4 +1,5 @@
 #pragma once
+#include <Common/Platform.h>
 #include <stdint.h>
 
 __interface MemoryHandler

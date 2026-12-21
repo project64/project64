@@ -1,7 +1,9 @@
-#include "stdafx.h"
-
 #include "SettingsType-RomDatabase.h"
+#include <Common/Trace.h>
 #include <Common/path.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
+#include <Project64-core/TraceModulesProject64.h>
 
 CIniFile * CSettingTypeRomDatabase::m_SettingsIniFile = nullptr;
 CIniFile * CSettingTypeRomDatabase::m_VideoIniFile = nullptr;

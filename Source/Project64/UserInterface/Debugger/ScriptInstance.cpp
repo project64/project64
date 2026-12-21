@@ -1,9 +1,6 @@
-#include "stdafx.h"
-
-#include "ScriptAPI/ScriptAPI.h"
 #include "ScriptInstance.h"
-#include "ScriptTypes.h"
-#include <sys/stat.h>
+#include <Project64/UserInterface/Debugger/ScriptAPI/ScriptAPI.h>
+#include <Project64/UserInterface/Notification.h>
 
 extern "C"
 {

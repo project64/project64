@@ -1,5 +1,8 @@
 #pragma once
 
+#include <Common/Platform.h>
+#include <stdint.h>
+
 __interface CDebugger
 {
     virtual void OpenCommandWindow(void) = 0;

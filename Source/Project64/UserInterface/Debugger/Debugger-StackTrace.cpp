@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-#include "Symbols.h"
+#include "Debugger-Symbols.h"
+#include <Project64/WTLApp.h>
 
 CDebugStackTrace::CDebugStackTrace(CDebuggerUI * debugger) :
     CDebugDialog<CDebugStackTrace>(debugger),

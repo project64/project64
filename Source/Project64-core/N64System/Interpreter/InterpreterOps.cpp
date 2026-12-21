@@ -1,17 +1,9 @@
-#include "stdafx.h"
-
+#include "InterpreterOps.h"
 #include <Project64-core/Debugger.h>
-#include <Project64-core/Logging.h>
-#include <Project64-core/N64System/Interpreter/InterpreterOps.h>
-#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
-#include <Project64-core/N64System/Mips/SystemTiming.h>
-#include <Project64-core/N64System/Mips/TLB.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/SystemGlobals.h>
-#include <fenv.h>
-#include <float.h>
-#include <math.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings/LoggingSettings.h>
 
 extern "C"
 {

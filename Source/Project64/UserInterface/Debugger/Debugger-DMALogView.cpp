@@ -1,8 +1,6 @@
-#include "stdafx.h"
-
 #include "DMALog.h"
-#include "DebuggerUI.h"
-#include <fstream>
+#include "Debugger-Symbols.h"
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
 
 CDebugDMALogView::CDebugDMALogView(CDebuggerUI * debugger) :
     CDebugDialog<CDebugDMALogView>(debugger)

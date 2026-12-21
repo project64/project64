@@ -1,9 +1,7 @@
-#include "stdafx.h"
-
-#include <Common/md5.h>
+#include "MainWindow.h"
+#include <Project64-core/3rdParty/Zip.h>
 #include <Wininet.h>
 #include <time.h>
-#include <windows.h>
 
 #pragma comment(lib, "Wininet.lib")
 

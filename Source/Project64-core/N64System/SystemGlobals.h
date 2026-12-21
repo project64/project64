@@ -1,5 +1,8 @@
 #pragma once
 
+#include <Common/Platform.h>
+#include <Project64-core/N64System/Recompiler/SectionInfo.h>
+
 class CSettings;
 extern CSettings * g_Settings;
 

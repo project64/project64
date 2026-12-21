@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "MenuItem.h"
 
 CBaseMenu::CBaseMenu() :
     m_MenuHandle((HMENU)CreateMenu())

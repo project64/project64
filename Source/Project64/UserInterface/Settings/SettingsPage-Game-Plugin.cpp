@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
 #include "SettingsPage-Game-Plugin.h"
-#include "SettingsPage.h"
+#include <Project64/UserInterface/Notification.h>
 
 CGamePluginPage::CGamePluginPage(HWND hParent, const RECT & rcDispay)
 {

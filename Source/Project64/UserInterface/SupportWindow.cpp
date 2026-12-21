@@ -1,6 +1,6 @@
-#include "stdafx.h"
-
+#include "SupportWindow.h"
 #include "SupportEnterCode.h"
+#include <Project64-core/Version.h>
 #include <time.h>
 
 CSupportWindow * CSupportWindow::m_this = nullptr;

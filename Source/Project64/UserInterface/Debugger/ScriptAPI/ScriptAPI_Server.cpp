@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
 #include "JSServerWorker.h"
-#include "ScriptAPI.h"
 
 static CJSServerWorker * GetThisServer(duk_context * ctx);
 

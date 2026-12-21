@@ -1,5 +1,11 @@
 #pragma once
 
+#include <Project64-core/Settings.h>
+#include <Project64/UserInterface/MainWindow.h>
+#include <Project64/UserInterface/WTLControls/EditNumber32.h>
+#include <Project64/WTLApp.h>
+#include <windows.h>
+
 class CAddSymbolDlg : public CDialogImpl<CAddSymbolDlg>
 {
 public:

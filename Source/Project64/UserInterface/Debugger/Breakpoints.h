@@ -1,6 +1,13 @@
 #pragma once
+
+#include "DebugDialog.h"
+#include <Common/Trace.h>
+#include <Project64-core/Plugins/PluginBase.h>
+#include <Project64-core/Settings.h>
+#include <Project64/UserInterface/MainWindow.h>
 #include <map>
 #include <stdint.h>
+#include <windows.h>
 
 class CBreakpoints
 {

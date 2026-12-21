@@ -1,13 +1,9 @@
-#include "stdafx.h"
-
 #include "DiscordRPC.h"
 #include "RomInformation.h"
 #include <Project64-core/N64System/Enhancement/Enhancements.h>
 #include <Project64-core/N64System/N64Disk.h>
-#include <Project64-core/Settings/SettingType/SettingsType-Application.h>
-#include <Project64/UserInterface/Debugger/DebuggerUI.h>
-#include <Project64\UserInterface\About.h>
-#include <commctrl.h>
+#include <Project64-core/Version.h>
+#include <Project64/UserInterface/Debugger/Debugger-Symbols.h>
 
 void EnterLogOptions(HWND hwndOwner);
 

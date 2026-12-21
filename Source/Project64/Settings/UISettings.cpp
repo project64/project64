@@ -1,12 +1,8 @@
-#include "stdafx.h"
-
 #include "UISettings.h"
-#include <Project64-core/Settings/SettingType/SettingsType-Application.h>
 #include <Project64-core/Settings/SettingType/SettingsType-ApplicationIndex.h>
 #include <Project64-core/Settings/SettingType/SettingsType-ApplicationPath.h>
 #include <Project64-core/Settings/SettingType/SettingsType-RelativePath.h>
 #include <Project64-core/Settings/SettingType/SettingsType-RomDatabase.h>
-#include <Project64-core/Settings/SettingType/SettingsType-SelectedDirectory.h>
 #include <Project64-core/Settings/SettingType/SettingsType-TempBool.h>
 
 void AddUISetting(UISettingID TypeID, CSettingType * Handler)

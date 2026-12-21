@@ -1,5 +1,7 @@
 #pragma once
 
+#include "SettingsPage.h"
+
 class CAdvancedOptionsPage :
     public CSettingsPageImpl<CAdvancedOptionsPage>,
     public CSettingsPage

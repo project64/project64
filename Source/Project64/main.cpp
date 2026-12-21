@@ -1,8 +1,14 @@
-#include "stdafx.h"
-
-#include "Settings/UISettings.h"
-#include "UserInterface/WelcomeScreen.h"
+#include "WTLApp.h"
 #include <Project64-core/AppInit.h>
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Version.h>
+#include <Project64/UserInterface/MainMenu.h>
+#include <Project64/UserInterface/Notification.h>
+#include <Project64/UserInterface/SupportWindow.h>
+#include <Project64/UserInterface/WelcomeScreen.h>
+
+#pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 int WINAPI WinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstance*/, LPSTR /*lpszArgs*/, int /*nWinMode*/)
 {

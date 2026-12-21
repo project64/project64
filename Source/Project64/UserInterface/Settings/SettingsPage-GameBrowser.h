@@ -1,5 +1,8 @@
 #pragma once
 
+#include "SettingsPage.h"
+#include <Project64/UserInterface/RomBrowser.h>
+
 class COptionsGameBrowserPage :
     public CSettingsPageImpl<COptionsGameBrowserPage>,
     public CSettingsPage

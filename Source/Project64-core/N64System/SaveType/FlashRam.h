@@ -1,4 +1,6 @@
 #pragma once
+
+#include <Project64-core/N64System/MemoryHandler/RomMemoryHandler.h>
 #include <Project64-core/Settings/DebugSettings.h>
 
 class CFlashRam

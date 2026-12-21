@@ -1,7 +1,7 @@
-#include "stdafx.h"
-
 #include "SettingsType-RDBUser.h"
-#include <Common/path.h>
+#include <Common/Trace.h>
+#include <Project64-core/Settings.h>
+#include <Project64-core/TraceModulesProject64.h>
 #include <algorithm>
 
 CPath CSettingTypeRDBUser::m_IniFilePath;

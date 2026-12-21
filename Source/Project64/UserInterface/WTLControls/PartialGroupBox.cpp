@@ -1,4 +1,5 @@
-#include "stdafx.h"
+#include "PartialGroupBox.h"
+#include "GetCWindowText.h"
 
 BOOL CPartialGroupBox::Attach(HWND hWnd)
 {

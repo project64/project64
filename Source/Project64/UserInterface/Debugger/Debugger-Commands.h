@@ -2,10 +2,10 @@
 
 #include "Breakpoints.h"
 #include "Debugger-AddBreakpoint.h"
+#include "Debugger-AddSymbol.h"
 #include "Debugger-CopyCommands.h"
 #include "Debugger-RegisterTabs.h"
 #include "OpInfo.h"
-
 #include <Project64/UserInterface/WTLControls/TooltipDialog.h>
 
 class CCommandList :

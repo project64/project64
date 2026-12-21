@@ -1,8 +1,4 @@
-#include "stdafx.h"
-
 #include "Breakpoints.h"
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
-#include <Project64-core/N64System/Mips/Register.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/SystemGlobals.h>
 

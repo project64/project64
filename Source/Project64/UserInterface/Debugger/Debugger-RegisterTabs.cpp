@@ -1,8 +1,8 @@
-#include "stdafx.h"
-
 #include "Debugger-RegisterTabs.h"
-#include "OpInfo.h"
-#include <Project64-core\N64System\Mips\R4300iInstruction.h>
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64/UserInterface/Notification.h>
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
 
 bool CRegisterTabs::m_bColorsEnabled = false;
 CDebuggerUI * CRegisterTabs::m_Debugger = nullptr;

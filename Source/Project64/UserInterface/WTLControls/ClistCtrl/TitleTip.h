@@ -1,4 +1,6 @@
 #pragma once
+
+#include <Project64/WTLApp.h>
 #include <wtl/atlgdi.h>
 
 class CTitleTip : public CWindowImpl<CTitleTip>

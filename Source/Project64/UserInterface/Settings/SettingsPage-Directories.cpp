@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #include "SettingsPage.h"
 
 COptionsDirectoriesPage::COptionsDirectoriesPage(HWND hParent, const RECT & rcDispay) :

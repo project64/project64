@@ -1,13 +1,6 @@
-#include "stdafx.h"
-
-#include "Debugger.h"
-#include "Project64\UserInterface\DiscordRPC.h"
-#include "ScriptAPI/ScriptAPI.h"
-#include "ScriptInstance.h"
 #include "ScriptSystem.h"
-#include "ScriptTypes.h"
+#include "ScriptInstance.h"
 #include <sstream>
-#include <sys/stat.h>
 
 CScriptSystem::CScriptSystem(CDebuggerUI * debugger) :
     m_Debugger(debugger),

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include <Project64/UserInterface/MainWindow.h>
 
 int CGuiSettings::m_RefCount = 0;
 bool CGuiSettings::m_bCPURunning;

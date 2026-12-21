@@ -1,9 +1,6 @@
-#include "stdafx.h"
-
-#include <stdio.h>
-
-#include <Common/Log.h>
-#include <Project64-core/N64System/Profiling.h>
+#include "Profiling.h"
+#include <Common/StdString.h>
+#include <Project64-core/Notification.h>
 
 enum
 {

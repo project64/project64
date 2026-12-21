@@ -1,6 +1,3 @@
-#include "stdafx.h"
-
-#include "SettingsType-Application.h"
 #include "SettingsType-ApplicationPath.h"
 #include <Common/path.h>
 

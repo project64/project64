@@ -1,5 +1,8 @@
 #pragma once
 
+#include "SettingsPage.h"
+#include <Project64/UserInterface/WTLControls/PartialGroupBox.h>
+
 #include <Project64-core/Plugin.h>
 #include <Project64/Plugins/PluginList.h>
 

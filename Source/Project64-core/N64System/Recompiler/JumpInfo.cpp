@@ -1,8 +1,5 @@
-#include "stdafx.h"
-
 #include "JumpInfo.h"
-#include "SectionInfo.h"
-#include <Project64-core\N64System\Recompiler\CodeBlock.h>
+#include "CodeBlock.h"
 
 CJumpInfo::CJumpInfo(CCodeBlock & CodeBlock) :
     RegSet(CodeBlock, CodeBlock.RecompilerOps()->Assembler())

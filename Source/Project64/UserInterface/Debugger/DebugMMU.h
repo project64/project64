@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Project64/UserInterface/CheatUI.h>
+
 class CDebugMMU
 {
 public:

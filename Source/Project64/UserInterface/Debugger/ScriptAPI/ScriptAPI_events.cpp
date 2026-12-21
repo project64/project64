@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
-#include "../OpInfo.h"
 #include "ScriptAPI.h"
+#include <Project64/UserInterface/Notification.h>
 
 #pragma warning(disable : 4702) // disable unreachable code warning
 

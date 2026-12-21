@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
 #include "EditNumber32.h"
+#include "GetCWindowText.h"
 
 CEditNumber32::CEditNumber32(void) :
     m_DisplayType(DisplayDec)

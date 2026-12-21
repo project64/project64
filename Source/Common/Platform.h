@@ -9,6 +9,7 @@
 #define _strnicmp strncasecmp
 #define _snprintf snprintf
 #define _isnan isnan
+#define __interface struct
 
 int _vscprintf(const char * format, va_list pargs);
 

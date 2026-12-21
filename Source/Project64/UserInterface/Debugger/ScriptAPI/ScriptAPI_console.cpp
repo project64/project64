@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
 #include "ScriptAPI.h"
-#include <windows.h>
 
 static void ConcatArgs(duk_context * ctx, stdstr & out);
 

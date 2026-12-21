@@ -1,8 +1,8 @@
-#include "stdafx.h"
-
-#include "Settings/SettingsPage.h"
 #include "SettingsConfig.h"
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
 #include <Project64-core/Settings/SettingType/SettingsType-Application.h>
+#include <Project64/UserInterface/Settings/SettingsPage.h>
 
 CSettingConfig::CSettingConfig(bool bJustGameSetting /* = false */) :
     m_CurrentPage(nullptr),

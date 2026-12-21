@@ -1,5 +1,3 @@
-#include "stdafx.h"
-
 #if defined(__arm__) || defined(_M_ARM)
 
 #include <Project64-core/ExceptionHandler.h>

@@ -1,8 +1,6 @@
-#include "stdafx.h"
-
-#include "N64Image.h"
 #include "ScriptAPI.h"
-#include <dwrite.h>
+#include "N64Image.h"
+#include <Project64/UserInterface/Notification.h>
 
 #pragma warning(disable : 4702) // disable unreachable code warning
 

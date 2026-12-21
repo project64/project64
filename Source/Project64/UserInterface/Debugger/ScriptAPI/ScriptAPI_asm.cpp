@@ -1,8 +1,5 @@
-#include "stdafx.h"
-
-#include "../Assembler.h"
 #include "ScriptAPI.h"
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
+#include <Project64/UserInterface/Debugger/Assembler.h>
 
 void ScriptAPI::Define_asm(duk_context * ctx)
 {

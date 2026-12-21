@@ -1,8 +1,8 @@
-#include "stdafx.h"
-
-#include <Project64-core/N64System/N64System.h>
-#include <Project64-core/N64System/Recompiler/FunctionMap.h>
-#include <Project64-core/N64System/SystemGlobals.h>
+#include "FunctionMap.h"
+#include <Common/Trace.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings/GameSettings.h>
+#include <Project64-core/TraceModulesProject64.h>
 
 CFunctionMap::CFunctionMap() :
     m_JumpTable(nullptr),

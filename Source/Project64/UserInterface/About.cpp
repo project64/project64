@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
-#include <Project64\UserInterface\About.h>
+#include "About.h"
+#include <Project64-core/Version.h>
 
 CAboutDlg::CAboutDlg(CProjectSupport & Support) :
     m_Support(Support)

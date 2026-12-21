@@ -1,6 +1,6 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
+#include "Debugger-TLB.h"
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64/WTLApp.h>
 
 CDebugTlb::CDebugTlb(CDebuggerUI * debugger) :
     CDebugDialog<CDebugTlb>(debugger)

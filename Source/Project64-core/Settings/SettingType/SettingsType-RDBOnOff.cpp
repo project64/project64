@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
 #include "SettingsType-RDBOnOff.h"
-#include "SettingsType-RomDatabase.h"
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 
 CSettingTypeRDBOnOff::CSettingTypeRDBOnOff(const char * Name, SettingID DefaultSetting) :
     CSettingTypeRomDatabase(Name, DefaultSetting)

@@ -1,8 +1,7 @@
-#include "stdafx.h"
-
 #include "RDRAMInterfaceHandler.h"
-#include <Project64-core\N64System\Mips\Register.h>
-#include <Project64-core\N64System\SystemGlobals.h>
+#include <Project64-core/N64System/Mips/Register.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings/LoggingSettings.h>
 
 RDRAMInterfaceReg::RDRAMInterfaceReg(uint32_t * RdramInterface) :
     RI_MODE_REG(RdramInterface[0]),

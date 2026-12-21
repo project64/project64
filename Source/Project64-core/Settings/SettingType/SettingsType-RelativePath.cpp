@@ -1,6 +1,6 @@
-#include "stdafx.h"
-
 #include "SettingsType-RelativePath.h"
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 
 CSettingTypeRelativePath::CSettingTypeRelativePath(const char * Directory, const char * FileName) :
     m_Directory(Directory),

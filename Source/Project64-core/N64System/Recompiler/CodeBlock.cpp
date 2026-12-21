@@ -1,13 +1,7 @@
-#include "stdafx.h"
-
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
+#include "CodeBlock.h"
 #include <Project64-core/N64System/N64System.h>
-#include <Project64-core/N64System/Recompiler/Arm/ArmRecompilerOps.h>
-#include <Project64-core/N64System/Recompiler/CodeBlock.h>
-#include <Project64-core/N64System/Recompiler/Recompiler.h>
-#include <Project64-core/N64System/Recompiler/x86/x86RecompilerOps.h>
 #include <Project64-core/N64System/SystemGlobals.h>
-#include <string.h>
+#include <Project64-core/Notification.h>
 
 #if defined(ANDROID) && (defined(__arm__) || defined(_M_ARM))
 /* bug-fix to implement __clear_cache (missing in Android; http://code.google.com/p/android/issues/detail?id=1803) */

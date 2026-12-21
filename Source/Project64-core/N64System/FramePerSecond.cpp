@@ -1,7 +1,8 @@
-#include "stdafx.h"
-
 #include "FramePerSecond.h"
-#include <Project64-core/N64System/N64Types.h>
+#include "N64Types.h"
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
+#include <Project64-core/Settings/SystemSettings.h>
 
 CFramePerSecond::CFramePerSecond() :
     m_CurrentViFrame(0),

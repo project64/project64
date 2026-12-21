@@ -1,4 +1,6 @@
 #pragma once
+
+#include <Common/Trace.h>
 #include <Project64-core/Settings/DebugSettings.h>
 
 class CEeprom

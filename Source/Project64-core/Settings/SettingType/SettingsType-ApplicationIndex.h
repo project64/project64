@@ -1,5 +1,8 @@
 #pragma once
 
+#include "SettingsType-Application.h"
+#include <Project64-core/Settings.h>
+
 class CSettingTypeApplicationIndex :
     public CSettingTypeApplication
 {

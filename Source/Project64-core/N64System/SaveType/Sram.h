@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Common/Trace.h>
+
 class CSram
 {
 public:

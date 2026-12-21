@@ -1,7 +1,7 @@
-#include "stdafx.h"
-
 #include "WelcomeScreen.h"
-#include "resource.h"
+#include "Notification.h"
+#include <Project64/UserInterface/WTLControls/ClistCtrl/ListCtrl.h>
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
 
 WelcomeScreen::WelcomeScreen()
 {

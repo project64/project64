@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
 #include "SettingsType-TempNumber.h"
+#include <Project64-core/Notification.h>
 
 CSettingTypeTempNumber::CSettingTypeTempNumber(uint32_t initialValue, const char * Name) :
     m_Value(initialValue),

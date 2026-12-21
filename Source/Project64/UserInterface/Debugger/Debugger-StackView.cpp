@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-#include "Symbols.h"
+#include "Debugger-StackView.h"
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64/UserInterface/Notification.h>
 
 CDebugStackView::CDebugStackView(CDebuggerUI * debugger) :
     CDebugDialog<CDebugStackView>(debugger)

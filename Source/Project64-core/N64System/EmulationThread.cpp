@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
+#include "N64System.h"
 #include <Common/Util.h>
-#include <Project64-core/N64System/N64System.h>
 #include <Project64-core/Notification.h>
 
 void CN64System::StartEmulationThead()

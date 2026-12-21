@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
 #include "SettingsType-TempString.h"
+#include <Project64-core/Notification.h>
 
 CSettingTypeTempString::CSettingTypeTempString(const char * initialValue) :
     m_value(initialValue)

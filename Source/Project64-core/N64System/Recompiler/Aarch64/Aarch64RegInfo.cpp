@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
 #if defined(__aarch64__)
 #include <Project64-core/N64System/Recompiler/Aarch64/Aarch64RegInfo.h>
+#include <Project64-core/Notification.h>
 
 CAarch64RegInfo::CAarch64RegInfo(CCodeBlock & /*CodeBlock*/, CAarch64Ops & /*Assembler*/)
 {

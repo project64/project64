@@ -1,7 +1,7 @@
-#include "stdafx.h"
-
 #include "DiscordRPC.h"
-#include <3rdParty\discord-rpc\include\discord_rpc.h>
+#include "SettingsConfig.h"
+#include <Common/path.h>
+#include <Project64-core/Settings.h>
 
 #define UNIX_TIME_START 0x019DB1DED53E8000
 #define TICKS_PER_SECOND 10000000

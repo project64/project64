@@ -1,6 +1,8 @@
 #pragma once
 #if defined(__aarch64__)
 #include <Project64-core/N64System/Recompiler/asmjit.h>
+#include <map>
+#include <string>
 
 class CCodeBlock;
 

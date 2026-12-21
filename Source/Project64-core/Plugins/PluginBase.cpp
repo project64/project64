@@ -1,6 +1,6 @@
-#include "stdafx.h"
-#include <Common/path.h>
-#include <Project64-core/Plugins/PluginBase.h>
+#include "PluginBase.h"
+#include <Common/Trace.h>
+#include <Project64-core/Notification.h>
 
 CPlugin::CPlugin() :
     DllAbout(nullptr),

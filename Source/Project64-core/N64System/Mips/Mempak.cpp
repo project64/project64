@@ -1,8 +1,6 @@
-#include "stdafx.h"
-
 #include "Mempak.h"
 #include <Common/path.h>
-#include <stdio.h>
+#include <Project64-core/Settings.h>
 
 CMempak::CMempak()
 {

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <Project64-core/Logging.h>
+#include <stdint.h>
+
 class CMempak
 {
 public:

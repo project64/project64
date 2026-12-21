@@ -1,4 +1,6 @@
 #pragma once
+
+#include "CheatUI.h"
 #include <string>
 #include <vector>
 

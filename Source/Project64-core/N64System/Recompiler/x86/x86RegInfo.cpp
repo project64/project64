@@ -1,10 +1,9 @@
-#include "stdafx.h"
-
 #if defined(__i386__) || defined(_M_IX86)
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/Recompiler/Recompiler.h>
 #include <Project64-core/N64System/Recompiler/x86/x86RegInfo.h>
 #include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Notification.h>
 
 #include <float.h>
 #include <stdio.h>

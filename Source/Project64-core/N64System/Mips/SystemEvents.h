@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Common/CriticalSection.h>
+#include <Common/StdString.h>
 
 enum SystemEvent
 {

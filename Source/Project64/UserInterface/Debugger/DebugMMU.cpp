@@ -1,8 +1,8 @@
-#include "stdafx.h"
-
 #include "DebugMMU.h"
 #include <Common/MemoryManagement.h>
-#include <Project64-core/N64System/N64Disk.h>
+#include <Project64-core/N64System/N64Rom.h>
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
 
 #define PJMEM_CARTROM 1
 

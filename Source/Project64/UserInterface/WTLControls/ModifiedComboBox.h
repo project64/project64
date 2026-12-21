@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Project64/WTLApp.h>
+
 template <class TParam>
 class CModifiedComboBoxT :
     public CComboBox

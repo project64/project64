@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Common/StdString.h>
-#include <Project64-core/Settings.h>
+#include <Project64-core/Settings/SettingsID.h>
 #include <stdint.h>
 
 enum SettingType

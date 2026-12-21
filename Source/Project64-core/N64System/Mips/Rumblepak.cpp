@@ -1,9 +1,6 @@
-#include "stdafx.h"
-
 #include "Rumblepak.h"
 #include <Project64-core/N64System/SystemGlobals.h>
 #include <Project64-core/Plugins/ControllerPlugin.h>
-#include <Project64-core/Plugins/Plugin.h>
 
 void Rumblepak::ReadFrom(uint32_t address, uint8_t * data)
 {

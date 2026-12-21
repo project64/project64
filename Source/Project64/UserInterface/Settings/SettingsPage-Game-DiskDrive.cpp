@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
 #include "SettingsPage-Game-DiskDrive.h"
-#include "SettingsPage.h"
 
 CGameDiskDrivePage::CGameDiskDrivePage(HWND hParent, const RECT & rcDispay)
 {

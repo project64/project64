@@ -1,8 +1,6 @@
-#include "stdafx.h"
-
 #include "PluginList.h"
+#include <Common/Trace.h>
 #include <Project64-core/Plugins/PluginBase.h>
-#include <io.h>
 
 CPluginList::CPluginList(bool bAutoFill /* = true */) :
     m_PluginDir(g_Settings->LoadStringVal(Directory_Plugin), "")

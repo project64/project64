@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Project64/WTLApp.h>
+
 #include "DisplayMode.h"
 #include <wtl/atlctrls.h>
 

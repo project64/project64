@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-#include <sstream>
+#include "Debugger-Symbols.h"
+#include <Project64/WTLApp.h>
 
 CScriptsAutorunDlg::CScriptsAutorunDlg() :
     CDialogImpl<CScriptsAutorunDlg>(),

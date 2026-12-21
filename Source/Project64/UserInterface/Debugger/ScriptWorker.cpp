@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
-#include "ScriptInstance.h"
 #include "ScriptWorker.h"
+#include "ScriptInstance.h"
 
 CScriptWorker::CScriptWorker(CScriptInstance * instance, void * dukObjectHeapPtr) :
     m_bStopping(false),

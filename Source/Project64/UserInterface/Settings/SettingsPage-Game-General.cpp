@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
 #include "SettingsPage-Game-General.h"
-#include "SettingsPage.h"
 
 CGameGeneralPage::CGameGeneralPage(HWND hParent, const RECT & rcDispay)
 {

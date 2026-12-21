@@ -1,28 +1,21 @@
-#include "stdafx.h"
-
-#include "Settings/SettingType/SettingsType-Application.h"
-#include "Settings/SettingType/SettingsType-ApplicationIndex.h"
-#include "Settings/SettingType/SettingsType-ApplicationPath.h"
-#include "Settings/SettingType/SettingsType-GameSetting.h"
-#include "Settings/SettingType/SettingsType-GameSettingIndex.h"
-#include "Settings/SettingType/SettingsType-RDB.h"
-#include "Settings/SettingType/SettingsType-RDBCpuType.h"
-#include "Settings/SettingType/SettingsType-RDBLinking.h"
-#include "Settings/SettingType/SettingsType-RDBOnOff.h"
-#include "Settings/SettingType/SettingsType-RDBRamSize.h"
-#include "Settings/SettingType/SettingsType-RDBSaveChip.h"
-#include "Settings/SettingType/SettingsType-RelativePath.h"
-#include "Settings/SettingType/SettingsType-RomDatabase.h"
-#include "Settings/SettingType/SettingsType-RomDatabaseIndex.h"
-#include "Settings/SettingType/SettingsType-RomDatabaseSetting.h"
-#include "Settings/SettingType/SettingsType-SelectedDirectory.h"
-#include "Settings/SettingType/SettingsType-TempBool.h"
-#include "Settings/SettingType/SettingsType-TempNumber.h"
-#include "Settings/SettingType/SettingsType-TempString.h"
-#include <Common/Platform.h>
+#include "Settings.h"
+#include "Notification.h"
+#include "TraceModulesProject64.h"
 #include <Common/Trace.h>
 #include <Project64-core/N64System/N64Types.h>
-#include <Project64-core/Settings.h>
+#include <Project64-core/Settings/SettingType/SettingsType-ApplicationPath.h>
+#include <Project64-core/Settings/SettingType/SettingsType-GameSetting.h>
+#include <Project64-core/Settings/SettingType/SettingsType-RDB.h>
+#include <Project64-core/Settings/SettingType/SettingsType-RDBCpuType.h>
+#include <Project64-core/Settings/SettingType/SettingsType-RDBLinking.h>
+#include <Project64-core/Settings/SettingType/SettingsType-RDBRamSize.h>
+#include <Project64-core/Settings/SettingType/SettingsType-RDBSaveChip.h>
+#include <Project64-core/Settings/SettingType/SettingsType-RelativePath.h>
+#include <Project64-core/Settings/SettingType/SettingsType-RomDatabaseSetting.h>
+#include <Project64-core/Settings/SettingType/SettingsType-SelectedDirectory.h>
+#include <Project64-core/Settings/SettingType/SettingsType-TempBool.h>
+#include <Project64-core/Settings/SettingType/SettingsType-TempNumber.h>
+#include <Project64-core/Settings/SettingType/SettingsType-TempString.h>
 
 CSettings * g_Settings = nullptr;
 

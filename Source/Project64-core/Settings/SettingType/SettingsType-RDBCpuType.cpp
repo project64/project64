@@ -1,8 +1,7 @@
-#include "stdafx.h"
-
 #include "SettingsType-RDBCpuType.h"
-#include "SettingsType-RomDatabase.h"
 #include <Project64-core/N64System/N64Types.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 
 CSettingTypeRDBCpuType::CSettingTypeRDBCpuType(const char * Name, SettingID DefaultSetting) :
     CSettingTypeRomDatabase(Name, DefaultSetting)

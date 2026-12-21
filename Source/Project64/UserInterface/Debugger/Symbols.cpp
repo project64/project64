@@ -1,6 +1,6 @@
-#include "stdafx.h"
-
 #include "Symbols.h"
+#include <Project64/UserInterface/Notification.h>
+#include <Project64/UserInterface/WTLControls/ClistCtrl/ListCtrl.h>
 
 CSymbolTable::CSymbolTable(CDebuggerUI * debugger) :
     m_Debugger(debugger),

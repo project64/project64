@@ -1,20 +1,16 @@
-#include "stdafx.h"
-
 #include "N64System.h"
+#include "N64Disk.h"
+#include "SystemGlobals.h"
 #include <Common/Util.h>
-#include <Project64-core/3rdParty/zip.h>
 #include <Project64-core/Debugger.h>
-#include <Project64-core/Logging.h>
 #include <Project64-core/N64System/Enhancement/Enhancements.h>
 #include <Project64-core/N64System/Mips/Disk.h>
-#include <Project64-core/N64System/Mips/Mempak.h>
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
 #include <Project64-core/N64System/Mips/Transferpak.h>
-#include <Project64-core/N64System/N64Disk.h>
 #include <Project64-core/N64System/N64Rom.h>
-#include <Project64-core/N64System/SystemGlobals.h>
-#include <float.h>
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings/SystemSettings.h>
 #include <time.h>
+
 #if defined(ANDROID)
 #include <utime.h>
 #endif

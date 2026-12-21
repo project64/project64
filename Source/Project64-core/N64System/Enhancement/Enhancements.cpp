@@ -1,16 +1,11 @@
-#include "stdafx.h"
-
+#include "Enhancements.h"
 #include <Common/Util.h>
-#include <Common/path.h>
-#include <Project64-core/N64System/Enhancement/EnhancementFile.h>
-#include <Project64-core/N64System/Enhancement/Enhancements.h>
-#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
 #include <Project64-core/N64System/Recompiler/Recompiler.h>
 #include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Notification.h>
 #include <Project64-core/Plugins/AudioPlugin.h>
 #include <Project64-core/Plugins/ControllerPlugin.h>
 #include <Project64-core/Plugins/GFXPlugin.h>
-#include <Project64-core/Plugins/Plugin.h>
 #include <Project64-core/Plugins/RSPPlugin.h>
 
 CEnhancements::GAMESHARK_CODE::GAMESHARK_CODE(const GAMESHARK_CODE & rhs)

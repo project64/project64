@@ -1,11 +1,8 @@
-#include "stdafx.h"
-
 #include "TLB.h"
 #include <Project64-core/Debugger.h>
-#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
-#include <Project64-core/N64System/Mips/Register.h>
 #include <Project64-core/N64System/Recompiler/Recompiler.h>
 #include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/TraceModulesProject64.h>
 
 CTLB::CTLB(CMipsMemoryVM & MMU, CRegisters & Reg, CRecompiler *& Recomp) :
     m_MMU(MMU),

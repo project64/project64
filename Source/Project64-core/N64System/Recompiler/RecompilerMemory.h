@@ -1,5 +1,7 @@
 #pragma once
+
 #include <Project64-core/N64System/Recompiler/x86/x86ops.h>
+#include <stdint.h>
 
 class CRecompMemory
 {

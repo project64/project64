@@ -1,12 +1,10 @@
-#include "stdafx.h"
-
-#include <Common/MemoryManagement.h>
-
-#include <UserInterface/WTLControls/HexEditCtrl.h>
-
+#include "Debugger-ViewMemory.h"
 #include "DMALog.h"
-#include "DebuggerUI.h"
+#include "Debugger-Commands.h"
+#include "Debugger-MemorySearch.h"
 #include "Symbols.h"
+#include <Project64-core/N64System/N64Rom.h>
+#include <Project64/UserInterface/Notification.h>
 
 CDebugMemoryView::jump_item_t CDebugMemoryView::JumpItems[] = {
     {0x80000000, 0x00000000, 0x0800000, "RDRAM"},

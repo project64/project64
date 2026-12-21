@@ -1,7 +1,4 @@
-#include "stdafx.h"
-
 #include "SettingsPage-Game-Recompiler.h"
-#include "SettingsPage.h"
 
 CGameRecompilePage::CGameRecompilePage(HWND hParent, const RECT & rcDispay)
 {

@@ -1,8 +1,6 @@
-#include "stdafx.h"
-
-#include "DebuggerUI.h"
-
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
+#include "Debugger-MemoryDump.h"
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64/UserInterface/Notification.h>
 
 CDumpMemory::CDumpMemory(CDebuggerUI * debugger) :
     CDebugDialog<CDumpMemory>(debugger)

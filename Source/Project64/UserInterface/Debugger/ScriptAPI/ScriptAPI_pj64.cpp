@@ -1,8 +1,5 @@
-#include "stdafx.h"
-
 #include "ScriptAPI.h"
-#include <Project64/UserInterface/DiscordRPC.h>
-#include <Project64/UserInterface/MainWindow.h>
+#include <Project64/UserInterface/Notification.h>
 
 void ScriptAPI::Define_pj64(duk_context * ctx)
 {

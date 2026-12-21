@@ -1,4 +1,7 @@
 #pragma once
+
+#include <Project64-core/Settings.h>
+#include <Project64/UserInterface/CheatUI.h>
 #include <stdint.h>
 #include <string>
 

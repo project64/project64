@@ -1,10 +1,5 @@
-#include "stdafx.h"
-
-#include "CPULog.h"
-#include "DebuggerUI.h"
-
 #include "Debugger-CPULogView.h"
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
+#include "CPULog.h"
 
 CDebugCPULogView * CDebugCPULogView::_this = nullptr;
 HHOOK CDebugCPULogView::hWinMessageHook = nullptr;

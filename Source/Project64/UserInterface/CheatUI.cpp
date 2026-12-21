@@ -1,6 +1,8 @@
-#include "stdafx.h"
-
+#include "Notification.h"
 #include <Project64-core/N64System/Enhancement/Enhancements.h>
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64/UserInterface/WTLControls/GetCWindowText.h>
 
 CCheatsUI::CCheatsUI(void) :
     m_EditCheat(m_Cheats, m_SelectCheat),

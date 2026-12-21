@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
 #include "InstructionCache.h"
-#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
+#include "MemoryVirtualMem.h"
 
 CInstructionCache::CInstructionCache(CMipsMemoryVM & MMU) :
     m_MMU(MMU)

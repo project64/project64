@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Project64/WTLApp.h>
 #include <commctrl.h>
 
 class CConfigSettingSection;

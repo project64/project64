@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
 #include "SettingsPage.h"
+#include <Project64/UserInterface/Notification.h>
 
 COptionPluginPage::COptionPluginPage(HWND hParent, const RECT & rcDispay)
 {

@@ -1,5 +1,9 @@
 #pragma once
 
+#include "SettingsType-ApplicationPath.h"
+#include "SettingsType-GameSetting.h"
+#include "SettingsType-RomDatabase.h"
+
 class CSettingTypeRomDatabaseIndex :
     public CSettingTypeRomDatabase
 {

@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
 #include "SystemGlobals.h"
+#include <Project64-core/Notification.h>
 
 CN64System * g_System = nullptr;
 CN64System * g_BaseSystem = nullptr;

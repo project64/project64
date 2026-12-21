@@ -1,7 +1,5 @@
-#include "stdafx.h"
-
 #include "CPULog.h"
-#include <Project64-core/N64System/Mips/R4300iInstruction.h>
+#include <Project64-core/N64System/SystemGlobals.h>
 
 CCPULog::CCPULog(size_t size) :
     m_bMaxed(false),

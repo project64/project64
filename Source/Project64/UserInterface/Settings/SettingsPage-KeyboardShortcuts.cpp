@@ -1,6 +1,6 @@
-#include "stdafx.h"
-
 #include "SettingsPage.h"
+#include <Project64/UserInterface/Notification.h>
+#include <Project64/UserInterface/WTLControls/ClistCtrl/ListCtrl.h>
 
 COptionsShortCutsPage::COptionsShortCutsPage(HWND hParent, const RECT & rcDispay) :
     m_EnableReset(false)

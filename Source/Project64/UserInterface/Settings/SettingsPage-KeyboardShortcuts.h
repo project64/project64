@@ -1,5 +1,8 @@
 #pragma once
 
+#include "SettingsPage.h"
+#include <Project64/UserInterface/MenuShortCuts.h>
+
 class COptionsShortCutsPage :
     public CSettingsPageImpl<COptionsShortCutsPage>,
     public CSettingsPage

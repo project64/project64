@@ -1,18 +1,16 @@
-#include "stdafx.h"
-
+#include "Notification.h"
+#include "TraceModulesProject64.h"
+#include "Version.h"
 #include <Common/Trace.h>
 #include <Common/Util.h>
-#include <Common/path.h>
-
-#include "Settings/SettingType/SettingsType-Application.h"
 #include <Project64-core/N64System/Enhancement/Enhancements.h>
-#include <Project64-core/N64System/Mips/MemoryVirtualMem.h>
 #include <Project64-core/N64System/N64Disk.h>
 #include <Project64-core/N64System/N64Rom.h>
 #include <Project64-core/N64System/SystemGlobals.h>
 #include <Project64-core/Plugins/Plugin.h>
-#include <Project64-core/Settings/DebugSettings.h>
 #include <Project64-core/Settings/GameSettings.h>
+#include <Project64-core/Settings/LoggingSettings.h>
+#include <Project64-core/Settings/SystemSettings.h>
 
 static void FixDirectories(void);
 void SetTraceModuleNames(void);

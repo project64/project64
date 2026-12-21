@@ -1,6 +1,5 @@
-#include "stdafx.h"
-
-#include <Project64-core/Settings/LoggingSettings.h>
+#include "LoggingSettings.h"
+#include <Project64-core/Settings.h>
 
 LogSettings g_LogSettings = {};
 

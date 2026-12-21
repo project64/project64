@@ -1,7 +1,6 @@
-#include "stdafx.h"
-
 #include "SettingsType-RDBRamSize.h"
-#include "SettingsType-RomDatabase.h"
+#include <Project64-core/Notification.h>
+#include <Project64-core/Settings.h>
 
 // == 8 ? 0x800000 : 0x400000
 
