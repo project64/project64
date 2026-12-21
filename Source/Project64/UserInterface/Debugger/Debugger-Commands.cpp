@@ -579,7 +579,7 @@ void CDebugCommandsView::ShowAddress(uint32_t address, bool top, bool bUserInput
                     continue;
                 }
 
-                uint32_t memAddr = (OpCodeTest.immediate << 16) + (short)OpCode.offset;
+                uint32_t memAddr = (OpCodeTest.immediate << 16) + OpCode.signedOffset;
 
                 if (m_Debugger->SymbolTable()->GetSymbolByAddress(memAddr, &memSymbol))
                 {
@@ -627,7 +627,7 @@ void CDebugCommandsView::ShowAddress(uint32_t address, bool top, bool bUserInput
         if (OpInfo.IsBranch())
         {
             int startPos = i;
-            int endPos = startPos + (int16_t)OpCode.offset + 1;
+            int endPos = startPos + OpCode.signedOffset + 1;
 
             AddBranchArrow(startPos, endPos);
         }
@@ -727,7 +727,7 @@ void CDebugCommandsView::CopyCommands(uint32_t address, uint32_t count)
                     continue;
                 }
 
-                uint32_t memAddr = (OpCodeTest.immediate << 16) + (short)OpCode.offset;
+                uint32_t memAddr = (OpCodeTest.immediate << 16) + OpCode.signedOffset;
 
                 if (m_Debugger->SymbolTable()->GetSymbolByAddress(memAddr, &memSymbol))
                 {
@@ -1512,7 +1512,7 @@ LRESULT CDebugCommandsView::OnCommandListRightClicked(NMHDR * pNMHDR)
     }
     else if (m_SelectedOpInfo.IsBranch())
     {
-        m_FollowAddress = m_SelectedAddress + ((int16_t)m_SelectedOpCode.offset + 1) * 4;
+        m_FollowAddress = m_SelectedAddress + (m_SelectedOpCode.signedOffset + 1) * 4;
     }
     else
     {
@@ -1521,7 +1521,7 @@ LRESULT CDebugCommandsView::OnCommandListRightClicked(NMHDR * pNMHDR)
 
     if (m_SelectedOpInfo.IsLoadStoreCommand())
     {
-        m_FollowAddress = g_Reg->m_GPR[m_SelectedOpCode.base].UW[0] + (int16_t)m_SelectedOpCode.offset;
+        m_FollowAddress = g_Reg->m_GPR[m_SelectedOpCode.base].UW[0] + m_SelectedOpCode.signedOffset;
     }
     else
     {

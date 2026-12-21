@@ -162,7 +162,7 @@ public:
             return false;
         }
 
-        return (short)m_OpCode.immediate < 0;
+        return m_OpCode.signedImmediate < 0;
     }
 
     // ADDIU SP, SP, <positive value>
@@ -173,12 +173,12 @@ public:
             return false;
         }
 
-        return (short)m_OpCode.immediate > 0;
+        return m_OpCode.signedImmediate > 0;
     }
 
     inline uint32_t GetLoadStoreAddress()
     {
-        return g_Reg->m_GPR[m_OpCode.base].UW[0] + (int16_t)m_OpCode.offset;
+        return g_Reg->m_GPR[m_OpCode.base].UW[0] + m_OpCode.signedOffset;
     }
 
     inline uint32_t GetStoreValueUnsigned()

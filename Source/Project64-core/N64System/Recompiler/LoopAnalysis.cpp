@@ -274,7 +274,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                 {
                     g_Notify->BreakPoint(__FILE__, __LINE__);
                 }
-                if (Section->m_Jump.TargetPC != m_PC + ((int16_t)m_Command.offset << 2) + 4 &&
+                if (Section->m_Jump.TargetPC != m_PC + (m_Command.signedOffset << 2) + 4 &&
                     Section->m_JumpSection != nullptr &&
                     Section->m_Jump.TargetPC != (uint32_t)-1)
                 {
@@ -309,11 +309,11 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                     g_Notify->BreakPoint(__FILE__, __LINE__);
                 }
 
-                /*if (Section->m_Jump.TargetPC != m_PC + ((int16_t)m_Command.offset << 2) + 4)
+                /*if (Section->m_Jump.TargetPC != m_PC + (m_Command.signedOffset << 2) + 4)
                 {
                 g_Notify->BreakPoint(__FILE__, __LINE__);
                 }*/
-                if (m_PC == m_PC + ((int16_t)m_Command.offset << 2) + 4)
+                if (m_PC == m_PC + (m_Command.signedOffset << 2) + 4)
                 {
                     R4300iOpcode DelaySlot;
                     if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot.Value) &&
@@ -352,7 +352,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
 #endif
             break;
         case R4300i_BEQ:
-            if (m_PC + ((int16_t)m_Command.offset << 2) + 4 != m_PC + 8)
+            if (m_PC + (m_Command.signedOffset << 2) + 4 != m_PC + 8)
             {
                 m_PipelineStage = PIPELINE_STAGE_DELAY_SLOT;
 #ifdef CHECKED_BUILD
@@ -372,7 +372,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                         //g_Notify->BreakPoint(__FILE__, __LINE__);
                     }
                 }
-                if (Section->m_Jump.TargetPC != m_PC + ((int16_t)m_Command.offset << 2) + 4)
+                if (Section->m_Jump.TargetPC != m_PC + (m_Command.signedOffset << 2) + 4)
                 {
                     //g_Notify->BreakPoint(__FILE__, __LINE__);
                 }
@@ -392,7 +392,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
         case R4300i_BNE:
         case R4300i_BLEZ:
         case R4300i_BGTZ:
-            if (m_PC + ((int16_t)m_Command.offset << 2) + 4 != m_PC + 8)
+            if (m_PC + (m_Command.signedOffset << 2) + 4 != m_PC + 8)
             {
                 m_PipelineStage = PIPELINE_STAGE_DELAY_SLOT;
 #ifdef CHECKED_BUILD
@@ -402,7 +402,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                 {
                     g_Notify->BreakPoint(__FILE__, __LINE__);
                 }
-                if (Section->m_Jump.TargetPC != m_PC + ((int16_t)m_Command.offset << 2) + 4 &&
+                if (Section->m_Jump.TargetPC != m_PC + (m_Command.signedOffset << 2) + 4 &&
                     Section->m_JumpSection != nullptr &&
                     Section->m_Jump.TargetPC != (uint32_t)-1)
                 {
@@ -428,7 +428,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                 break;
             }
             /*if (m_Command.rs == 0) {
-            m_Reg.GetMipsRegLo(m_Command.rt) = (int16_t)m_Command.immediate;
+            m_Reg.GetMipsRegLo(m_Command.rt) = m_Command.signedImmediate;
             m_Reg.SetMipsRegState(m_Command.rt,CRegInfo::STATE_CONST_32_SIGN);
             } else {*/
             m_Reg.SetMipsRegState(m_Command.rt, CRegInfo::STATE_MODIFIED);
@@ -449,7 +449,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
             }
             if (!m_Reg.IsModified(m_Command.rt))
             {
-                m_Reg.SetMipsRegLo(m_Command.rt, ((int16_t)m_Command.offset << 16));
+                m_Reg.SetMipsRegLo(m_Command.rt, (m_Command.signedOffset << 16));
                 m_Reg.SetMipsRegState(m_Command.rt, CRegInfo::STATE_CONST_32_SIGN);
             }
             break;
@@ -555,7 +555,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                     {
                         g_Notify->BreakPoint(__FILE__, __LINE__);
                     }
-                    if (m_PC == m_PC + ((int16_t)m_Command.offset << 2) + 4)
+                    if (m_PC == m_PC + (m_Command.signedOffset << 2) + 4)
                     {
                         g_Notify->BreakPoint(__FILE__, __LINE__);
                     }
@@ -571,7 +571,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                     {
                         g_Notify->BreakPoint(__FILE__, __LINE__);
                     }
-                    if (Section->m_Jump.TargetPC != m_PC + ((int16_t)m_Command.offset << 2) + 4)
+                    if (Section->m_Jump.TargetPC != m_PC + (m_Command.signedOffset << 2) + 4)
                     {
                         g_Notify->BreakPoint(__FILE__, __LINE__);
                     }
@@ -612,11 +612,11 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
             {
                 //g_Notify->BreakPoint(__FILE__, __LINE__);
             }
-            /*if (Section->m_Jump.TargetPC != m_PC + ((int16_t)m_Command.offset << 2) + 4)
+            /*if (Section->m_Jump.TargetPC != m_PC + (m_Command.signedOffset << 2) + 4)
             {
             g_Notify->BreakPoint(__FILE__, __LINE__);
             }*/
-            if (m_PC == m_PC + ((int16_t)m_Command.offset << 2) + 4)
+            if (m_PC == m_PC + (m_Command.signedOffset << 2) + 4)
             {
                 R4300iOpcode DelaySlot;
                 if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot.Value) &&
@@ -642,13 +642,13 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
             {
                 if (m_Reg.Is64Bit(m_Command.rs))
                 {
-                    int imm32 = (int16_t)m_Command.immediate;
+                    int imm32 = m_Command.signedImmediate;
                     int64_t imm64 = imm32;
                     m_Reg.SetMipsReg_S(m_Command.rt, m_Reg.GetMipsRegLo_S(m_Command.rs) + imm64);
                 }
                 else
                 {
-                    m_Reg.SetMipsReg_S(m_Command.rt, m_Reg.GetMipsRegLo_S(m_Command.rs) + (int16_t)m_Command.immediate);
+                    m_Reg.SetMipsReg_S(m_Command.rt, m_Reg.GetMipsRegLo_S(m_Command.rs) + m_Command.signedImmediate);
                 }
                 m_Reg.SetMipsRegState(m_Command.rt, CRegInfo::STATE_CONST_64);
             }

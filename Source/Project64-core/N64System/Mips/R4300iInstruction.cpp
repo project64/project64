@@ -315,38 +315,38 @@ void R4300iInstruction::DecodeName(std::string & Name, std::string & Param) cons
         if (m_Instruction.rs == 0 && m_Instruction.rt == 0)
         {
             Name = "B";
-            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         else if (m_Instruction.rs == 0 || m_Instruction.rt == 0)
         {
             Name = "BEQZ";
-            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         else
         {
             Name = "BEQ";
-            Param = stdstr_f("%s, %s, 0x%08X", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, %s, 0x%08X", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         break;
     case R4300i_BNE:
         if ((m_Instruction.rs == 0) ^ (m_Instruction.rt == 0))
         {
             Name = "BNEZ";
-            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         else
         {
             Name = "BNE";
-            Param = stdstr_f("%s, %s, 0x%08X", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, %s, 0x%08X", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         break;
     case R4300i_BLEZ:
         Name = "BLEZ";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_BGTZ:
         Name = "BGTZ";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_ADDI:
         Name = "ADDI";
@@ -357,7 +357,7 @@ void R4300iInstruction::DecodeName(std::string & Name, std::string & Param) cons
         Name = "ADDIU";
         if (m_Instruction.rt == 29)
         {
-            short imm = (short)m_Instruction.immediate;
+            short imm = m_Instruction.signedImmediate;
             Param = stdstr_f("%s, %s, %s0x%02X", R4300iGPRName[m_Instruction.rt], R4300iGPRName[m_Instruction.rs], imm < 0 ? "-" : "", abs(imm));
         }
         else
@@ -444,38 +444,38 @@ void R4300iInstruction::DecodeName(std::string & Name, std::string & Param) cons
         if (m_Instruction.rs == m_Instruction.rt)
         {
             Name = "B";
-            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         else if ((m_Instruction.rs == 0) ^ (m_Instruction.rt == 0))
         {
             Name = "BEQZL";
-            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         else
         {
             Name = "BEQL";
-            Param = stdstr_f("%s, %s, 0x%08X", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, %s, 0x%08X", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         break;
     case R4300i_BNEL:
         if ((m_Instruction.rs == 0) ^ (m_Instruction.rt == 0))
         {
             Name = "BNEZL";
-            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         else
         {
             Name = "BNEL";
-            Param = stdstr_f("%s, %s, 0x%08X", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, %s, 0x%08X", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         break;
     case R4300i_BLEZL:
         Name = "BLEZL";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_BGTZL:
         Name = "BGTZL";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_DADDI:
         Name = "DADDI";
@@ -836,27 +836,27 @@ void R4300iInstruction::DecodeRegImmName(std::string & Name, std::string & Param
     {
     case R4300i_REGIMM_BLTZ:
         Name = "BLTZ";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_REGIMM_BGEZ:
         if (m_Instruction.rs == 0)
         {
             Name = "B";
-            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         else
         {
             Name = "BGEZ";
-            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         break;
     case R4300i_REGIMM_BLTZL:
         Name = "BLTZL";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_REGIMM_BGEZL:
         Name = "BGEZL";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_REGIMM_TGEI:
         Name = "TGEI";
@@ -884,27 +884,27 @@ void R4300iInstruction::DecodeRegImmName(std::string & Name, std::string & Param
         break;
     case R4300i_REGIMM_BLTZAL:
         Name = "BLTZAL";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_REGIMM_BGEZAL:
         if (m_Instruction.rs == 0)
         {
             Name = "BAL";
-            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         else
         {
             Name = "BGEZAL";
-            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         }
         break;
     case R4300i_REGIMM_BLTZALL:
         Name = "BLTZALL";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     case R4300i_REGIMM_BGEZALL:
         Name = "BGEZALL";
-        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+        Param = stdstr_f("%s, 0x%08X", R4300iGPRName[m_Instruction.rs], (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
         break;
     default:
         Name = "UNKNOWN";
@@ -945,19 +945,19 @@ void R4300iInstruction::DecodeCop1Name(std::string & Name, std::string & Param) 
         {
         case R4300i_COP1_BC_BCF:
             Name = "BC1F";
-            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
             break;
         case R4300i_COP1_BC_BCT:
             Name = "BC1T";
-            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
             break;
         case R4300i_COP1_BC_BCFL:
             Name = "BC1FL";
-            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
             break;
         case R4300i_COP1_BC_BCTL:
             Name = "BC1TL";
-            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + ((int16_t)m_Instruction.offset << 2) + 4));
+            Param = stdstr_f("0x%08X", (uint32_t)(m_Address + (m_Instruction.signedOffset << 2) + 4));
             break;
         default:
             Name = "UNKNOWN COP1";

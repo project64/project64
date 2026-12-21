@@ -26,6 +26,16 @@ union R4300iOpcode
 
     struct
     {
+        signed signedOffset : 16;
+    };
+
+    struct
+    {
+        signed signedImmediate : 16;
+    };
+
+    struct
+    {
         unsigned target : 26;
         unsigned : 6;
     };

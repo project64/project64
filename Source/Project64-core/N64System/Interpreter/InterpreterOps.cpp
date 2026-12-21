@@ -920,7 +920,7 @@ void R4300iOp::BEQ()
 {
     if (m_GPR[m_Opcode.rs].DW == m_GPR[m_Opcode.rt].DW)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -932,7 +932,7 @@ void R4300iOp::BNE()
 {
     if (m_GPR[m_Opcode.rs].DW != m_GPR[m_Opcode.rt].DW)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -944,7 +944,7 @@ void R4300iOp::BLEZ()
 {
     if (m_GPR[m_Opcode.rs].DW <= 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -956,7 +956,7 @@ void R4300iOp::BGTZ()
 {
     if (m_GPR[m_Opcode.rs].DW > 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -969,11 +969,11 @@ void R4300iOp::ADDI()
 #ifdef Interpreter_StackTest
     if (m_Opcode.rs == 29 && m_Opcode.rt == 29)
     {
-        StackValue += (int16_t)m_Opcode.immediate;
+        StackValue += m_Opcode.signedImmediate;
     }
 #endif
     int32_t rs = m_GPR[m_Opcode.rs].W[0];
-    int32_t imm = (int16_t)m_Opcode.immediate;
+    int32_t imm = m_Opcode.signedImmediate;
     int32_t sum = rs + imm;
     if ((~(rs ^ imm) & (rs ^ sum)) & 0x80000000)
     {
@@ -994,10 +994,10 @@ void R4300iOp::ADDIU()
 #ifdef Interpreter_StackTest
     if (m_Opcode.rs == 29 && m_Opcode.rt == 29)
     {
-        StackValue += (int16_t)m_Opcode.immediate;
+        StackValue += m_Opcode.signedImmediate;
     }
 #endif
-    m_GPR[m_Opcode.rt].DW = (m_GPR[m_Opcode.rs].W[0] + ((int16_t)m_Opcode.immediate));
+    m_GPR[m_Opcode.rt].DW = (m_GPR[m_Opcode.rs].W[0] + m_Opcode.signedImmediate);
 #ifdef Interpreter_StackTest
     if (m_Opcode.rt == 29 && m_Opcode.rs != 29)
     {
@@ -1008,7 +1008,7 @@ void R4300iOp::ADDIU()
 
 void R4300iOp::SLTI()
 {
-    if (m_GPR[m_Opcode.rs].DW < (int64_t)((int16_t)m_Opcode.immediate))
+    if (m_GPR[m_Opcode.rs].DW < (int64_t)m_Opcode.signedImmediate)
     {
         m_GPR[m_Opcode.rt].DW = 1;
     }
@@ -1020,7 +1020,7 @@ void R4300iOp::SLTI()
 
 void R4300iOp::SLTIU()
 {
-    int32_t imm32 = (int16_t)m_Opcode.immediate;
+    int32_t imm32 = m_Opcode.signedImmediate;
     int64_t imm64;
 
     imm64 = imm32;
@@ -1044,7 +1044,7 @@ void R4300iOp::XORI()
 
 void R4300iOp::LUI()
 {
-    m_GPR[m_Opcode.rt].DW = (int32_t)((int16_t)m_Opcode.offset << 16);
+    m_GPR[m_Opcode.rt].DW = (int32_t)(m_Opcode.signedOffset << 16);
 #ifdef Interpreter_StackTest
     if (m_Opcode.rt == 29)
     {
@@ -1057,7 +1057,7 @@ void R4300iOp::BEQL()
 {
     if (m_GPR[m_Opcode.rs].DW == m_GPR[m_Opcode.rt].DW)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -1070,7 +1070,7 @@ void R4300iOp::BNEL()
 {
     if (m_GPR[m_Opcode.rs].DW != m_GPR[m_Opcode.rt].DW)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -1083,7 +1083,7 @@ void R4300iOp::BLEZL()
 {
     if (m_GPR[m_Opcode.rs].DW <= 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -1096,7 +1096,7 @@ void R4300iOp::BGTZL()
 {
     if (m_GPR[m_Opcode.rs].DW > 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -1112,7 +1112,7 @@ void R4300iOp::DADDI()
         return;
     }
     int64_t rs = m_GPR[m_Opcode.rs].DW;
-    int64_t imm = (int64_t)((int16_t)m_Opcode.immediate);
+    int64_t imm = (int64_t)m_Opcode.signedImmediate;
     int64_t sum = rs + imm;
     if ((~(rs ^ imm) & (rs ^ sum)) & 0x8000000000000000)
     {
@@ -1128,7 +1128,7 @@ void R4300iOp::DADDIU()
     {
         return;
     }
-    m_GPR[m_Opcode.rt].DW = m_GPR[m_Opcode.rs].DW + (int64_t)((int16_t)m_Opcode.immediate);
+    m_GPR[m_Opcode.rt].DW = m_GPR[m_Opcode.rs].DW + (int64_t)m_Opcode.signedImmediate;
 }
 
 uint64_t LDL_MASK[8] = {0, 0xFF, 0xFFFF, 0xFFFFFF, 0xFFFFFFFF, 0xFFFFFFFFFF, 0xFFFFFFFFFFFF, 0xFFFFFFFFFFFFFF};
@@ -1140,7 +1140,7 @@ void R4300iOp::LDL()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint64_t MemoryValue;
     if (m_MMU.LD_Memory((Address & ~7), MemoryValue))
     {
@@ -1162,7 +1162,7 @@ void R4300iOp::LDR()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint64_t MemoryValue;
     if (m_MMU.LD_Memory((Address & ~7), MemoryValue))
     {
@@ -1174,7 +1174,7 @@ void R4300iOp::LDR()
 
 void R4300iOp::LB()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint8_t MemoryValue;
     if (m_MMU.LB_Memory(Address, MemoryValue))
     {
@@ -1184,7 +1184,7 @@ void R4300iOp::LB()
 
 void R4300iOp::LB_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint8_t MemoryValue;
     if (m_MMU.LB_Memory(Address, MemoryValue))
     {
@@ -1194,7 +1194,7 @@ void R4300iOp::LB_32()
 
 void R4300iOp::LH()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint16_t MemoryValue;
     if (m_MMU.LH_Memory(Address, MemoryValue))
     {
@@ -1204,7 +1204,7 @@ void R4300iOp::LH()
 
 void R4300iOp::LH_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint16_t MemoryValue;
     if (m_MMU.LH_Memory(Address, MemoryValue))
     {
@@ -1214,7 +1214,7 @@ void R4300iOp::LH_32()
 
 void R4300iOp::LWL()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory((Address & ~3), MemoryValue))
@@ -1227,7 +1227,7 @@ void R4300iOp::LWL()
 
 void R4300iOp::LWL_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory((Address & ~3), MemoryValue))
@@ -1240,7 +1240,7 @@ void R4300iOp::LWL_32()
 
 void R4300iOp::LW()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory(Address, MemoryValue))
@@ -1251,7 +1251,7 @@ void R4300iOp::LW()
 
 void R4300iOp::LW_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory(Address, MemoryValue))
@@ -1262,7 +1262,7 @@ void R4300iOp::LW_32()
 
 void R4300iOp::LBU()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint8_t MemoryValue;
     if (m_MMU.LB_Memory(Address, MemoryValue))
     {
@@ -1272,7 +1272,7 @@ void R4300iOp::LBU()
 
 void R4300iOp::LBU_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint8_t MemoryValue;
     if (m_MMU.LB_Memory(Address, MemoryValue))
     {
@@ -1282,7 +1282,7 @@ void R4300iOp::LBU_32()
 
 void R4300iOp::LHU()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint16_t MemoryValue;
     if (m_MMU.LH_Memory(Address, MemoryValue))
     {
@@ -1292,7 +1292,7 @@ void R4300iOp::LHU()
 
 void R4300iOp::LHU_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint16_t MemoryValue;
     if (m_MMU.LH_Memory(Address, MemoryValue))
     {
@@ -1302,7 +1302,7 @@ void R4300iOp::LHU_32()
 
 void R4300iOp::LWR()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory((Address & ~3), MemoryValue))
@@ -1318,7 +1318,7 @@ void R4300iOp::LWR()
 
 void R4300iOp::LWR_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory((Address & ~3), MemoryValue))
@@ -1338,7 +1338,7 @@ void R4300iOp::LWU()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory(Address, MemoryValue))
@@ -1353,7 +1353,7 @@ void R4300iOp::LWU_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory(Address, MemoryValue))
@@ -1364,31 +1364,31 @@ void R4300iOp::LWU_32()
 
 void R4300iOp::SB()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     m_MMU.SB_Memory(Address, m_GPR[m_Opcode.rt].UW[0]);
 }
 
 void R4300iOp::SB_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     m_MMU.SB_Memory(Address, m_GPR[m_Opcode.rt].UW[0]);
 }
 
 void R4300iOp::SH()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     m_MMU.SH_Memory(Address, m_GPR[m_Opcode.rt].UW[0]);
 }
 
 void R4300iOp::SH_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     m_MMU.SH_Memory(Address, m_GPR[m_Opcode.rt].UW[0]);
 }
 
 void R4300iOp::SWL()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.MemoryValue32(m_TLB.ReverseEndian() ? (Address & ~3) ^ 4 : Address & ~3, MemoryValue, true))
@@ -1406,7 +1406,7 @@ void R4300iOp::SWL()
 
 void R4300iOp::SWL_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.MemoryValue32(m_TLB.ReverseEndian() ? (Address & ~3) ^ 4 : Address & ~3, MemoryValue, true))
@@ -1424,13 +1424,13 @@ void R4300iOp::SWL_32()
 
 void R4300iOp::SW()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     m_MMU.SW_Memory(Address, m_GPR[m_Opcode.rt].UW[0]);
 }
 
 void R4300iOp::SW_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     m_MMU.SW_Memory(Address, m_GPR[m_Opcode.rt].UW[0]);
 }
 
@@ -1450,7 +1450,7 @@ void R4300iOp::SDL()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint64_t MemoryValue;
     if (m_MMU.MemoryValue64((Address & ~7), MemoryValue, true))
     {
@@ -1471,7 +1471,7 @@ void R4300iOp::SDL_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint64_t MemoryValue;
     if (m_MMU.MemoryValue64((Address & ~7), MemoryValue, true))
     {
@@ -1503,7 +1503,7 @@ void R4300iOp::SDR()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint64_t MemoryValue;
     if (m_MMU.MemoryValue64((Address & ~7), MemoryValue, true))
     {
@@ -1524,7 +1524,7 @@ void R4300iOp::SDR_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint64_t MemoryValue;
     if (m_MMU.MemoryValue64((Address & ~7), MemoryValue, true))
     {
@@ -1541,7 +1541,7 @@ void R4300iOp::SDR_32()
 
 void R4300iOp::SWR()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.MemoryValue32(m_TLB.ReverseEndian() ? (Address & ~3) ^ 4 : Address & ~3, MemoryValue, true))
@@ -1559,7 +1559,7 @@ void R4300iOp::SWR()
 
 void R4300iOp::SWR_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.MemoryValue32(m_TLB.ReverseEndian() ? (Address & ~3) ^ 4 : Address & ~3, MemoryValue, true))
@@ -1582,7 +1582,7 @@ void R4300iOp::CACHE()
         m_Reg.TriggerException(EXC_CPU, 0);
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     if ((Address & 3) != 0)
     {
         m_Reg.TriggerAddressException(Address, EXC_RADE);
@@ -1600,7 +1600,7 @@ void R4300iOp::CACHE()
 
 void R4300iOp::LL()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory(Address, MemoryValue))
@@ -1616,7 +1616,7 @@ void R4300iOp::LL()
 
 void R4300iOp::LL_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     uint32_t MemoryValue;
 
     if (m_MMU.LW_Memory(Address, MemoryValue))
@@ -1636,7 +1636,7 @@ void R4300iOp::LWC1()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     m_MMU.LW_Memory(Address, *(uint32_t *)m_FPR_S[m_Opcode.ft]);
 }
 
@@ -1646,13 +1646,13 @@ void R4300iOp::LWC1_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     m_MMU.LW_Memory(Address, *(uint32_t *)m_FPR_S[m_Opcode.ft]);
 }
 
 void R4300iOp::SC()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     if (m_LLBit != 1 || m_MMU.SW_Memory(Address, m_GPR[m_Opcode.rt].UW[0]))
     {
         m_GPR[m_Opcode.rt].UDW = m_LLBit;
@@ -1661,7 +1661,7 @@ void R4300iOp::SC()
 
 void R4300iOp::SC_32()
 {
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     if (m_LLBit != 1 || m_MMU.SW_Memory(Address, m_GPR[m_Opcode.rt].UW[0]))
     {
         m_GPR[m_Opcode.rt].UDW = m_LLBit;
@@ -1674,7 +1674,7 @@ void R4300iOp::LD()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     if (m_MMU.LD_Memory(Address, m_GPR[m_Opcode.rt].UDW))
     {
 #ifdef Interpreter_StackTest
@@ -1692,7 +1692,7 @@ void R4300iOp::LD_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     if (m_MMU.LD_Memory(Address, m_GPR[m_Opcode.rt].UDW))
     {
 #ifdef Interpreter_StackTest
@@ -1710,7 +1710,7 @@ void R4300iOp::LLD()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     if (m_MMU.LD_Memory(Address, m_GPR[m_Opcode.rt].UDW))
     {
         m_LLBit = 1;
@@ -1727,7 +1727,7 @@ void R4300iOp::LLD_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     if (m_MMU.LD_Memory(Address, m_GPR[m_Opcode.rt].UDW))
     {
         m_LLBit = 1;
@@ -1744,7 +1744,7 @@ void R4300iOp::SCD()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     if (m_LLBit != 1 || m_MMU.SD_Memory(Address, m_GPR[m_Opcode.rt].UDW))
     {
         m_GPR[m_Opcode.rt].UDW = m_LLBit;
@@ -1757,7 +1757,7 @@ void R4300iOp::SCD_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     if (m_LLBit != 1 || m_MMU.SD_Memory(Address, m_GPR[m_Opcode.rt].UDW))
     {
         m_GPR[m_Opcode.rt].UDW = m_LLBit;
@@ -1770,7 +1770,7 @@ void R4300iOp::LDC1()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     m_MMU.LD_Memory(Address, *(uint64_t *)m_FPR_D[m_Opcode.ft]);
 }
 
@@ -1780,7 +1780,7 @@ void R4300iOp::LDC1_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     m_MMU.LD_Memory(Address, *(uint64_t *)m_FPR_D[m_Opcode.ft]);
 }
 
@@ -1791,7 +1791,7 @@ void R4300iOp::SWC1()
         return;
     }
 
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     m_MMU.SW_Memory(Address, *(uint32_t *)m_FPR_S[m_Opcode.ft]);
 }
 
@@ -1802,7 +1802,7 @@ void R4300iOp::SWC1_32()
         return;
     }
 
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     m_MMU.SW_Memory(Address, *(uint32_t *)m_FPR_S[m_Opcode.ft]);
 }
 
@@ -1812,7 +1812,7 @@ void R4300iOp::SDC1()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     m_MMU.SD_Memory(Address, *((uint64_t *)m_FPR_D[m_Opcode.ft]));
 }
 
@@ -1822,7 +1822,7 @@ void R4300iOp::SDC1_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     m_MMU.SD_Memory(Address, *((uint64_t *)m_FPR_D[m_Opcode.ft]));
 }
 
@@ -1832,7 +1832,7 @@ void R4300iOp::SD()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].DW + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].DW + m_Opcode.signedOffset;
     m_MMU.SD_Memory(Address, m_GPR[m_Opcode.rt].UDW);
 }
 
@@ -1842,7 +1842,7 @@ void R4300iOp::SD_32()
     {
         return;
     }
-    uint64_t Address = m_GPR[m_Opcode.base].W[0] + (int16_t)m_Opcode.offset;
+    uint64_t Address = m_GPR[m_Opcode.base].W[0] + m_Opcode.signedOffset;
     m_MMU.SD_Memory(Address, m_GPR[m_Opcode.rt].UDW);
 }
 
@@ -2341,7 +2341,7 @@ void R4300iOp::REGIMM_BLTZ()
 {
     if (m_GPR[m_Opcode.rs].DW < 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -2353,7 +2353,7 @@ void R4300iOp::REGIMM_BGEZ()
 {
     if (m_GPR[m_Opcode.rs].DW >= 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -2365,7 +2365,7 @@ void R4300iOp::REGIMM_BLTZL()
 {
     if (m_GPR[m_Opcode.rs].DW < 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -2378,7 +2378,7 @@ void R4300iOp::REGIMM_BGEZL()
 {
     if (m_GPR[m_Opcode.rs].DW >= 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -2391,7 +2391,7 @@ void R4300iOp::REGIMM_BLTZAL()
 {
     if (m_GPR[m_Opcode.rs].DW < 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -2404,7 +2404,7 @@ void R4300iOp::REGIMM_BGEZAL()
 {
     if (m_GPR[m_Opcode.rs].DW >= 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -2417,7 +2417,7 @@ void R4300iOp::REGIMM_BLTZALL()
 {
     if (m_GPR[m_Opcode.rs].DW < 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -2431,7 +2431,7 @@ void R4300iOp::REGIMM_BGEZALL()
 {
     if (m_GPR[m_Opcode.rs].DW >= 0)
     {
-        m_System.DelayedRelativeJump(((int16_t)m_Opcode.offset << 2) + 4);
+        m_System.DelayedRelativeJump((m_Opcode.signedOffset << 2) + 4);
     }
     else
     {
@@ -2443,7 +2443,7 @@ void R4300iOp::REGIMM_BGEZALL()
 
 void R4300iOp::REGIMM_TEQI()
 {
-    if (m_GPR[m_Opcode.rs].DW == (int64_t)((int16_t)m_Opcode.immediate))
+    if (m_GPR[m_Opcode.rs].DW == (int64_t)m_Opcode.signedImmediate)
     {
         m_Reg.TriggerException(EXC_TRAP);
     }
@@ -2451,7 +2451,7 @@ void R4300iOp::REGIMM_TEQI()
 
 void R4300iOp::REGIMM_TGEI()
 {
-    if (m_GPR[m_Opcode.rs].DW >= (int64_t)((int16_t)m_Opcode.immediate))
+    if (m_GPR[m_Opcode.rs].DW >= (int64_t)m_Opcode.signedImmediate)
     {
         m_Reg.TriggerException(EXC_TRAP);
     }
@@ -2459,7 +2459,7 @@ void R4300iOp::REGIMM_TGEI()
 
 void R4300iOp::REGIMM_TGEIU()
 {
-    int32_t imm32 = (int16_t)m_Opcode.immediate;
+    int32_t imm32 = m_Opcode.signedImmediate;
     int64_t imm64;
 
     imm64 = imm32;
@@ -2471,7 +2471,7 @@ void R4300iOp::REGIMM_TGEIU()
 
 void R4300iOp::REGIMM_TLTI()
 {
-    if (m_GPR[m_Opcode.rs].DW < (int64_t)((int16_t)m_Opcode.immediate))
+    if (m_GPR[m_Opcode.rs].DW < (int64_t)m_Opcode.signedImmediate)
     {
         m_Reg.TriggerException(EXC_TRAP);
     }
@@ -2479,7 +2479,7 @@ void R4300iOp::REGIMM_TLTI()
 
 void R4300iOp::REGIMM_TLTIU()
 {
-    int32_t imm32 = (int16_t)m_Opcode.immediate;
+    int32_t imm32 = m_Opcode.signedImmediate;
     int64_t imm64;
 
     imm64 = imm32;
@@ -2491,7 +2491,7 @@ void R4300iOp::REGIMM_TLTIU()
 
 void R4300iOp::REGIMM_TNEI()
 {
-    if (m_GPR[m_Opcode.rs].DW != (int64_t)((int16_t)m_Opcode.immediate))
+    if (m_GPR[m_Opcode.rs].DW != (int64_t)m_Opcode.signedImmediate)
     {
         m_Reg.TriggerException(EXC_TRAP);
     }
@@ -2679,7 +2679,7 @@ void R4300iOp::COP1_BCF()
     m_System.m_PipelineStage = PIPELINE_STAGE_DELAY_SLOT;
     if ((m_FPCR[31] & FPCSR_C) == 0)
     {
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + ((int16_t)m_Opcode.offset << 2) + 4;
+        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + (m_Opcode.signedOffset << 2) + 4;
     }
     else
     {
@@ -2696,7 +2696,7 @@ void R4300iOp::COP1_BCT()
     m_System.m_PipelineStage = PIPELINE_STAGE_DELAY_SLOT;
     if ((m_FPCR[31] & FPCSR_C) != 0)
     {
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + ((int16_t)m_Opcode.offset << 2) + 4;
+        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + (m_Opcode.signedOffset << 2) + 4;
     }
     else
     {
@@ -2713,7 +2713,7 @@ void R4300iOp::COP1_BCFL()
     if ((m_FPCR[31] & FPCSR_C) == 0)
     {
         m_System.m_PipelineStage = PIPELINE_STAGE_DELAY_SLOT;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + ((int16_t)m_Opcode.offset << 2) + 4;
+        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + (m_Opcode.signedOffset << 2) + 4;
     }
     else
     {
@@ -2731,7 +2731,7 @@ void R4300iOp::COP1_BCTL()
     if ((m_FPCR[31] & FPCSR_C) != 0)
     {
         m_System.m_PipelineStage = PIPELINE_STAGE_DELAY_SLOT;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + ((int16_t)m_Opcode.offset << 2) + 4;
+        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + (m_Opcode.signedOffset << 2) + 4;
     }
     else
     {

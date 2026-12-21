@@ -517,7 +517,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
         {
         case R4300i_REGIMM_BLTZ:
         case R4300i_REGIMM_BLTZAL:
-            TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+            TargetPC = PC + (Command.signedOffset << 2) + 4;
             if (TargetPC == PC + 8)
             {
                 TargetPC = (uint32_t)-1;
@@ -540,7 +540,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
             break;
         case R4300i_REGIMM_BGEZ:
         case R4300i_REGIMM_BGEZAL:
-            TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+            TargetPC = PC + (Command.signedOffset << 2) + 4;
             if (TargetPC == PC + 8)
             {
                 TargetPC = (uint32_t)-1;
@@ -577,7 +577,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
         case R4300i_REGIMM_BLTZL:
         case R4300i_REGIMM_BGEZL:
         case R4300i_REGIMM_BGEZALL:
-            TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+            TargetPC = PC + (Command.signedOffset << 2) + 4;
             if (TargetPC == PC)
             {
                 R4300iOpcode DelaySlot;
@@ -624,7 +624,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
         IncludeDelaySlot = true;
         break;
     case R4300i_BEQ:
-        TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+        TargetPC = PC + (Command.signedOffset << 2) + 4;
         if (TargetPC == PC + 8)
         {
             TargetPC = (uint32_t)-1;
@@ -648,7 +648,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
     case R4300i_BNE:
     case R4300i_BLEZ:
     case R4300i_BGTZ:
-        TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+        TargetPC = PC + (Command.signedOffset << 2) + 4;
         if (TargetPC == PC + 8)
         {
             TargetPC = (uint32_t)-1;
@@ -724,7 +724,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
             {
             case R4300i_COP1_BC_BCF:
             case R4300i_COP1_BC_BCT:
-                TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+                TargetPC = PC + (Command.signedOffset << 2) + 4;
                 if (TargetPC == PC + 8)
                 {
                     TargetPC = (uint32_t)-1;
@@ -741,7 +741,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
                 break;
             case R4300i_COP1_BC_BCFL:
             case R4300i_COP1_BC_BCTL:
-                TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+                TargetPC = PC + (Command.signedOffset << 2) + 4;
                 if (TargetPC == PC)
                 {
                     g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -801,7 +801,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
     case R4300i_SD:
         break;
     case R4300i_BEQL:
-        TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+        TargetPC = PC + (Command.signedOffset << 2) + 4;
         if (TargetPC == PC)
         {
             R4300iOpcode DelaySlot;
@@ -824,7 +824,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
     case R4300i_BNEL:
     case R4300i_BLEZL:
     case R4300i_BGTZL:
-        TargetPC = PC + ((int16_t)Command.offset << 2) + 4;
+        TargetPC = PC + (Command.signedOffset << 2) + 4;
         ContinuePC = PC + 8;
         if (TargetPC == PC)
         {
