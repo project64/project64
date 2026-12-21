@@ -166,7 +166,7 @@ void CCPULog::DumpToFile(const char * path)
     {
         CPUState * state = GetEntry(i);
         R4300iInstruction Instruction(state->pc, state->opcode.Value);
-        fprintf(fp, "%08X: %08X %s %s\n", state->pc, state->opcode.Value, Instruction.Name(), Instruction.Param());
+        fprintf(fp, "%08X: %08X %s %s\n", state->pc, state->opcode.Value, Instruction.Name().c_str(), Instruction.Param().c_str());
     }
 
     fclose(fp);

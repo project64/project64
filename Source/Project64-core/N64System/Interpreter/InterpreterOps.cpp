@@ -3725,7 +3725,7 @@ void R4300iOp::UnknownOpcode()
     else
     {
         R4300iInstruction Opcode(m_PROGRAM_COUNTER, m_Opcode.Value);
-        g_Notify->DisplayError(stdstr_f("%s: %08X\n%s %s\n\nStopping emulation", GS(MSG_UNHANDLED_OP), (m_PROGRAM_COUNTER), Opcode.Name(), Opcode.Param()).c_str());
+        g_Notify->DisplayError(stdstr_f("%s: %08X\n%s %s\n\nStopping emulation", GS(MSG_UNHANDLED_OP), (m_PROGRAM_COUNTER), Opcode.Name().c_str(), Opcode.Param().c_str()).c_str());
         m_System.m_EndEmulation = true;
 
         g_Notify->BreakPoint(__FILE__, __LINE__);

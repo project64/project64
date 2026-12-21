@@ -443,7 +443,7 @@ bool CCodeBlock::AnalyzeInstruction(uint32_t PC, uint32_t & TargetPC, uint32_t &
 
 #ifdef _DEBUG
     R4300iInstruction Instruction(PC, Command.Value);
-    Log("  0x%08X %s %s", PC, Instruction.Name(), Instruction.Param());
+    Log("  0x%08X %s %s", PC, Instruction.Name().c_str(), Instruction.Param().c_str());
 #endif
     switch (Command.op)
     {

@@ -387,7 +387,7 @@ static uint32_t CheckDelaySlot(const DelaySlotCase & Case)
         return 0;
     }
     R4300iInstruction DelaySlot(TestAddress + 4, Case.DelaySlot);
-    printf("%s %s / %s %s: DelaySlotEffectsCompare %s, expected %s\n", Branch.Name(), Branch.Param(), DelaySlot.Name(), DelaySlot.Param(),
+    printf("%s %s / %s %s: DelaySlotEffectsCompare %s, expected %s\n", Branch.Name().c_str(), Branch.Param().c_str(), DelaySlot.Name().c_str(), DelaySlot.Param().c_str(),
            EffectsCompare ? "true" : "false", Case.EffectsCompare ? "true" : "false");
     return 1;
 }

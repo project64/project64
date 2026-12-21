@@ -6,14 +6,13 @@ class R4300iInstruction
 {
 public:
     R4300iInstruction(uint64_t Address, uint32_t Instruction);
-    R4300iInstruction & operator=(const R4300iInstruction &);
 
     const uint64_t & Address() const;
     const uint32_t & Address32() const;
     const R4300iOpcode & Opcode() const;
-    const char * Name();
-    const char * Param();
-    std::string NameAndParam();
+    std::string Name() const;
+    std::string Param() const;
+    std::string NameAndParam() const;
 
     bool HasDelaySlot(void) const;
     bool DelaySlotEffectsCompare(uint32_t DelayInstruction) const;
@@ -25,16 +24,13 @@ public:
     bool WritesLO() const;
 
 private:
-    R4300iInstruction(void);
-    R4300iInstruction(const R4300iInstruction &);
-
     static const char * FPR_Type(uint32_t COP1OpCode);
 
-    void DecodeName(void);
-    void DecodeSpecialName(void);
-    void DecodeRegImmName(void);
-    void DecodeCop1Name(void);
-    void DecodeCop2Name(void);
+    void DecodeName(std::string & Name, std::string & Param) const;
+    void DecodeSpecialName(std::string & Name, std::string & Param) const;
+    void DecodeRegImmName(std::string & Name, std::string & Param) const;
+    void DecodeCop1Name(std::string & Name, std::string & Param) const;
+    void DecodeCop2Name(std::string & Name, std::string & Param) const;
 
     union
     {
@@ -42,6 +38,4 @@ private:
         uint32_t m_Address32[2];
     };
     R4300iOpcode m_Instruction;
-    char m_Name[40];
-    char m_Param[200];
 };

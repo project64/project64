@@ -154,7 +154,7 @@ bool CDumpMemory::DumpMemory(LPCTSTR FileName, DumpFormat Format, DWORD StartPC,
             m_Debugger->DebugLoad_VAddr(pc, opcode.Value);
 
             R4300iInstruction Instruction(DumpPC, opcode.Value);
-            LogFile.LogF("%X: %-15s%s\r\n", DumpPC, Instruction.Name(), Instruction.Param());
+            LogFile.LogF("%X: %-15s%s\r\n", DumpPC, Instruction.Name().c_str(), Instruction.Param().c_str());
         }
 
         m_StartAddress.SetValue(StartPC, DisplayMode::AllHex);
