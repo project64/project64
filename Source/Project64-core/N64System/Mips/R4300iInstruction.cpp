@@ -163,7 +163,8 @@ void R4300iInstruction::ReadsGPR(uint32_t & Reg1, uint32_t & Reg2) const
         return;
     }
 
-    if (op >= R4300i_SB && op <= R4300i_SWR || op == R4300i_SC || op == R4300i_SCD || op == R4300i_SD || op == R4300i_BEQ || op == R4300i_BEQL || op == R4300i_BNE || op == R4300i_BNEL)
+    if (op >= R4300i_SB && op <= R4300i_SWR || op == R4300i_SC || op == R4300i_SCD || op == R4300i_SD || op == R4300i_BEQ || op == R4300i_BEQL || op == R4300i_BNE || op == R4300i_BNEL ||
+        op == R4300i_LWL || op == R4300i_LWR || op == R4300i_LDL || op == R4300i_LDR)
     {
         Reg1 = m_Instruction.rs;
         Reg2 = m_Instruction.rt;
@@ -177,7 +178,7 @@ void R4300iInstruction::ReadsGPR(uint32_t & Reg1, uint32_t & Reg2) const
         return;
     }
 
-    if (op == R4300i_CP0 && m_Instruction.fmt == R4300i_COP0_MT)
+    if (op == R4300i_CP0 && (m_Instruction.fmt == R4300i_COP0_MT || m_Instruction.fmt == R4300i_COP0_DMT))
     {
         Reg1 = m_Instruction.rt;
         Reg2 = 0;
@@ -187,6 +188,16 @@ void R4300iInstruction::ReadsGPR(uint32_t & Reg1, uint32_t & Reg2) const
     if (op == R4300i_CP1)
     {
         if (m_Instruction.fmt == R4300i_COP1_MT || m_Instruction.fmt == R4300i_COP1_DMT || m_Instruction.fmt == R4300i_COP1_CT)
+        {
+            Reg1 = m_Instruction.rt;
+            Reg2 = 0;
+            return;
+        }
+    }
+
+    if (op == R4300i_CP2)
+    {
+        if (m_Instruction.fmt == R4300i_COP2_MT || m_Instruction.fmt == R4300i_COP2_DMT || m_Instruction.fmt == R4300i_COP2_CT)
         {
             Reg1 = m_Instruction.rt;
             Reg2 = 0;
@@ -211,12 +222,24 @@ int32_t R4300iInstruction::WritesGPR(void) const
     }
     else if (op == R4300i_REGIMM)
     {
-        if (op >= R4300i_REGIMM_BLTZAL && op <= R4300i_REGIMM_BGEZALL)
+        if (m_Instruction.rt >= R4300i_REGIMM_BLTZAL && m_Instruction.rt <= R4300i_REGIMM_BGEZALL)
         {
             return 31; // RA
         }
     }
-    else if (op >= R4300i_DADDI && op <= R4300i_LWU || op >= R4300i_ADDI && op <= R4300i_LUI || op == R4300i_LL || op == R4300i_LD || (op == R4300i_CP0 && m_Instruction.fmt == R4300i_COP0_MF) || (op == R4300i_CP1 && m_Instruction.fmt == R4300i_COP1_MF) || (op == R4300i_CP1 && m_Instruction.fmt == R4300i_COP1_CF))
+    else if (op >= R4300i_DADDI && op <= R4300i_LWU || op >= R4300i_ADDI && op <= R4300i_LUI || op == R4300i_LL || op == R4300i_LLD || op == R4300i_LD || op == R4300i_SC || op == R4300i_SCD)
+    {
+        return m_Instruction.rt;
+    }
+    else if (op == R4300i_CP0 && (m_Instruction.fmt == R4300i_COP0_MF || m_Instruction.fmt == R4300i_COP0_DMF))
+    {
+        return m_Instruction.rt;
+    }
+    else if (op == R4300i_CP1 && (m_Instruction.fmt == R4300i_COP1_MF || m_Instruction.fmt == R4300i_COP1_DMF || m_Instruction.fmt == R4300i_COP1_CF))
+    {
+        return m_Instruction.rt;
+    }
+    else if (op == R4300i_CP2 && (m_Instruction.fmt == R4300i_COP2_MF || m_Instruction.fmt == R4300i_COP2_DMF || m_Instruction.fmt == R4300i_COP2_CF))
     {
         return m_Instruction.rt;
     }
@@ -706,7 +729,7 @@ void R4300iInstruction::DecodeSpecialName(void)
         sprintf(m_Param, "%s, %s", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt]);
         break;
     case R4300i_SPECIAL_DDIV:
-        strcpy(m_Name, "DIVU");
+        strcpy(m_Name, "DDIV");
         sprintf(m_Param, "%s, %s", R4300iGPRName[m_Instruction.rs], R4300iGPRName[m_Instruction.rt]);
         break;
     case R4300i_SPECIAL_DDIVU:
