@@ -1,5 +1,6 @@
 #include "Debugger-CPULogView.h"
 #include "CPULog.h"
+#include <Project64-core/N64System/Mips/R4300iRegisterName.h>
 
 CDebugCPULogView * CDebugCPULogView::_this = nullptr;
 HHOOK CDebugCPULogView::hWinMessageHook = nullptr;
@@ -352,8 +353,8 @@ void CDebugCPULogView::ShowRegStates(size_t stateIndex)
     {
         int regl = i, regr = i + 16;
         out += sprintf(out, "%s: %08X %08X  %s: %08X %08X\r\n",
-                       CRegName::GPR[regl], state->gpr[regl].UW[1], state->gpr[regl].UW[0],
-                       CRegName::GPR[regr], state->gpr[regr].UW[1], state->gpr[regr].UW[0]);
+                       R4300iGPRName[regl], state->gpr[regl].UW[1], state->gpr[regl].UW[0],
+                       R4300iGPRName[regr], state->gpr[regr].UW[1], state->gpr[regr].UW[0]);
     }
 
     out += sprintf(out, "HI: %08X %08X  LO: %08X %08X\r\n\r\n",
@@ -364,8 +365,8 @@ void CDebugCPULogView::ShowRegStates(size_t stateIndex)
     {
         int regl = i, regr = i + 16;
         out += sprintf(out, "%-3s: %08X  %-3s: %08X\r\n",
-                       CRegName::FPR[regl], *(uint32_t *)&state->fpr[regl],
-                       CRegName::FPR[regr], *(uint32_t *)&state->fpr[regr]);
+                       R4300iFPRName[regl], *(uint32_t *)&state->fpr[regl],
+                       R4300iFPRName[regr], *(uint32_t *)&state->fpr[regr]);
     }
 
     out += sprintf(out, "FPCR: %08X\r\n", state->fpcr);

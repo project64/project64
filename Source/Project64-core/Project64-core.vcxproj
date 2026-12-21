@@ -77,6 +77,7 @@
     <ClCompile Include="N64System\Mips\MemoryVirtualMem.cpp" />
     <ClCompile Include="N64System\Mips\Mempak.cpp" />
     <ClCompile Include="N64System\Mips\R4300iInstruction.cpp" />
+    <ClCompile Include="N64System\Mips\R4300iRegisterName.cpp" />
     <ClCompile Include="N64System\Mips\Register.cpp" />
     <ClCompile Include="N64System\Mips\Rumblepak.cpp" />
     <ClCompile Include="N64System\Mips\SystemEvents.cpp" />
@@ -196,6 +197,7 @@
     <ClInclude Include="N64System\Mips\Mempak.h" />
     <ClInclude Include="N64System\Mips\R4300iInstruction.h" />
     <ClInclude Include="N64System\Mips\R4300iOpcode.h" />
+    <ClInclude Include="N64System\Mips\R4300iRegisterName.h" />
     <ClInclude Include="N64System\Mips\Register.h" />
     <ClInclude Include="N64System\Mips\Rumblepak.h" />
     <ClInclude Include="N64System\Mips\SystemEvents.h" />

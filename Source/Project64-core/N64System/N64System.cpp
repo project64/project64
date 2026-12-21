@@ -5,6 +5,7 @@
 #include <Project64-core/Debugger.h>
 #include <Project64-core/N64System/Enhancement/Enhancements.h>
 #include <Project64-core/N64System/Mips/Disk.h>
+#include <Project64-core/N64System/Mips/R4300iRegisterName.h>
 #include <Project64-core/N64System/Mips/Transferpak.h>
 #include <Project64-core/N64System/N64Rom.h>
 #include <Project64-core/Notification.h>
@@ -1359,7 +1360,7 @@ void CN64System::DumpSyncErrors()
             {
                 if (m_Reg.m_GPR[count].UW[0] != m_SyncCPU->m_Reg.m_GPR[count].UW[0])
                 {
-                    Error.LogF("GPR[%s] 0x%08X%08X, 0x%08X%08X\r\n", CRegName::GPR[count],
+                    Error.LogF("GPR[%s] 0x%08X%08X, 0x%08X%08X\r\n", R4300iGPRName[count],
                                m_Reg.m_GPR[count].W[1], m_Reg.m_GPR[count].W[0],
                                m_SyncCPU->m_Reg.m_GPR[count].W[1], m_SyncCPU->m_Reg.m_GPR[count].W[0]);
                 }
@@ -1372,7 +1373,7 @@ void CN64System::DumpSyncErrors()
             {
                 if (m_Reg.m_GPR[count].DW != m_SyncCPU->m_Reg.m_GPR[count].DW)
                 {
-                    Error.LogF("GPR[%s] 0x%08X%08X, 0x%08X%08X\r\n", CRegName::GPR[count],
+                    Error.LogF("GPR[%s] 0x%08X%08X, 0x%08X%08X\r\n", R4300iGPRName[count],
                                m_Reg.m_GPR[count].W[1], m_Reg.m_GPR[count].W[0],
                                m_SyncCPU->m_Reg.m_GPR[count].W[1], m_SyncCPU->m_Reg.m_GPR[count].W[0]);
                 }
@@ -1382,7 +1383,7 @@ void CN64System::DumpSyncErrors()
         {
             if (m_Reg.m_FPR[count].DW != m_SyncCPU->m_Reg.m_FPR[count].DW)
             {
-                Error.LogF("FPR[%s] 0x%08X%08X, 0x%08X%08X\r\n", CRegName::FPR[count],
+                Error.LogF("FPR[%s] 0x%08X%08X, 0x%08X%08X\r\n", R4300iFPRName[count],
                            m_Reg.m_FPR[count].W[1], m_Reg.m_FPR[count].W[0],
                            m_SyncCPU->m_Reg.m_FPR[count].W[1], m_SyncCPU->m_Reg.m_FPR[count].W[0]);
             }
@@ -1391,7 +1392,7 @@ void CN64System::DumpSyncErrors()
         {
             if (m_Reg.m_FPCR[count] != m_SyncCPU->m_Reg.m_FPCR[count])
             {
-                Error.LogF("FPCR[%s] 0x%08X, 0x%08X\r\n", CRegName::FPR_Ctrl[count],
+                Error.LogF("FPCR[%s] 0x%08X, 0x%08X\r\n", R4300iFPRCtrlName[count],
                            m_Reg.m_FPCR[count], m_SyncCPU->m_Reg.m_FPCR[count]);
             }
         }
@@ -1399,7 +1400,7 @@ void CN64System::DumpSyncErrors()
         {
             if (m_Reg.m_CP0[count] != m_SyncCPU->m_Reg.m_CP0[count])
             {
-                Error.LogF("CP0[%s] 0x%08X%08X, 0x%08X%08X\r\n", CRegName::Cop0[count],
+                Error.LogF("CP0[%s] 0x%08X%08X, 0x%08X%08X\r\n", R4300iCop0Name[count],
                            (uint32_t)(m_Reg.m_CP0[count] >> 32), (uint32_t)m_Reg.m_CP0[count], (uint32_t)(m_SyncCPU->m_Reg.m_CP0[count] >> 32), (uint32_t)(m_SyncCPU->m_Reg.m_CP0[count]));
             }
         }
@@ -1506,40 +1507,40 @@ void CN64System::DumpSyncErrors()
         Error.Log("\r\n");
         for (count = 0; count < 32; count++)
         {
-            Error.LogF("GPR[%s],         0x%08X%08X, 0x%08X%08X\r\n", CRegName::GPR[count],
+            Error.LogF("GPR[%s],         0x%08X%08X, 0x%08X%08X\r\n", R4300iGPRName[count],
                        m_Reg.m_GPR[count].W[1], m_Reg.m_GPR[count].W[0],
                        m_SyncCPU->m_Reg.m_GPR[count].W[1], m_SyncCPU->m_Reg.m_GPR[count].W[0]);
         }
         Error.Log("\r\n");
         for (count = 0; count < 32; count++)
         {
-            Error.LogF("FPR[%s],%*s0x%08X%08X, 0x%08X%08X\r\n", CRegName::FPR[count],
+            Error.LogF("FPR[%s],%*s0x%08X%08X, 0x%08X%08X\r\n", R4300iFPRName[count],
                        count < 10 ? 9 : 8, " ", m_Reg.m_FPR[count].W[1], m_Reg.m_FPR[count].W[0],
                        m_SyncCPU->m_Reg.m_FPR[count].W[1], m_SyncCPU->m_Reg.m_FPR[count].W[0]);
         }
         Error.Log("\r\n");
         for (count = 0; count < 32; count++)
         {
-            Error.LogF("FPR_S[%s],%*s%f, %f\r\n", CRegName::FPR[count],
+            Error.LogF("FPR_S[%s],%*s%f, %f\r\n", R4300iFPRName[count],
                        count < 10 ? 7 : 6, " ", *(m_Reg.m_FPR_S[count]), *(m_SyncCPU->m_Reg.m_FPR_S[count]));
         }
         Error.Log("\r\n");
         for (count = 0; count < 32; count++)
         {
-            Error.LogF("FPR_D[%s],%*s%f, %f\r\n", CRegName::FPR[count],
+            Error.LogF("FPR_D[%s],%*s%f, %f\r\n", R4300iFPRName[count],
                        count < 10 ? 7 : 6, " ", *(m_Reg.m_FPR_D[count]), *(m_SyncCPU->m_Reg.m_FPR_D[count]));
         }
         Error.Log("\r\n");
         for (count = 0; count < 32; count++)
         {
-            Error.LogF("CP0[%s] %*s0x%08X%08X, 0x%08X%08X\r\n", CRegName::Cop0[count], 12 - strlen(CRegName::Cop0[count]), "",
+            Error.LogF("CP0[%s] %*s0x%08X%08X, 0x%08X%08X\r\n", R4300iCop0Name[count], 12 - strlen(R4300iCop0Name[count]), "",
                        (uint32_t)(m_Reg.m_CP0[count] >> 32), (uint32_t)m_Reg.m_CP0[count], (uint32_t)(m_SyncCPU->m_Reg.m_CP0[count] >> 32), (uint32_t)(m_SyncCPU->m_Reg.m_CP0[count]));
         }
         Error.Log("\r\n");
         for (count = 0; count < 32; count++)
         {
-            Error.LogF("FPR_Ctrl[%s],%*s0x%08X, 0x%08X\r\n", CRegName::FPR_Ctrl[count],
-                       12 - strlen(CRegName::FPR_Ctrl[count]), "",
+            Error.LogF("FPR_Ctrl[%s],%*s0x%08X, 0x%08X\r\n", R4300iFPRCtrlName[count],
+                       12 - strlen(R4300iFPRCtrlName[count]), "",
                        m_Reg.m_FPCR[count], m_SyncCPU->m_Reg.m_FPCR[count]);
         }
         Error.Log("\r\n");
@@ -1548,8 +1549,8 @@ void CN64System::DumpSyncErrors()
                    m_SyncCPU->m_Reg.m_HI.UW[1], m_SyncCPU->m_Reg.m_HI.UW[0]);
         Error.LogF("LO                0x%08X%08X, 0x%08X%08X\r\n", m_Reg.m_LO.UW[1], m_Reg.m_LO.UW[0],
                    m_SyncCPU->m_Reg.m_LO.UW[1], m_SyncCPU->m_Reg.m_LO.UW[0]);
-        Error.LogF("CP0[%s],%*s0x%08X, 0x%08X\r\n", CRegName::Cop0[count],
-                   12 - strlen(CRegName::Cop0[count]), "",
+        Error.LogF("CP0[%s],%*s0x%08X, 0x%08X\r\n", R4300iCop0Name[count],
+                   12 - strlen(R4300iCop0Name[count]), "",
                    m_Reg.m_CP0[count], m_SyncCPU->m_Reg.m_CP0[count]);
 
         bool bHasTlb = false;

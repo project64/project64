@@ -3,6 +3,7 @@
 #if defined(__amd64__) || defined(_M_X64)
 
 #include <Project64-core/N64System/Interpreter/InterpreterOps.h>
+#include <Project64-core/N64System/Mips/R4300iRegisterName.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/Recompiler/CodeBlock.h>
 #include <Project64-core/N64System/Recompiler/CodeSection.h>
@@ -798,7 +799,7 @@ void CX64RecompilerOps::BLTZ_Compare()
     }
     else
     {
-        m_Assembler.CmpConstToVariable(&m_Reg.m_GPR[m_Opcode.rs].W[1], CRegName::GPR_Hi[m_Opcode.rs], 0);
+        m_Assembler.CmpConstToVariable(&m_Reg.m_GPR[m_Opcode.rs].W[1], R4300iGPRHiName[m_Opcode.rs], 0);
     }
 
     if (m_Section->m_Jump.FallThrough)
@@ -852,7 +853,7 @@ void CX64RecompilerOps::BGEZ_Compare()
     }
     else
     {
-        m_Assembler.CmpConstToVariable(&m_Reg.m_GPR[m_Opcode.rs].W[1], CRegName::GPR_Hi[m_Opcode.rs], 0);
+        m_Assembler.CmpConstToVariable(&m_Reg.m_GPR[m_Opcode.rs].W[1], R4300iGPRHiName[m_Opcode.rs], 0);
     }
 
     if (m_Section->m_Cont.FallThrough)
@@ -2029,7 +2030,7 @@ void CX64RecompilerOps::CACHE()
         }
         else
         {
-            m_Assembler.MoveVariableToX64reg(asmjit::x86::edx, &m_Reg.m_GPR[m_Opcode.base].UW[0], CRegName::GPR_Lo[m_Opcode.base], false);
+            m_Assembler.MoveVariableToX64reg(asmjit::x86::edx, &m_Reg.m_GPR[m_Opcode.base].UW[0], R4300iGPRLoName[m_Opcode.base], false);
             m_Assembler.add(asmjit::x86::edx, (int32_t)(int16_t)m_Opcode.offset);
         }
         m_Assembler.mov(asmjit::x86::r8d, 0x20);
@@ -3098,7 +3099,7 @@ void CX64RecompilerOps::SPECIAL_ADD()
     }
     else
     {
-        m_Assembler.AddDwordFromVariable(Reg, &m_Reg.m_GPR[source2].W[0], CRegName::GPR_Lo[source2]);
+        m_Assembler.AddDwordFromVariable(Reg, &m_Reg.m_GPR[source2].W[0], R4300iGPRLoName[source2]);
     }
 
     if (g_GameSettings.fastSP && m_Opcode.rd == 29)
@@ -3148,7 +3149,7 @@ void CX64RecompilerOps::SPECIAL_ADDU()
     }
     else
     {
-        m_Assembler.AddDwordFromVariable(m_RegWorkingSet.GetMipsRegMap(m_Opcode.rd), &m_Reg.m_GPR[source2].W[0], CRegName::GPR_Lo[source2]);
+        m_Assembler.AddDwordFromVariable(m_RegWorkingSet.GetMipsRegMap(m_Opcode.rd), &m_Reg.m_GPR[source2].W[0], R4300iGPRLoName[source2]);
     }
 
     if (g_GameSettings.fastSP && m_Opcode.rd == 29)
@@ -3194,7 +3195,7 @@ void CX64RecompilerOps::SPECIAL_SUB()
     }
     else
     {
-        m_Assembler.SubVariableFromX64reg(Reg, &m_Reg.m_GPR[m_Opcode.rt].W[0], CRegName::GPR_Lo[m_Opcode.rt]);
+        m_Assembler.SubVariableFromX64reg(Reg, &m_Reg.m_GPR[m_Opcode.rt].W[0], R4300iGPRLoName[m_Opcode.rt]);
     }
 
     // rd is not written when the subtraction overflows
@@ -3250,7 +3251,7 @@ void CX64RecompilerOps::SPECIAL_SUBU()
         }
         else
         {
-            m_Assembler.SubVariableFromX64reg(m_RegWorkingSet.GetMipsRegMap(m_Opcode.rd), &m_Reg.m_GPR[m_Opcode.rt].W[0], CRegName::GPR_Lo[m_Opcode.rt]);
+            m_Assembler.SubVariableFromX64reg(m_RegWorkingSet.GetMipsRegMap(m_Opcode.rd), &m_Reg.m_GPR[m_Opcode.rt].W[0], R4300iGPRLoName[m_Opcode.rt]);
         }
     }
     if (g_GameSettings.fastSP && m_Opcode.rd == 29)
@@ -3337,7 +3338,7 @@ void CX64RecompilerOps::SPECIAL_AND()
             {
                 if (m_RegWorkingSet.IsUnknown(Other))
                 {
-                    m_Assembler.AndVariableToX64reg(Rd32, &m_Reg.m_GPR[Other].UW[0], CRegName::GPR_Lo[Other]);
+                    m_Assembler.AndVariableToX64reg(Rd32, &m_Reg.m_GPR[Other].UW[0], R4300iGPRLoName[Other]);
                 }
                 else
                 {
@@ -3370,7 +3371,7 @@ void CX64RecompilerOps::SPECIAL_AND()
             {
                 if (m_RegWorkingSet.IsUnknown(Other))
                 {
-                    m_Assembler.AndVariable64ToX64reg(Rd64, &m_Reg.m_GPR[Other].UDW, CRegName::GPR[Other]);
+                    m_Assembler.AndVariable64ToX64reg(Rd64, &m_Reg.m_GPR[Other].UDW, R4300iGPRName[Other]);
                 }
                 else if (m_RegWorkingSet.Is64Bit(Other))
                 {
@@ -3503,7 +3504,7 @@ void CX64RecompilerOps::CompileOr()
             {
                 if (m_RegWorkingSet.IsUnknown(Other))
                 {
-                    m_Assembler.OrVariable64ToX64reg(Rd64, &m_Reg.m_GPR[Other].UDW, CRegName::GPR[Other]);
+                    m_Assembler.OrVariable64ToX64reg(Rd64, &m_Reg.m_GPR[Other].UDW, R4300iGPRName[Other]);
                 }
                 else if (m_RegWorkingSet.Is64Bit(Other))
                 {
@@ -3622,7 +3623,7 @@ void CX64RecompilerOps::SPECIAL_XOR()
         }
         else if (m_RegWorkingSet.IsUnknown(Other))
         {
-            m_Assembler.XorVariable64ToX64reg(Rd64, &m_Reg.m_GPR[Other].UDW, CRegName::GPR[Other]);
+            m_Assembler.XorVariable64ToX64reg(Rd64, &m_Reg.m_GPR[Other].UDW, R4300iGPRName[Other]);
         }
         else if (m_RegWorkingSet.Is64Bit(Other))
         {
@@ -4326,10 +4327,10 @@ void CX64RecompilerOps::COP0_MF()
     m_Assembler.sub(asmjit::x86::rsp, 32);
     m_Assembler.CallThis(&m_Reg, MemberFuncAddress(&CRegisters::Cop0_MF), "CRegisters::Cop0_MF");
     m_Assembler.add(asmjit::x86::rsp, 32);
-    m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[m_Opcode.rt].UW[0], CRegName::GPR_Lo[m_Opcode.rt], asmjit::x86::eax);
+    m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[m_Opcode.rt].UW[0], R4300iGPRLoName[m_Opcode.rt], asmjit::x86::eax);
     m_RegWorkingSet.AfterCallDirect();
     m_RegWorkingSet.Map_GPR_32bit(m_Opcode.rt, true, -1);
-    m_Assembler.MoveVariableToX64reg(m_RegWorkingSet.GetMipsRegMap(m_Opcode.rt), &m_Reg.m_GPR[m_Opcode.rt].UW[0], CRegName::GPR_Lo[m_Opcode.rt], true);
+    m_Assembler.MoveVariableToX64reg(m_RegWorkingSet.GetMipsRegMap(m_Opcode.rt), &m_Reg.m_GPR[m_Opcode.rt].UW[0], R4300iGPRLoName[m_Opcode.rt], true);
 }
 
 void CX64RecompilerOps::COP0_DMF()
@@ -4354,7 +4355,7 @@ void CX64RecompilerOps::COP0_MT()
     }
     else
     {
-        m_Assembler.MoveVariableToX64reg(asmjit::x86::r8, &m_Reg.m_GPR[m_Opcode.rt].UW[0], CRegName::GPR_Lo[m_Opcode.rt], true);
+        m_Assembler.MoveVariableToX64reg(asmjit::x86::r8, &m_Reg.m_GPR[m_Opcode.rt].UW[0], R4300iGPRLoName[m_Opcode.rt], true);
     }
     m_Assembler.mov(asmjit::x86::edx, m_Opcode.rd);
     m_Assembler.sub(asmjit::x86::rsp, 32);
@@ -4455,7 +4456,7 @@ void CX64RecompilerOps::COP1_CF()
     }
 
     m_RegWorkingSet.Map_GPR_32bit(m_Opcode.rt, true, -1);
-    m_Assembler.MoveVariableToX64reg(m_RegWorkingSet.GetMipsRegMap(m_Opcode.rt), &m_Reg.m_FPCR[m_Opcode.fs], CRegName::FPR_Ctrl[m_Opcode.fs], true);
+    m_Assembler.MoveVariableToX64reg(m_RegWorkingSet.GetMipsRegMap(m_Opcode.rt), &m_Reg.m_FPCR[m_Opcode.fs], R4300iFPRCtrlName[m_Opcode.fs], true);
 }
 
 void CX64RecompilerOps::COP1_MT()
@@ -4495,7 +4496,7 @@ void CX64RecompilerOps::COP1_CT()
     m_RegWorkingSet.ProtectGPR(m_Opcode.rt);
     const asmjit::x86::Gp ValueReg = m_RegWorkingSet.Map_TempReg(asmjit::x86::Gpd(), m_Opcode.rt);
     m_Assembler.and_(ValueReg.r32(), 0x183FFFFu);
-    m_Assembler.MovDwordToVariable(&m_Reg.m_FPCR[m_Opcode.fs], CRegName::FPR_Ctrl[m_Opcode.fs], ValueReg);
+    m_Assembler.MovDwordToVariable(&m_Reg.m_FPCR[m_Opcode.fs], R4300iFPRCtrlName[m_Opcode.fs], ValueReg);
 
     // Matches CRegisters::Cop1_CT, an exception is raised if a cause bit is set with its enable bit or unimplemented operation is set
     const asmjit::x86::Gp TempReg = m_RegWorkingSet.Map_TempReg(asmjit::x86::Gpd(), -1);
@@ -4551,7 +4552,7 @@ void * CX64RecompilerOps::FprAddress(FprAccess Access, uint32_t Reg) const
 std::string CX64RecompilerOps::FprName(FprAccess Access, uint32_t Reg) const
 {
     const uint32_t Offset = (uint32_t)((uint8_t *)FprAddress(Access, Reg) - (uint8_t *)&m_Reg.m_FPR[0]);
-    return stdstr_f((Offset & 4) != 0 ? "%s+4" : "%s", CRegName::FPR[Offset / sizeof(m_Reg.m_FPR[0])]);
+    return stdstr_f((Offset & 4) != 0 ? "%s+4" : "%s", R4300iFPRName[Offset / sizeof(m_Reg.m_FPR[0])]);
 }
 
 // Saves the host MXCSR and loads one with the guest rounding mode (or the fixed RoundingMode when it is not -1),
@@ -7655,11 +7656,11 @@ void CX64RecompilerOps::ResetMemoryStack()
     constexpr int32_t MipsReg = 29;
     if (m_RegWorkingSet.IsConst(MipsReg))
     {
-        m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[MipsReg].UW[0], CRegName::GPR_Lo[MipsReg], m_RegWorkingSet.GetMipsRegLo(MipsReg));
+        m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[MipsReg].UW[0], R4300iGPRLoName[MipsReg], m_RegWorkingSet.GetMipsRegLo(MipsReg));
     }
     else if (m_RegWorkingSet.IsMapped(MipsReg))
     {
-        m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[MipsReg].UW[0], CRegName::GPR_Lo[MipsReg], m_RegWorkingSet.GetMipsRegMap(MipsReg));
+        m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[MipsReg].UW[0], R4300iGPRLoName[MipsReg], m_RegWorkingSet.GetMipsRegMap(MipsReg));
     }
 
     const asmjit::x86::Gp MemoryStackReg = m_RegWorkingSet.Get_MemoryStack();

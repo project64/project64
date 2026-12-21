@@ -399,6 +399,9 @@
     <ClCompile Include="N64System\Mips\R4300iInstruction.cpp">
       <Filter>Source Files\N64 System\Mips</Filter>
     </ClCompile>
+    <ClCompile Include="N64System\Mips\R4300iRegisterName.cpp">
+      <Filter>Source Files\N64 System\Mips</Filter>
+    </ClCompile>
     <ClCompile Include="N64System\MemoryHandler\ISViewerHandler.cpp">
       <Filter>Source Files\N64 System\MemoryHandler</Filter>
     </ClCompile>
@@ -786,6 +789,9 @@
       <Filter>Header Files\Plugin Spec</Filter>
     </ClInclude>
     <ClInclude Include="N64System\Mips\R4300iInstruction.h">
+      <Filter>Header Files\N64 System\Mips</Filter>
+    </ClInclude>
+    <ClInclude Include="N64System\Mips\R4300iRegisterName.h">
       <Filter>Header Files\N64 System\Mips</Filter>
     </ClInclude>
     <ClInclude Include="N64System\Mips\R4300iOpcode.h">

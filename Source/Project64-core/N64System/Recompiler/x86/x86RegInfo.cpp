@@ -1,4 +1,5 @@
 #if defined(__i386__) || defined(_M_IX86)
+#include <Project64-core/N64System/Mips/R4300iRegisterName.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/Recompiler/Recompiler.h>
 #include <Project64-core/N64System/Recompiler/x86/x86RegInfo.h>
@@ -689,13 +690,13 @@ void CX86RegInfo::Map_GPR_32bit(int32_t MipsReg, bool SignValue, int32_t MipsReg
             g_Notify->BreakPoint(__FILE__, __LINE__);
             return;
         }
-        m_CodeBlock.Log("    regcache: allocate %s to %s", CX86Ops::x86_Name(Reg), CRegName::GPR[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s to %s", CX86Ops::x86_Name(Reg), R4300iGPRName[MipsReg]);
     }
     else
     {
         if (Is64Bit(MipsReg))
         {
-            m_CodeBlock.Log("    regcache: unallocate %s from high 32-bit of %s", CX86Ops::x86_Name(GetMipsRegMapHi(MipsReg)), CRegName::GPR_Hi[MipsReg]);
+            m_CodeBlock.Log("    regcache: unallocate %s from high 32-bit of %s", CX86Ops::x86_Name(GetMipsRegMapHi(MipsReg)), R4300iGPRHiName[MipsReg]);
             x86RegIndex RegIndex = GetIndexFromX86Reg(GetMipsRegMapHi(MipsReg));
             SetX86MapOrder(RegIndex, 0);
             SetX86Mapped(RegIndex, NotMapped);
@@ -718,7 +719,7 @@ void CX86RegInfo::Map_GPR_32bit(int32_t MipsReg, bool SignValue, int32_t MipsReg
     {
         if (IsUnknown(MipsRegToLoad))
         {
-            m_Assembler.MoveVariableToX86reg(Reg, &m_Reg.m_GPR[MipsRegToLoad].UW[0], CRegName::GPR_Lo[MipsRegToLoad]);
+            m_Assembler.MoveVariableToX86reg(Reg, &m_Reg.m_GPR[MipsRegToLoad].UW[0], R4300iGPRLoName[MipsRegToLoad]);
         }
         else if (IsMapped(MipsRegToLoad))
         {
@@ -776,8 +777,8 @@ void CX86RegInfo::Map_GPR_64bit(int32_t MipsReg, int32_t MipsRegToLoad)
         }
         SetX86Protected(GetIndexFromX86Reg(x86lo), true);
 
-        m_CodeBlock.Log("    regcache: allocate %s to hi word of %s", CX86Ops::x86_Name(x86Hi), CRegName::GPR[MipsReg]);
-        m_CodeBlock.Log("    regcache: allocate %s to low word of %s", CX86Ops::x86_Name(x86lo), CRegName::GPR[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s to hi word of %s", CX86Ops::x86_Name(x86Hi), R4300iGPRName[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s to low word of %s", CX86Ops::x86_Name(x86lo), R4300iGPRName[MipsReg]);
     }
     else
     {
@@ -793,7 +794,7 @@ void CX86RegInfo::Map_GPR_64bit(int32_t MipsReg, int32_t MipsRegToLoad)
             }
             SetX86Protected(GetIndexFromX86Reg(x86Hi), true);
 
-            m_CodeBlock.Log("    regcache: allocate %s to hi word of %s", CX86Ops::x86_Name(x86Hi), CRegName::GPR[MipsReg]);
+            m_CodeBlock.Log("    regcache: allocate %s to hi word of %s", CX86Ops::x86_Name(x86Hi), R4300iGPRName[MipsReg]);
         }
         else
         {
@@ -816,8 +817,8 @@ void CX86RegInfo::Map_GPR_64bit(int32_t MipsReg, int32_t MipsRegToLoad)
     {
         if (IsUnknown(MipsRegToLoad))
         {
-            m_Assembler.MoveVariableToX86reg(x86Hi, &m_Reg.m_GPR[MipsRegToLoad].UW[1], CRegName::GPR_Hi[MipsRegToLoad]);
-            m_Assembler.MoveVariableToX86reg(x86lo, &m_Reg.m_GPR[MipsRegToLoad].UW[0], CRegName::GPR_Lo[MipsRegToLoad]);
+            m_Assembler.MoveVariableToX86reg(x86Hi, &m_Reg.m_GPR[MipsRegToLoad].UW[1], R4300iGPRHiName[MipsRegToLoad]);
+            m_Assembler.MoveVariableToX86reg(x86lo, &m_Reg.m_GPR[MipsRegToLoad].UW[0], R4300iGPRLoName[MipsRegToLoad]);
         }
         else if (IsMapped(MipsRegToLoad))
         {
@@ -981,7 +982,7 @@ asmjit::x86::Gp CX86RegInfo::Map_TempReg(asmjit::x86::Gp Reg, int32_t MipsReg, b
                     UnMap_GPR(i, true);
                     break;
                 }
-                m_CodeBlock.Log("    regcache: change allocation of %s from %s to %s", CRegName::GPR[i], CX86Ops::x86_Name(Reg), CX86Ops::x86_Name(NewReg));
+                m_CodeBlock.Log("    regcache: change allocation of %s from %s to %s", R4300iGPRName[i], CX86Ops::x86_Name(Reg), CX86Ops::x86_Name(NewReg));
                 SetX86Mapped(GetIndexFromX86Reg(NewReg), GPR_Mapped);
                 SetX86MapOrder(GetIndexFromX86Reg(NewReg), GetX86MapOrder(GetIndexFromX86Reg(Reg)));
                 SetMipsRegMapLo(i, NewReg);
@@ -999,7 +1000,7 @@ asmjit::x86::Gp CX86RegInfo::Map_TempReg(asmjit::x86::Gp Reg, int32_t MipsReg, b
                     UnMap_GPR(i, true);
                     break;
                 }
-                m_CodeBlock.Log("    regcache: change allocation of %s from %s to %s", CRegName::GPR_Hi[i], CX86Ops::x86_Name(Reg), CX86Ops::x86_Name(NewReg));
+                m_CodeBlock.Log("    regcache: change allocation of %s from %s to %s", R4300iGPRHiName[i], CX86Ops::x86_Name(Reg), CX86Ops::x86_Name(NewReg));
                 SetX86Mapped(GetIndexFromX86Reg(NewReg), GPR_Mapped);
                 SetX86MapOrder(GetIndexFromX86Reg(NewReg), GetX86MapOrder(GetIndexFromX86Reg(Reg)));
                 SetMipsRegMapHi(i, NewReg);
@@ -1053,7 +1054,7 @@ asmjit::x86::Gp CX86RegInfo::Map_TempReg(asmjit::x86::Gp Reg, int32_t MipsReg, b
         {
             if (IsUnknown(MipsReg))
             {
-                m_Assembler.MoveVariableToX86reg(Reg, &m_Reg.m_GPR[MipsReg].UW[1], CRegName::GPR_Hi[MipsReg]);
+                m_Assembler.MoveVariableToX86reg(Reg, &m_Reg.m_GPR[MipsReg].UW[1], R4300iGPRHiName[MipsReg]);
             }
             else if (IsMapped(MipsReg))
             {
@@ -1087,7 +1088,7 @@ asmjit::x86::Gp CX86RegInfo::Map_TempReg(asmjit::x86::Gp Reg, int32_t MipsReg, b
         {
             if (IsUnknown(MipsReg))
             {
-                m_Assembler.MoveVariableToX86reg(Reg, &m_Reg.m_GPR[MipsReg].UW[0], CRegName::GPR_Lo[MipsReg]);
+                m_Assembler.MoveVariableToX86reg(Reg, &m_Reg.m_GPR[MipsReg].UW[0], R4300iGPRLoName[MipsReg]);
             }
             else if (IsMapped(MipsReg))
             {
@@ -1245,7 +1246,7 @@ void CX86RegInfo::PrepareFPTopToBe(int32_t Reg, int32_t RegToLoad, FPU_STATE For
                 i = 8;
             }
         }
-        m_CodeBlock.Log("    regcache: setup ST(0) to be %s", CRegName::FPR[Reg]);
+        m_CodeBlock.Log("    regcache: setup ST(0) to be %s", R4300iFPRName[Reg]);
         asmjit::x86::Gp TempReg = Map_TempReg(x86Reg_Unknown, -1, false, false);
         switch (Format)
         {
@@ -1352,7 +1353,7 @@ void CX86RegInfo::UnMap_FPR(int32_t Reg, bool WriteBackValue)
         {
             continue;
         }
-        m_CodeBlock.Log("    regcache: unallocate %s from ST(%d)", CRegName::FPR[Reg], (i - StackTopPos() + 8) & 7);
+        m_CodeBlock.Log("    regcache: unallocate %s from ST(%d)", R4300iFPRName[Reg], (i - StackTopPos() + 8) & 7);
         if (WriteBackValue)
         {
             int32_t RegPos;
@@ -1467,7 +1468,7 @@ void CX86RegInfo::UnMap_GPR(uint32_t Reg, bool WriteBackValue)
     {
         return;
     }
-    //m_CodeBlock.Log("UnMap_GPR: State: %X\tReg: %s\tWriteBack: %s",State,CRegName::GPR[Reg],WriteBackValue?"true":"false");
+    //m_CodeBlock.Log("UnMap_GPR: State: %X\tReg: %s\tWriteBack: %s",State,R4300iGPRName[Reg],WriteBackValue?"true":"false");
     if (IsConst(Reg))
     {
         if (!WriteBackValue)
@@ -1477,30 +1478,30 @@ void CX86RegInfo::UnMap_GPR(uint32_t Reg, bool WriteBackValue)
         }
         if (Is64Bit(Reg))
         {
-            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], GetMipsRegHi(Reg));
-            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[0], CRegName::GPR_Lo[Reg], GetMipsRegLo(Reg));
+            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], GetMipsRegHi(Reg));
+            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[0], R4300iGPRLoName[Reg], GetMipsRegLo(Reg));
             SetMipsRegState(Reg, STATE_UNKNOWN);
             return;
         }
         if ((GetMipsRegLo(Reg) & 0x80000000) != 0)
         {
-            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], 0xFFFFFFFF);
+            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], 0xFFFFFFFF);
         }
         else
         {
-            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], 0);
+            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], 0);
         }
-        m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[0], CRegName::GPR_Lo[Reg], GetMipsRegLo(Reg));
+        m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[0], R4300iGPRLoName[Reg], GetMipsRegLo(Reg));
         SetMipsRegState(Reg, STATE_UNKNOWN);
         return;
     }
     if (Is64Bit(Reg))
     {
-        m_CodeBlock.Log("    regcache: unallocate %s from %s", CX86Ops::x86_Name(GetMipsRegMapHi(Reg)), CRegName::GPR_Hi[Reg]);
+        m_CodeBlock.Log("    regcache: unallocate %s from %s", CX86Ops::x86_Name(GetMipsRegMapHi(Reg)), R4300iGPRHiName[Reg]);
         SetX86Mapped(GetIndexFromX86Reg(GetMipsRegMapHi(Reg)), NotMapped);
         SetX86Protected(GetIndexFromX86Reg(GetMipsRegMapHi(Reg)), false);
     }
-    m_CodeBlock.Log("    regcache: unallocate %s from %s", CX86Ops::x86_Name(GetMipsRegMapLo(Reg)), CRegName::GPR_Lo[Reg]);
+    m_CodeBlock.Log("    regcache: unallocate %s from %s", CX86Ops::x86_Name(GetMipsRegMapLo(Reg)), R4300iGPRLoName[Reg]);
     x86RegIndex RegIndex = GetIndexFromX86Reg(GetMipsRegMapLo(Reg));
     SetX86Mapped(RegIndex, NotMapped);
     SetX86Protected(RegIndex, false);
@@ -1509,11 +1510,11 @@ void CX86RegInfo::UnMap_GPR(uint32_t Reg, bool WriteBackValue)
         SetMipsRegState(Reg, STATE_UNKNOWN);
         return;
     }
-    m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[Reg].UW[0], CRegName::GPR_Lo[Reg], GetMipsRegMapLo(Reg));
+    m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[Reg].UW[0], R4300iGPRLoName[Reg], GetMipsRegMapLo(Reg));
     if (Is64Bit(Reg))
     {
         SetMipsRegMapLo(Reg, x86Reg_Unknown);
-        m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], GetMipsRegMapHi(Reg));
+        m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], GetMipsRegMapHi(Reg));
         SetMipsRegMapHi(Reg, x86Reg_Unknown);
     }
     else
@@ -1523,11 +1524,11 @@ void CX86RegInfo::UnMap_GPR(uint32_t Reg, bool WriteBackValue)
             if (IsSigned(Reg))
             {
                 m_Assembler.sar(GetMipsRegMapLo(Reg), 31);
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], GetMipsRegMapLo(Reg));
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], GetMipsRegMapLo(Reg));
             }
             else
             {
-                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], 0);
+                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], 0);
             }
         }
         SetMipsRegMapLo(Reg, x86Reg_Unknown);
@@ -1693,11 +1694,11 @@ void CX86RegInfo::WriteBackRegisters()
                 }
                 if ((GetMipsRegLo(count) & 0x80000000) != 0)
                 {
-                    m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], CRegName::GPR_Hi[count], asmjit::x86::esi);
+                    m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], R4300iGPRHiName[count], asmjit::x86::esi);
                 }
                 else
                 {
-                    m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], CRegName::GPR_Hi[count], asmjit::x86::edi);
+                    m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], R4300iGPRHiName[count], asmjit::x86::edi);
                 }
             }
 
@@ -1711,7 +1712,7 @@ void CX86RegInfo::WriteBackRegisters()
                         bEdiZero = true;
                     }
                 }
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], asmjit::x86::edi);
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], asmjit::x86::edi);
             }
             else if (GetMipsRegLo(count) == 0xFFFFFFFF)
             {
@@ -1723,11 +1724,11 @@ void CX86RegInfo::WriteBackRegisters()
                         bEsiSign = true;
                     }
                 }
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], asmjit::x86::esi);
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], asmjit::x86::esi);
             }
             else
             {
-                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], GetMipsRegLo(count));
+                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], GetMipsRegLo(count));
             }
 
             SetMipsRegState(count, CX86RegInfo::STATE_UNKNOWN);
@@ -1740,7 +1741,7 @@ void CX86RegInfo::WriteBackRegisters()
                     m_Assembler.xor_(asmjit::x86::edi, asmjit::x86::edi);
                     bEdiZero = true;
                 }
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], CRegName::GPR_Hi[count], asmjit::x86::edi);
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], R4300iGPRHiName[count], asmjit::x86::edi);
             }
 
             if (GetMipsRegLo(count) == 0)
@@ -1753,11 +1754,11 @@ void CX86RegInfo::WriteBackRegisters()
                         bEdiZero = true;
                     }
                 }
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], asmjit::x86::edi);
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], asmjit::x86::edi);
             }
             else
             {
-                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], GetMipsRegLo(count));
+                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], GetMipsRegLo(count));
             }
             SetMipsRegState(count, CX86RegInfo::STATE_UNKNOWN);
             break;
@@ -1775,33 +1776,33 @@ void CX86RegInfo::WriteBackRegisters()
 
             if (GetMipsRegHi(count) == 0)
             {
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], CRegName::GPR_Hi[count], asmjit::x86::edi);
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], R4300iGPRHiName[count], asmjit::x86::edi);
             }
             else if (GetMipsRegHi(count) == 0xFFFFFFFF)
             {
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], CRegName::GPR_Hi[count], asmjit::x86::esi);
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[1], R4300iGPRHiName[count], asmjit::x86::esi);
             }
             else
             {
-                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[1], CRegName::GPR_Hi[count], GetMipsRegHi(count));
+                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[1], R4300iGPRHiName[count], GetMipsRegHi(count));
             }
 
             if (GetMipsRegLo(count) == 0)
             {
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], asmjit::x86::edi);
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], asmjit::x86::edi);
             }
             else if (GetMipsRegLo(count) == 0xFFFFFFFF)
             {
-                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], asmjit::x86::esi);
+                m_Assembler.MoveX86regToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], asmjit::x86::esi);
             }
             else
             {
-                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], GetMipsRegLo(count));
+                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], GetMipsRegLo(count));
             }
             SetMipsRegState(count, CX86RegInfo::STATE_UNKNOWN);
             break;
         default:
-            m_CodeBlock.Log("%s: Unknown State: %d reg %d (%s)", __FUNCTION__, GetMipsRegState(count), count, CRegName::GPR[count]);
+            m_CodeBlock.Log("%s: Unknown State: %d reg %d (%s)", __FUNCTION__, GetMipsRegState(count), count, R4300iGPRName[count]);
             g_Notify->BreakPoint(__FILE__, __LINE__);
         }
     }

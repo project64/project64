@@ -2,6 +2,7 @@
 
 #if defined(__amd64__) || defined(_M_X64)
 
+#include <Project64-core/N64System/Mips/R4300iRegisterName.h>
 #include <Project64-core/N64System/Mips/Register.h>
 #include <Project64-core/N64System/Recompiler/CodeBlock.h>
 #include <Project64-core/N64System/Recompiler/Recompiler.h>
@@ -409,7 +410,7 @@ void CX64RegInfo::Map_GPR_64bit(int32_t MipsReg, int32_t MipsRegToLoad)
             return;
         }
         SetX64Protected(Reg.id(), true);
-        m_CodeBlock.Log("    regcache: allocate %s to %s", X64GpName(Reg), CRegName::GPR[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s to %s", X64GpName(Reg), R4300iGPRName[MipsReg]);
     }
     else
     {
@@ -449,7 +450,7 @@ void CX64RegInfo::Map_GPR_64bit(int32_t MipsReg, int32_t MipsRegToLoad)
     {
         if (IsUnknown(MipsRegToLoad))
         {
-            m_Assembler.MoveVariable64ToX64reg(Reg, &m_Reg.m_GPR[MipsRegToLoad].UDW, CRegName::GPR[MipsRegToLoad]);
+            m_Assembler.MoveVariable64ToX64reg(Reg, &m_Reg.m_GPR[MipsRegToLoad].UDW, R4300iGPRName[MipsRegToLoad]);
         }
         else if (IsMapped(MipsRegToLoad))
         {
@@ -576,7 +577,7 @@ asmjit::x86::Gp CX64RegInfo::Map_TempReg(asmjit::x86::Gp Reg, int32_t MipsReg, a
         {
             if (IsUnknown(MipsReg))
             {
-                m_Assembler.MoveVariable64ToX64reg(Reg, &m_Reg.m_GPR[MipsReg].UDW, CRegName::GPR[MipsReg]);
+                m_Assembler.MoveVariable64ToX64reg(Reg, &m_Reg.m_GPR[MipsReg].UDW, R4300iGPRName[MipsReg]);
             }
             else if (IsMapped(MipsReg))
             {
@@ -614,7 +615,7 @@ asmjit::x86::Gp CX64RegInfo::Map_TempReg(asmjit::x86::Gp Reg, int32_t MipsReg, a
         {
             if (IsUnknown(MipsReg))
             {
-                m_Assembler.MoveVariable32ToX64reg(Reg, &m_Reg.m_GPR[MipsReg].UW[0], CRegName::GPR_Lo[MipsReg]);
+                m_Assembler.MoveVariable32ToX64reg(Reg, &m_Reg.m_GPR[MipsReg].UW[0], R4300iGPRLoName[MipsReg]);
             }
             else if (IsMapped(MipsReg))
             {
@@ -721,13 +722,13 @@ void CX64RegInfo::Map_GPR_32bit(int32_t MipsReg, bool SignValue, int32_t MipsReg
             g_Notify->BreakPoint(__FILE__, __LINE__);
             return;
         }
-        m_CodeBlock.Log("    regcache: allocate %s to %s", X64GpName(Reg), CRegName::GPR[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s to %s", X64GpName(Reg), R4300iGPRName[MipsReg]);
     }
     else
     {
         if (Is64Bit(MipsReg))
         {
-            m_CodeBlock.Log("    regcache: narrow %s to 32-bit %s", X64GpName(GetMipsRegMap(MipsReg)), CRegName::GPR[MipsReg]);
+            m_CodeBlock.Log("    regcache: narrow %s to 32-bit %s", X64GpName(GetMipsRegMap(MipsReg)), R4300iGPRName[MipsReg]);
         }
         Reg = GetMipsRegMap(MipsReg).r32();
     }
@@ -745,7 +746,7 @@ void CX64RegInfo::Map_GPR_32bit(int32_t MipsReg, bool SignValue, int32_t MipsReg
     {
         if (IsUnknown(MipsRegToLoad))
         {
-            m_Assembler.MoveVariable32ToX64reg(Reg, &m_Reg.m_GPR[MipsRegToLoad].UW[0], CRegName::GPR_Lo[MipsRegToLoad]);
+            m_Assembler.MoveVariable32ToX64reg(Reg, &m_Reg.m_GPR[MipsRegToLoad].UW[0], R4300iGPRLoName[MipsRegToLoad]);
         }
         else if (IsMapped(MipsRegToLoad))
         {
@@ -802,24 +803,24 @@ void CX64RegInfo::WriteBackRegisters()
             }
             if ((GetMipsRegLo(count) & 0x80000000) != 0)
             {
-                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[count].UW[1], CRegName::GPR_Hi[count], asmjit::x86::esi);
+                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[count].UW[1], R4300iGPRHiName[count], asmjit::x86::esi);
             }
             else
             {
-                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[count].UW[1], CRegName::GPR_Hi[count], asmjit::x86::edi);
+                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[count].UW[1], R4300iGPRHiName[count], asmjit::x86::edi);
             }
 
             if (GetMipsRegLo(count) == 0)
             {
-                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], asmjit::x86::edi);
+                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], asmjit::x86::edi);
             }
             else if (GetMipsRegLo(count) == 0xFFFFFFFF)
             {
-                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], asmjit::x86::esi);
+                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], asmjit::x86::esi);
             }
             else
             {
-                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[0], CRegName::GPR_Lo[count], GetMipsRegLo(count));
+                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[count].UW[0], R4300iGPRLoName[count], GetMipsRegLo(count));
             }
 
             SetMipsRegState(count, CRegBase::STATE_UNKNOWN);
@@ -830,7 +831,7 @@ void CX64RegInfo::WriteBackRegisters()
             const uint32_t Values[2] = {GetMipsRegLo(count), GetMipsRegState(count) == CRegBase::STATE_CONST_64 ? GetMipsRegHi(count) : 0};
             for (uint32_t i = 0; i < 2; i++)
             {
-                const char * Name = i == 0 ? CRegName::GPR_Lo[count] : CRegName::GPR_Hi[count];
+                const char * Name = i == 0 ? R4300iGPRLoName[count] : R4300iGPRHiName[count];
                 if (Values[i] == 0)
                 {
                     if (!bEdiZero)
@@ -868,7 +869,7 @@ void CX64RegInfo::WriteBackRegisters()
             UnMap_GPR(count, true);
             break;
         default:
-            m_CodeBlock.Log("%s: Unknown State: %d reg %d (%s)", __FUNCTION__, GetMipsRegState(count), count, CRegName::GPR[count]);
+            m_CodeBlock.Log("%s: Unknown State: %d reg %d (%s)", __FUNCTION__, GetMipsRegState(count), count, R4300iGPRName[count]);
             g_Notify->BreakPoint(__FILE__, __LINE__);
         }
     }
@@ -896,14 +897,14 @@ void CX64RegInfo::UnMap_GPR(uint32_t Reg, bool WriteBackValue)
         if (WriteBackValue)
         {
             const uint32_t ValueHi = Is64Bit(Reg) ? GetMipsRegHi(Reg) : (IsSigned(Reg) ? (uint32_t)(GetMipsRegLo_S(Reg) >> 31) : 0);
-            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[0], CRegName::GPR_Lo[Reg], GetMipsRegLo(Reg));
-            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], ValueHi);
+            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[0], R4300iGPRLoName[Reg], GetMipsRegLo(Reg));
+            m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], ValueHi);
         }
         SetMipsRegState(Reg, STATE_UNKNOWN);
         return;
     }
 
-    m_CodeBlock.Log("    regcache: unallocate %s from %s", X64GpName(GetMipsRegMap(Reg)), Is64Bit(Reg) ? CRegName::GPR[Reg] : CRegName::GPR_Lo[Reg]);
+    m_CodeBlock.Log("    regcache: unallocate %s from %s", X64GpName(GetMipsRegMap(Reg)), Is64Bit(Reg) ? R4300iGPRName[Reg] : R4300iGPRLoName[Reg]);
     const uint32_t RegIndex = GetMipsRegMap(Reg).id();
     SetX64Mapped(RegIndex, NotMapped);
     SetX64Protected(RegIndex, false);
@@ -911,19 +912,19 @@ void CX64RegInfo::UnMap_GPR(uint32_t Reg, bool WriteBackValue)
     {
         if (Is64Bit(Reg))
         {
-            m_Assembler.MovQwordToVariable(&m_Reg.m_GPR[Reg].UDW, CRegName::GPR[Reg], GetMipsRegMap(Reg));
+            m_Assembler.MovQwordToVariable(&m_Reg.m_GPR[Reg].UDW, R4300iGPRName[Reg], GetMipsRegMap(Reg));
         }
         else
         {
-            m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[Reg].UW[0], CRegName::GPR_Lo[Reg], GetMipsRegMap(Reg));
+            m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[Reg].UW[0], R4300iGPRLoName[Reg], GetMipsRegMap(Reg));
             if (IsSigned(Reg))
             {
                 m_Assembler.sar(GetMipsRegMap(Reg).r32(), 31);
-                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], GetMipsRegMap(Reg));
+                m_Assembler.MovDwordToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], GetMipsRegMap(Reg));
             }
             else
             {
-                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], CRegName::GPR_Hi[Reg], 0u);
+                m_Assembler.MoveConstToVariable(&m_Reg.m_GPR[Reg].UW[1], R4300iGPRHiName[Reg], 0u);
             }
         }
     }

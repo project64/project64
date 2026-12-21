@@ -1,4 +1,5 @@
 #if defined(__arm__) || defined(_M_ARM)
+#include <Project64-core/N64System/Mips/R4300iRegisterName.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/Recompiler/Arm/ArmRegInfo.h>
 #include <Project64-core/N64System/Recompiler/Recompiler.h>
@@ -331,13 +332,13 @@ void CArmRegInfo::Map_GPR_32bit(int32_t MipsReg, bool SignValue, int32_t MipsReg
             return;
         }
         SetArmRegProtected(Reg, true);
-        m_CodeBlock.Log("    regcache: allocate %s to %s", m_Assembler.ArmRegName(Reg), CRegName::GPR[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s to %s", m_Assembler.ArmRegName(Reg), R4300iGPRName[MipsReg]);
     }
     else
     {
         if (Is64Bit(MipsReg))
         {
-            m_CodeBlock.Log("    regcache: unallocate %s from high 32-bit of %s", m_Assembler.ArmRegName(GetMipsRegMapHi(MipsReg)), CRegName::GPR_Hi[MipsReg]);
+            m_CodeBlock.Log("    regcache: unallocate %s from high 32-bit of %s", m_Assembler.ArmRegName(GetMipsRegMapHi(MipsReg)), R4300iGPRHiName[MipsReg]);
             SetArmRegMapOrder(GetMipsRegMapHi(MipsReg), 0);
             SetArmRegMapped(GetMipsRegMapHi(MipsReg), NotMapped);
             SetArmRegProtected(GetMipsRegMapHi(MipsReg), false);
@@ -360,7 +361,7 @@ void CArmRegInfo::Map_GPR_32bit(int32_t MipsReg, bool SignValue, int32_t MipsReg
         if (IsUnknown(MipsRegToLoad))
         {
             CArmOps::ArmReg GprReg = Map_Variable(VARIABLE_GPR);
-            m_Assembler.LoadArmRegPointerToArmReg(Reg, GprReg, (uint8_t)(MipsRegToLoad << 3), CRegName::GPR_Lo[MipsRegToLoad]);
+            m_Assembler.LoadArmRegPointerToArmReg(Reg, GprReg, (uint8_t)(MipsRegToLoad << 3), R4300iGPRLoName[MipsRegToLoad]);
             SetArmRegProtected(GprReg, false);
         }
         else if (IsMapped(MipsRegToLoad))
@@ -434,8 +435,8 @@ void CArmRegInfo::Map_GPR_64bit(int32_t MipsReg, int32_t MipsRegToLoad)
         }
         SetArmRegProtected(reglo, true);
 
-        m_CodeBlock.Log("    regcache: allocate %s to hi word of %s", m_Assembler.ArmRegName(regHi), CRegName::GPR[MipsReg]);
-        m_CodeBlock.Log("    regcache: allocate %s to low word of %s", m_Assembler.ArmRegName(reglo), CRegName::GPR[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s to hi word of %s", m_Assembler.ArmRegName(regHi), R4300iGPRName[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s to low word of %s", m_Assembler.ArmRegName(reglo), R4300iGPRName[MipsReg]);
     }
     else
     {
@@ -455,7 +456,7 @@ void CArmRegInfo::Map_GPR_64bit(int32_t MipsReg, int32_t MipsRegToLoad)
             }
             SetArmRegProtected(regHi, true);
 
-            m_CodeBlock.Log("    regcache: allocate %s to hi word of %s", m_Assembler.ArmRegName(regHi), CRegName::GPR[MipsReg]);
+            m_CodeBlock.Log("    regcache: allocate %s to hi word of %s", m_Assembler.ArmRegName(regHi), R4300iGPRName[MipsReg]);
         }
         else
         {
@@ -479,8 +480,8 @@ void CArmRegInfo::Map_GPR_64bit(int32_t MipsReg, int32_t MipsRegToLoad)
         if (IsUnknown(MipsRegToLoad))
         {
             CArmOps::ArmReg GprReg = Map_Variable(VARIABLE_GPR);
-            m_Assembler.LoadArmRegPointerToArmReg(regHi, GprReg, (uint8_t)(MipsRegToLoad << 3) + 4, CRegName::GPR_Hi[MipsRegToLoad]);
-            m_Assembler.LoadArmRegPointerToArmReg(reglo, GprReg, (uint8_t)(MipsRegToLoad << 3), CRegName::GPR_Lo[MipsRegToLoad]);
+            m_Assembler.LoadArmRegPointerToArmReg(regHi, GprReg, (uint8_t)(MipsRegToLoad << 3) + 4, R4300iGPRHiName[MipsRegToLoad]);
+            m_Assembler.LoadArmRegPointerToArmReg(reglo, GprReg, (uint8_t)(MipsRegToLoad << 3), R4300iGPRLoName[MipsRegToLoad]);
             SetArmRegProtected(GprReg, false);
         }
         else if (IsMapped(MipsRegToLoad))
@@ -559,7 +560,7 @@ void CArmRegInfo::UnMap_GPR(uint32_t MipsReg, bool WriteBackValue)
     {
         return;
     }
-    //m_CodeBlock.Log("UnMap_GPR: State: %X\tReg: %s\tWriteBack: %s",State,CRegName::GPR[Reg],WriteBackValue?"true":"false");
+    //m_CodeBlock.Log("UnMap_GPR: State: %X\tReg: %s\tWriteBack: %s",State,R4300iGPRName[Reg],WriteBackValue?"true":"false");
     if (IsConst(MipsReg))
     {
         SetMipsRegState(MipsReg, STATE_UNKNOWN);
@@ -567,11 +568,11 @@ void CArmRegInfo::UnMap_GPR(uint32_t MipsReg, bool WriteBackValue)
     }
     if (Is64Bit(MipsReg))
     {
-        m_CodeBlock.Log("    regcache: unallocate %s from %s", m_Assembler.ArmRegName(GetMipsRegMapHi(MipsReg)), CRegName::GPR_Hi[MipsReg]);
+        m_CodeBlock.Log("    regcache: unallocate %s from %s", m_Assembler.ArmRegName(GetMipsRegMapHi(MipsReg)), R4300iGPRHiName[MipsReg]);
         SetArmRegMapped(GetMipsRegMapHi(MipsReg), NotMapped);
         SetArmRegProtected(GetMipsRegMapHi(MipsReg), false);
     }
-    m_CodeBlock.Log("    regcache: unallocate %s from %s", m_Assembler.ArmRegName(GetMipsRegMapLo(MipsReg)), CRegName::GPR_Lo[MipsReg]);
+    m_CodeBlock.Log("    regcache: unallocate %s from %s", m_Assembler.ArmRegName(GetMipsRegMapLo(MipsReg)), R4300iGPRLoName[MipsReg]);
     SetArmRegMapped(GetMipsRegMapLo(MipsReg), NotMapped);
     SetArmRegProtected(GetMipsRegMapLo(MipsReg), false);
     SetMipsRegState(MipsReg, STATE_UNKNOWN);
@@ -607,23 +608,23 @@ void CArmRegInfo::WriteBack_GPR(uint32_t MipsReg, bool Unmapping)
         if (Is64Bit(MipsReg))
         {
             m_Assembler.MoveConstToArmReg(TempReg, GetMipsRegHi(MipsReg));
-            m_Assembler.StoreArmRegToArmRegPointer(TempReg, GprReg, (uint8_t)(MipsReg << 3) + 4, CRegName::GPR_Hi[MipsReg]);
+            m_Assembler.StoreArmRegToArmRegPointer(TempReg, GprReg, (uint8_t)(MipsReg << 3) + 4, R4300iGPRHiName[MipsReg]);
         }
         else if (!g_GameSettings.core32Bit)
         {
             m_Assembler.MoveConstToArmReg(TempReg, (GetMipsRegLo(MipsReg) & 0x80000000) != 0 ? 0xFFFFFFFF : 0);
-            m_Assembler.StoreArmRegToArmRegPointer(TempReg, GprReg, (uint8_t)(MipsReg << 3) + 4, CRegName::GPR_Hi[MipsReg]);
+            m_Assembler.StoreArmRegToArmRegPointer(TempReg, GprReg, (uint8_t)(MipsReg << 3) + 4, R4300iGPRHiName[MipsReg]);
         }
         m_Assembler.MoveConstToArmReg(TempReg, GetMipsRegLo(MipsReg));
-        m_Assembler.StoreArmRegToArmRegPointer(TempReg, GprReg, (uint8_t)(MipsReg << 3), CRegName::GPR_Lo[MipsReg]);
+        m_Assembler.StoreArmRegToArmRegPointer(TempReg, GprReg, (uint8_t)(MipsReg << 3), R4300iGPRLoName[MipsReg]);
         SetArmRegProtected(TempReg, false);
     }
     else
     {
-        m_Assembler.StoreArmRegToArmRegPointer(GetMipsRegMapLo(MipsReg), GprReg, (uint8_t)(MipsReg << 3), CRegName::GPR_Lo[MipsReg]);
+        m_Assembler.StoreArmRegToArmRegPointer(GetMipsRegMapLo(MipsReg), GprReg, (uint8_t)(MipsReg << 3), R4300iGPRLoName[MipsReg]);
         if (Is64Bit(MipsReg))
         {
-            m_Assembler.StoreArmRegToArmRegPointer(GetMipsRegMapHi(MipsReg), GprReg, (uint8_t)(MipsReg << 3) + 4, CRegName::GPR_Hi[MipsReg]);
+            m_Assembler.StoreArmRegToArmRegPointer(GetMipsRegMapHi(MipsReg), GprReg, (uint8_t)(MipsReg << 3) + 4, R4300iGPRHiName[MipsReg]);
         }
         else if (!g_GameSettings.core32Bit)
         {
@@ -640,13 +641,13 @@ void CArmRegInfo::WriteBack_GPR(uint32_t MipsReg, bool Unmapping)
                 {
                     m_Assembler.MoveConstToArmReg(TempReg, (uint32_t)0);
                 }
-                m_Assembler.StoreArmRegToArmRegPointer(TempReg, GprReg, (uint8_t)(MipsReg << 3) + 4, CRegName::GPR_Hi[MipsReg]);
+                m_Assembler.StoreArmRegToArmRegPointer(TempReg, GprReg, (uint8_t)(MipsReg << 3) + 4, R4300iGPRHiName[MipsReg]);
                 SetArmRegProtected(TempReg, false);
             }
             else
             {
                 m_Assembler.ShiftRightSignImmed(GetMipsRegMapLo(MipsReg), GetMipsRegMapLo(MipsReg), 31);
-                m_Assembler.StoreArmRegToArmRegPointer(GetMipsRegMapLo(MipsReg), GprReg, (uint8_t)(MipsReg << 3) + 4, CRegName::GPR_Hi[MipsReg]);
+                m_Assembler.StoreArmRegToArmRegPointer(GetMipsRegMapLo(MipsReg), GprReg, (uint8_t)(MipsReg << 3) + 4, R4300iGPRHiName[MipsReg]);
             }
             SetArmRegProtected(GetMipsRegMapLo(MipsReg), loProtected);
         }
@@ -693,7 +694,7 @@ void CArmRegInfo::WriteBackRegisters()
             g_Notify->BreakPoint(__FILE__, __LINE__);
             break;
         default:
-            m_CodeBlock.Log("%s: Unknown state: %d reg %d (%s)", __FUNCTION__, GetMipsRegState(count), count, CRegName::GPR[count]);
+            m_CodeBlock.Log("%s: Unknown state: %d reg %d (%s)", __FUNCTION__, GetMipsRegState(count), count, R4300iGPRName[count]);
             g_Notify->BreakPoint(__FILE__, __LINE__);
         }
     }
@@ -997,12 +998,12 @@ void CArmRegInfo::LogRegisterState(void)
 
                 if (Is64Bit(count) && GetMipsRegMapHi(count) == (CArmOps::ArmReg)i)
                 {
-                    regname = CRegName::GPR_Hi[count];
+                    regname = R4300iGPRHiName[count];
                     break;
                 }
                 if (GetMipsRegMapLo(count) == (CArmOps::ArmReg)i)
                 {
-                    regname = CRegName::GPR_Lo[count];
+                    regname = R4300iGPRLoName[count];
                     break;
                 }
             }
@@ -1111,7 +1112,7 @@ CArmOps::ArmReg CArmRegInfo::Map_TempReg(CArmOps::ArmReg Reg, int32_t MipsReg, b
     }
     else
     {
-        m_CodeBlock.Log("    regcache: allocate %s as temporary storage (%s)", m_Assembler.ArmRegName(Reg), LoadHiWord ? CRegName::GPR_Hi[MipsReg] : CRegName::GPR_Lo[MipsReg]);
+        m_CodeBlock.Log("    regcache: allocate %s as temporary storage (%s)", m_Assembler.ArmRegName(Reg), LoadHiWord ? R4300iGPRHiName[MipsReg] : R4300iGPRLoName[MipsReg]);
         if (GprReg == CArmOps::Arm_Unknown)
         {
             g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -1120,7 +1121,7 @@ CArmOps::ArmReg CArmRegInfo::Map_TempReg(CArmOps::ArmReg Reg, int32_t MipsReg, b
         {
             if (IsUnknown(MipsReg))
             {
-                m_Assembler.LoadArmRegPointerToArmReg(Reg, GprReg, (uint8_t)(MipsReg << 3) + 4, CRegName::GPR_Hi[MipsReg]);
+                m_Assembler.LoadArmRegPointerToArmReg(Reg, GprReg, (uint8_t)(MipsReg << 3) + 4, R4300iGPRHiName[MipsReg]);
             }
             else if (IsMapped(MipsReg))
             {
@@ -1156,7 +1157,7 @@ CArmOps::ArmReg CArmRegInfo::Map_TempReg(CArmOps::ArmReg Reg, int32_t MipsReg, b
         {
             if (IsUnknown(MipsReg))
             {
-                m_Assembler.LoadArmRegPointerToArmReg(Reg, GprReg, (uint8_t)(MipsReg << 3), CRegName::GPR_Lo[MipsReg]);
+                m_Assembler.LoadArmRegPointerToArmReg(Reg, GprReg, (uint8_t)(MipsReg << 3), R4300iGPRLoName[MipsReg]);
             }
             else if (IsMapped(MipsReg))
             {
