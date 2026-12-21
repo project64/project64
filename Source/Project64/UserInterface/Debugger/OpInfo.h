@@ -1,7 +1,7 @@
 #pragma once
 
 #include "DebugDialog.h"
-#include <Project64-core/N64System/Mips/R4300iOpcode.h>
+#include <Project64-core/N64System/Mips/R4300iInstruction.h>
 #include <Project64-core/N64System/N64System.h>
 #include <Project64-core/N64System/SystemGlobals.h>
 #include <Project64-core/Settings.h>
@@ -11,13 +11,13 @@
 class COpInfo
 {
 public:
-    R4300iOpcode m_OpCode;
+    R4300iInstruction m_OpCode;
 
     COpInfo()
     {
     }
 
-    inline COpInfo(R4300iOpcode opcode) :
+    inline COpInfo(R4300iInstruction opcode) :
         m_OpCode(opcode)
     {
     }

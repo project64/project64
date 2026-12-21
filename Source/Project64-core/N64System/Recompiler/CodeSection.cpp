@@ -54,10 +54,10 @@ void CCodeSection::GenerateSectionLinkage()
     // Handle permanent loop
     if (m_RecompilerOps->GetCurrentPC() == m_Jump.TargetPC && (m_Cont.FallThrough == false))
     {
-        R4300iOpcode JumpOp, DelaySlot;
-        if (g_MMU->MemoryValue32(m_RecompilerOps->GetCurrentPC(), JumpOp.Value) &&
-            g_MMU->MemoryValue32(m_RecompilerOps->GetCurrentPC() + 4, DelaySlot.Value) &&
-            !R4300iInstruction((int32_t)m_RecompilerOps->GetCurrentPC(), JumpOp.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        uint32_t JumpOp, DelaySlot;
+        if (g_MMU->MemoryValue32(m_RecompilerOps->GetCurrentPC(), JumpOp) &&
+            g_MMU->MemoryValue32(m_RecompilerOps->GetCurrentPC() + 4, DelaySlot) &&
+            !R4300iInstruction((int32_t)m_RecompilerOps->GetCurrentPC(), JumpOp).DelaySlotEffectsCompare(DelaySlot))
         {
             m_RecompilerOps->CompileInPermLoop(m_Jump.RegSet, m_RecompilerOps->GetCurrentPC());
         }
@@ -383,7 +383,7 @@ bool CCodeSection::GenerateNativeCode(uint32_t Test)
     }
 
     uint32_t ContinueSectionPC = m_ContinueSection ? m_ContinueSection->m_EnterPC : (uint32_t)-1;
-    const R4300iOpcode & Opcode = m_RecompilerOps->GetOpcode();
+    const R4300iInstruction & Opcode = m_RecompilerOps->GetOpcode();
     R4300iInstruction Instruction((int32_t)m_RecompilerOps->GetCurrentPC(), Opcode.Value);
     do
     {

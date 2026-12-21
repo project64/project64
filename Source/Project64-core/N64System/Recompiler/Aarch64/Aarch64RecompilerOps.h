@@ -1,7 +1,7 @@
 #pragma once
 #if defined(__aarch64__)
 
-#include <Project64-core/N64System/Mips/R4300iOpcode.h>
+#include <Project64-core/N64System/Mips/R4300iInstruction.h>
 #include <Project64-core/N64System/Recompiler/Aarch64/Aarch64ops.h>
 #include <Project64-core/N64System/Recompiler/ExitInfo.h>
 #include <Project64-core/N64System/Recompiler/RecompilerOps.h>
@@ -215,7 +215,7 @@ public:
     void SetCurrentSection(CCodeSection * section);
     void SetNextStepType(PIPELINE_STAGE StepType);
     PIPELINE_STAGE GetNextStepType(void);
-    const R4300iOpcode & GetOpcode(void) const;
+    const R4300iInstruction & GetOpcode(void) const;
     void PreCompileOpcode(void);
     void PostCompileOpcode(void);
     void CompileExit(uint32_t JumpPC, uint32_t TargetPC, CRegInfo & ExitRegSet, ExitReason Reason);
@@ -236,7 +236,7 @@ private:
 
     CAarch64RegInfo m_RegWorkingSet;
     CAarch64Ops m_Assembler;
-    R4300iOpcode m_Opcode;
+    R4300iInstruction m_Opcode;
 };
 
 typedef CAarch64RecompilerOps CRecompilerOps;

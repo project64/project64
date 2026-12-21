@@ -235,7 +235,7 @@ public:
     void SetCurrentSection(CCodeSection * section);
     void SetNextStepType(PIPELINE_STAGE StepType);
     PIPELINE_STAGE GetNextStepType(void);
-    const R4300iOpcode & GetOpcode(void) const;
+    const R4300iInstruction & GetOpcode(void) const;
     const R4300iInstruction & GetInstruction(void) const;
     void PreCompileOpcode(void);
     void PostCompileOpcode(void);

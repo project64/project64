@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Project64-core/N64System/Mips/R4300iOpcode.h>
+#include <Project64-core/N64System/Mips/R4300iInstruction.h>
 #include <Project64-core/N64System/Mips/Register.h>
 
 class CX86RecompilerOps;
@@ -20,7 +20,7 @@ public:
     void ExecuteOps(uint32_t Cycles);
     void InPermLoop();
 
-    R4300iOpcode Opcode(void) const
+    const R4300iInstruction & Opcode(void) const
     {
         return m_Opcode;
     }
@@ -293,7 +293,7 @@ private:
     CRegisters & m_Reg;
     CTLB & m_TLB;
     CMipsMemoryVM & m_MMU;
-    R4300iOpcode m_Opcode;
+    R4300iInstruction m_Opcode;
     uint64_t & m_PROGRAM_COUNTER;
     MIPS_DWORD * m_GPR;
     MIPS_DWORD * m_FPR;

@@ -150,10 +150,10 @@ bool CDumpMemory::DumpMemory(LPCTSTR FileName, DumpFormat Format, DWORD StartPC,
 
         for (uint32_t pc = StartPC; pc < EndPC; pc += 4, DumpPC += 4)
         {
-            R4300iOpcode opcode;
-            m_Debugger->DebugLoad_VAddr(pc, opcode.Value);
+            uint32_t Value;
+            m_Debugger->DebugLoad_VAddr(pc, Value);
 
-            R4300iInstruction Instruction(DumpPC, opcode.Value);
+            R4300iInstruction Instruction(DumpPC, Value);
             LogFile.LogF("%X: %-15s%s\r\n", DumpPC, Instruction.Name().c_str(), Instruction.Param().c_str());
         }
 

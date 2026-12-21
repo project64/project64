@@ -517,8 +517,8 @@ void CX86RecompilerOps::Compile_Branch(RecompilerBranchCompare CompareType, bool
 
         if ((m_CompilePC & 0xFFC) != 0xFFC)
         {
-            R4300iOpcode DelaySlot;
-            m_EffectDelaySlot = g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) && R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value);
+            uint32_t DelaySlot;
+            m_EffectDelaySlot = g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) && m_Instruction.DelaySlotEffectsCompare(DelaySlot);
         }
         else
         {
@@ -2253,9 +2253,9 @@ void CX86RecompilerOps::J()
             OverflowDelaySlot(false);
             return;
         }
-        R4300iOpcode DelaySlot;
-        g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value);
-        if (R4300iInstruction(m_CompilePC + 4, DelaySlot.Value).HasDelaySlot())
+        uint32_t DelaySlot;
+        g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot);
+        if (R4300iInstruction(m_CompilePC + 4, DelaySlot).HasDelaySlot())
         {
             m_Assembler.MoveConstToVariable(&g_System->m_JumpToLocation, "System::m_JumpToLocation", (m_CompilePC & 0xF0000000) + (m_Opcode.target << 2));
             m_PipelineStage = PIPELINE_STAGE_DO_DELAY_SLOT;
@@ -4543,9 +4543,9 @@ void CX86RecompilerOps::SPECIAL_JR()
         m_Section->m_Cont.LinkLocation = asmjit::Label();
         m_Section->m_Cont.LinkLocation2 = asmjit::Label();
 
-        R4300iOpcode DelaySlot;
-        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) &&
-            R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) &&
+            m_Instruction.DelaySlotEffectsCompare(DelaySlot))
         {
             if (m_RegWorkingSet.IsConst(m_Opcode.rs))
             {
@@ -4573,8 +4573,8 @@ void CX86RecompilerOps::SPECIAL_JR()
     }
     else if (m_PipelineStage == PIPELINE_STAGE_DELAY_SLOT_DONE)
     {
-        R4300iOpcode DelaySlot;
-        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) && R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) && m_Instruction.DelaySlotEffectsCompare(DelaySlot))
         {
             UpdateCounters(m_RegWorkingSet, true, true);
             CompileExit(m_CompilePC, (uint32_t)-1, m_RegWorkingSet, ExitReason_CheckPCAlignment, true, nullptr);
@@ -4621,9 +4621,9 @@ void CX86RecompilerOps::SPECIAL_JALR()
 {
     if (m_PipelineStage == PIPELINE_STAGE_NORMAL)
     {
-        R4300iOpcode DelaySlot;
-        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) &&
-            R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value) && (m_CompilePC & 0xFFC) != 0xFFC)
+        uint32_t DelaySlot;
+        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) &&
+            m_Instruction.DelaySlotEffectsCompare(DelaySlot) && (m_CompilePC & 0xFFC) != 0xFFC)
         {
             if (m_RegWorkingSet.IsConst(m_Opcode.rs))
             {
@@ -4679,9 +4679,9 @@ void CX86RecompilerOps::SPECIAL_JALR()
     }
     else if (m_PipelineStage == PIPELINE_STAGE_DELAY_SLOT_DONE)
     {
-        R4300iOpcode DelaySlot;
-        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) &&
-            R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) &&
+            m_Instruction.DelaySlotEffectsCompare(DelaySlot))
         {
             UpdateCounters(m_RegWorkingSet, true, true);
             CompileExit(m_CompilePC, (uint32_t)-1, m_RegWorkingSet, ExitReason_CheckPCAlignment, true, nullptr);
@@ -8207,7 +8207,7 @@ void CX86RecompilerOps::COP1_L_CVT_D()
 // Other functions
 void CX86RecompilerOps::UnknownOpcode()
 {
-    m_CodeBlock.Log("  %X Unhandled opcode: %s", m_CompilePC, R4300iInstruction(m_CompilePC, m_Opcode.Value).NameAndParam().c_str());
+    m_CodeBlock.Log("  %X Unhandled opcode: %s", m_CompilePC, m_Instruction.NameAndParam().c_str());
 
     m_RegWorkingSet.WriteBackRegisters();
     UpdateCounters(m_RegWorkingSet, false, true);
@@ -9480,7 +9480,7 @@ PIPELINE_STAGE CX86RecompilerOps::GetNextStepType(void)
     return m_PipelineStage;
 }
 
-const R4300iOpcode & CX86RecompilerOps::GetOpcode(void) const
+const R4300iInstruction & CX86RecompilerOps::GetOpcode(void) const
 {
     return m_Opcode;
 }

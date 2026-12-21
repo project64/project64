@@ -2313,8 +2313,8 @@ void CN64System::DelayedRelativeJump(uint64_t RelativeLocation)
     }
     if (m_Reg.m_PROGRAM_COUNTER == m_JumpToLocation)
     {
-        R4300iOpcode DelaySlot;
-        if (m_MMU_VM.MemoryValue32((uint32_t)(m_Reg.m_PROGRAM_COUNTER + 4), DelaySlot.Value) && !R4300iInstruction(m_Reg.m_PROGRAM_COUNTER, m_OpCodes.Opcode().Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (m_MMU_VM.MemoryValue32((uint32_t)(m_Reg.m_PROGRAM_COUNTER + 4), DelaySlot) && !m_OpCodes.Opcode().DelaySlotEffectsCompare(DelaySlot))
         {
             m_PipelineStage = PIPELINE_STAGE_PERMLOOP_DO_DELAY;
         }

@@ -185,12 +185,14 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
 
     do
     {
-        if (!g_MMU->MemoryValue32(m_PC, m_Command.Value))
+        uint32_t Value;
+        if (!g_MMU->MemoryValue32(m_PC, Value))
         {
             g_Notify->BreakPoint(__FILE__, __LINE__);
             return false;
         }
-        m_CodeBlock.Log("  %016llX: %s", m_PC, R4300iInstruction(m_PC, m_Command.Value).NameAndParam().c_str());
+        m_Command.Reset(m_PC, Value);
+        m_CodeBlock.Log("  %016llX: %s", m_PC, m_Command.NameAndParam().c_str());
         switch (m_Command.op)
         {
         case R4300i_SPECIAL:
@@ -282,9 +284,9 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                 }
                 if (m_PC == Section->m_Jump.TargetPC)
                 {
-                    R4300iOpcode DelaySlot;
-                    if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot.Value) &&
-                        !R4300iInstruction(m_PC, m_Command.Value).DelaySlotEffectsCompare(DelaySlot.Value) &&
+                    uint32_t DelaySlot;
+                    if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot) &&
+                        !m_Command.DelaySlotEffectsCompare(DelaySlot) &&
                         !Section->m_Jump.PermLoop)
                     {
                         g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -315,9 +317,9 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                 }*/
                 if (m_PC == m_PC + (m_Command.signedOffset << 2) + 4)
                 {
-                    R4300iOpcode DelaySlot;
-                    if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot.Value) &&
-                        !R4300iInstruction(m_PC, m_Command.Value).DelaySlotEffectsCompare(DelaySlot.Value) &&
+                    uint32_t DelaySlot;
+                    if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot) &&
+                        !m_Command.DelaySlotEffectsCompare(DelaySlot) &&
                         !Section->m_Jump.PermLoop)
                     {
                         g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -378,9 +380,9 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                 }
                 if (m_PC == Section->m_Jump.TargetPC)
                 {
-                    R4300iOpcode DelaySlot;
-                    if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot.Value) &&
-                        !R4300iInstruction(m_PC, m_Command.Value).DelaySlotEffectsCompare(DelaySlot.Value) &&
+                    uint32_t DelaySlot;
+                    if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot) &&
+                        !m_Command.DelaySlotEffectsCompare(DelaySlot) &&
                         !Section->m_Jump.PermLoop)
                     {
                         g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -410,9 +412,9 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                 }
                 if (m_PC == Section->m_Jump.TargetPC)
                 {
-                    R4300iOpcode DelaySlot;
-                    if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot.Value) &&
-                        !R4300iInstruction(m_PC, m_Command.Value).DelaySlotEffectsCompare(DelaySlot.Value) &&
+                    uint32_t DelaySlot;
+                    if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot) &&
+                        !m_Command.DelaySlotEffectsCompare(DelaySlot) &&
                         !Section->m_Jump.PermLoop)
                     {
                         g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -524,7 +526,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
                 }
                 else
                 {
-                    g_Notify->DisplayError(stdstr_f("Unhandled R4300i opcode in FillSectionInfo 3\n%s", R4300iInstruction(m_PC, m_Command.Value).NameAndParam().c_str()).c_str());
+                    g_Notify->DisplayError(stdstr_f("Unhandled R4300i opcode in FillSectionInfo 3\n%s", m_Command.NameAndParam().c_str()).c_str());
                     m_PipelineStage = PIPELINE_STAGE_END_BLOCK;
                     m_PC -= 4;
                 }
@@ -591,7 +593,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
             case R4300i_COP1_W: break;
             case R4300i_COP1_L: break;
             default:
-                g_Notify->DisplayError(stdstr_f("Unhandled R4300i opcode in FillSectionInfo 2\n%s", R4300iInstruction(m_PC, m_Command.Value).NameAndParam().c_str()).c_str());
+                g_Notify->DisplayError(stdstr_f("Unhandled R4300i opcode in FillSectionInfo 2\n%s", m_Command.NameAndParam().c_str()).c_str());
                 m_PipelineStage = PIPELINE_STAGE_END_BLOCK;
                 m_PC -= 4;
             }
@@ -618,9 +620,9 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
             }*/
             if (m_PC == m_PC + (m_Command.signedOffset << 2) + 4)
             {
-                R4300iOpcode DelaySlot;
-                if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot.Value) &&
-                    !R4300iInstruction(m_PC, m_Command.Value).DelaySlotEffectsCompare(DelaySlot.Value) &&
+                uint32_t DelaySlot;
+                if (g_MMU->MemoryValue32(m_PC + 4, DelaySlot) &&
+                    !m_Command.DelaySlotEffectsCompare(DelaySlot) &&
                     !Section->m_Jump.PermLoop)
                 {
                     g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -718,7 +720,7 @@ bool LoopAnalysis::CheckLoopRegisterUsage(CCodeSection * Section)
             {
                 break;
             }
-            g_Notify->DisplayError(stdstr_f("Unhandled R4300i opcode in FillSectionInfo 1\n%s\n%X", R4300iInstruction(m_PC, m_Command.Value).NameAndParam().c_str(), m_Command.Value).c_str());
+            g_Notify->DisplayError(stdstr_f("Unhandled R4300i opcode in FillSectionInfo 1\n%s\n%X", m_Command.NameAndParam().c_str(), m_Command.Value).c_str());
         }
 
         m_CodeBlock.Log("  %s state: %X value: %X", R4300iGPRName[5], m_Reg.GetMipsRegState(5), m_Reg.GetMipsRegLo(5));

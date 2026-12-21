@@ -99,8 +99,8 @@ void CX64RecompilerOps::Compile_Branch(RecompilerBranchCompare CompareType, bool
 
         if ((m_CompilePC & 0xFFC) != 0xFFC)
         {
-            R4300iOpcode DelaySlot;
-            m_EffectDelaySlot = g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) && R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value);
+            uint32_t DelaySlot;
+            m_EffectDelaySlot = g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) && m_Instruction.DelaySlotEffectsCompare(DelaySlot);
         }
         else
         {
@@ -929,9 +929,9 @@ void CX64RecompilerOps::J()
             OverflowDelaySlot(false);
             return;
         }
-        R4300iOpcode DelaySlot;
-        g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value);
-        if (R4300iInstruction(m_CompilePC + 4, DelaySlot.Value).HasDelaySlot())
+        uint32_t DelaySlot;
+        g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot);
+        if (R4300iInstruction(m_CompilePC + 4, DelaySlot).HasDelaySlot())
         {
             g_Notify->BreakPoint(__FILE__, __LINE__);
             return;
@@ -2539,9 +2539,9 @@ void CX64RecompilerOps::SPECIAL_JR()
         m_Section->m_Cont.LinkLocation = asmjit::Label();
         m_Section->m_Cont.LinkLocation2 = asmjit::Label();
 
-        R4300iOpcode DelaySlot;
-        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) &&
-            R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) &&
+            m_Instruction.DelaySlotEffectsCompare(DelaySlot))
         {
             g_Notify->BreakPoint(__FILE__, __LINE__);
         }
@@ -2549,8 +2549,8 @@ void CX64RecompilerOps::SPECIAL_JR()
     }
     else if (m_PipelineStage == PIPELINE_STAGE_DELAY_SLOT_DONE)
     {
-        R4300iOpcode DelaySlot;
-        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) && R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) && m_Instruction.DelaySlotEffectsCompare(DelaySlot))
         {
             g_Notify->BreakPoint(__FILE__, __LINE__);
         }
@@ -2603,9 +2603,9 @@ void CX64RecompilerOps::SPECIAL_JALR()
 {
     if (m_PipelineStage == PIPELINE_STAGE_NORMAL)
     {
-        R4300iOpcode DelaySlot;
-        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) &&
-            R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value) && (m_CompilePC & 0xFFC) != 0xFFC)
+        uint32_t DelaySlot;
+        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) &&
+            m_Instruction.DelaySlotEffectsCompare(DelaySlot) && (m_CompilePC & 0xFFC) != 0xFFC)
         {
             g_Notify->BreakPoint(__FILE__, __LINE__);
         }
@@ -2642,8 +2642,8 @@ void CX64RecompilerOps::SPECIAL_JALR()
     }
     else if (m_PipelineStage == PIPELINE_STAGE_DELAY_SLOT_DONE)
     {
-        R4300iOpcode DelaySlot;
-        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot.Value) && R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (g_MMU->MemoryValue32((uint32_t)(m_CompilePC + 4), DelaySlot) && m_Instruction.DelaySlotEffectsCompare(DelaySlot))
         {
             CompileExit(m_CompilePC, (uint32_t)-1, m_RegWorkingSet, ExitReason_CheckPCAlignment);
         }
@@ -5922,7 +5922,7 @@ PIPELINE_STAGE CX64RecompilerOps::GetNextStepType(void)
     return m_PipelineStage;
 }
 
-const R4300iOpcode & CX64RecompilerOps::GetOpcode(void) const
+const R4300iInstruction & CX64RecompilerOps::GetOpcode(void) const
 {
     return m_Opcode;
 }

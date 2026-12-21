@@ -9,7 +9,7 @@
 typedef struct
 {
     uint32_t pc;
-    R4300iOpcode opcode;
+    R4300iInstruction opcode;
     MIPS_DWORD gpr[32];
     MIPS_DWORD gprHi;
     MIPS_DWORD gprLo;

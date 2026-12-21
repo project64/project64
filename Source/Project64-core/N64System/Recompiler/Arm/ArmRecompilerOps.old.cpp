@@ -221,8 +221,8 @@ void CArmRecompilerOps::Compile_Branch(RecompilerBranchCompare CompareType, bool
 
         if ((m_CompilePC & 0xFFC) != 0xFFC)
         {
-            R4300iOpcode DelaySlot;
-            m_EffectDelaySlot = g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot.Value) && R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value);
+            uint32_t DelaySlot;
+            m_EffectDelaySlot = g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot) && R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot);
         }
         else
         {
@@ -2995,13 +2995,13 @@ void CArmRecompilerOps::SPECIAL_JR()
         m_Section->m_Cont.LinkLocation = nullptr;
         m_Section->m_Cont.LinkLocation2 = nullptr;
 
-        R4300iOpcode DelaySlot;
-        if (!g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (!g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot))
         {
             g_Notify->FatalError(GS(MSG_FAIL_LOAD_WORD));
         }
 
-        if (R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        if (R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot))
         {
             CArmOps::ArmReg PCTempReg = m_RegWorkingSet.Map_TempReg(CArmOps::Arm_Any, -1, false);
             m_Assembler.MoveConstToArmReg(PCTempReg, (uint32_t)_PROGRAM_COUNTER, "PROGRAM_COUNTER");
@@ -3025,13 +3025,13 @@ void CArmRecompilerOps::SPECIAL_JR()
     }
     else if (m_PipelineStage == PIPELINE_STAGE_DELAY_SLOT_DONE)
     {
-        R4300iOpcode DelaySlot;
-        if (!g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (!g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot))
         {
             g_Notify->FatalError(GS(MSG_FAIL_LOAD_WORD));
         }
 
-        if (R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        if (R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot))
         {
             CompileExit(m_CompilePC, (uint32_t)-1, m_RegWorkingSet, ExitReason_Normal);
         }
@@ -3076,13 +3076,13 @@ void CArmRecompilerOps::SPECIAL_JALR()
 {
     if (m_PipelineStage == PIPELINE_STAGE_NORMAL)
     {
-        R4300iOpcode DelaySlot;
-        if (!g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (!g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot))
         {
             g_Notify->FatalError(GS(MSG_FAIL_LOAD_WORD));
         }
 
-        if (R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value) && (m_CompilePC & 0xFFC) != 0xFFC)
+        if (R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot) && (m_CompilePC & 0xFFC) != 0xFFC)
         {
             if (IsKnown(m_Opcode.rs))
             {
@@ -3129,13 +3129,13 @@ void CArmRecompilerOps::SPECIAL_JALR()
     }
     else if (m_PipelineStage == PIPELINE_STAGE_DELAY_SLOT_DONE)
     {
-        R4300iOpcode DelaySlot;
-        if (!g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot.Value))
+        uint32_t DelaySlot;
+        if (!g_MMU->MemoryValue32(m_CompilePC + 4, DelaySlot))
         {
             g_Notify->FatalError(GS(MSG_FAIL_LOAD_WORD));
         }
 
-        if (R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot.Value))
+        if (R4300iInstruction(m_CompilePC, m_Opcode.Value).DelaySlotEffectsCompare(DelaySlot))
         {
             CompileExit(m_CompilePC, (uint32_t)-1, m_RegWorkingSet, ExitReason_Normal);
         }
@@ -6302,7 +6302,7 @@ PIPELINE_STAGE CArmRecompilerOps::GetNextStepType(void)
     return m_PipelineStage;
 }
 
-const R4300iOpcode & CArmRecompilerOps::GetOpcode(void) const
+const R4300iInstruction & CArmRecompilerOps::GetOpcode(void) const
 {
     return m_Opcode;
 }

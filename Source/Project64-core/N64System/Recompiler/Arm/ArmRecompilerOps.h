@@ -1,7 +1,7 @@
 #pragma once
 #if defined(__arm__) || defined(_M_ARM)
 
-#include <Project64-core/N64System/Mips/R4300iOpcode.h>
+#include <Project64-core/N64System/Mips/R4300iInstruction.h>
 #include <Project64-core/N64System/Recompiler/Arm/ArmOps.h>
 #include <Project64-core/N64System/Recompiler/ExitInfo.h>
 #include <Project64-core/N64System/Recompiler/RecompilerOps.h>
@@ -216,7 +216,7 @@ public:
     void SetCurrentSection(CCodeSection * section);
     void SetNextStepType(PIPELINE_STAGE StepType);
     PIPELINE_STAGE GetNextStepType(void);
-    const R4300iOpcode & GetOpcode(void) const;
+    const R4300iInstruction & GetOpcode(void) const;
     void PreCompileOpcode(void);
     void PostCompileOpcode(void);
     void CompileExit(uint32_t JumpPC, uint32_t TargetPC, CRegInfo & ExitRegSet, ExitReason Reason);
@@ -237,7 +237,7 @@ private:
 
     CArmRegInfo m_RegWorkingSet;
     CArmOps m_Assembler;
-    R4300iOpcode m_Opcode;
+    R4300iInstruction m_Opcode;
 };
 
 typedef CArmRecompilerOps CRecompilerOps;

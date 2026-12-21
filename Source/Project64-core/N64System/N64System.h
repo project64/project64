@@ -78,7 +78,7 @@ public:
     {
         return m_Limiter.GetBaseSpeed();
     }
-    R4300iOpcode Opcode(void) const
+    const R4300iInstruction & Opcode(void) const
     {
         return m_OpCodes.Opcode();
     }

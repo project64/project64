@@ -680,7 +680,7 @@ void CDebuggerUI::CPUStepEnded()
         return;
     }
 
-    R4300iOpcode Opcode = g_System->Opcode();
+    const R4300iInstruction & Opcode = g_System->Opcode();
     uint32_t op = Opcode.op;
     uint32_t funct = Opcode.funct;
 

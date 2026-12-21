@@ -876,7 +876,7 @@ PIPELINE_STAGE CAarch64RecompilerOps::GetNextStepType(void)
     return PIPELINE_STAGE_NORMAL;
 }
 
-const R4300iOpcode & CAarch64RecompilerOps::GetOpcode(void) const
+const R4300iInstruction & CAarch64RecompilerOps::GetOpcode(void) const
 {
     return m_Opcode;
 }

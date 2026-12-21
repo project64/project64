@@ -876,7 +876,7 @@ PIPELINE_STAGE CArmRecompilerOps::GetNextStepType(void)
     return PIPELINE_STAGE_NORMAL;
 }
 
-const R4300iOpcode & CArmRecompilerOps::GetOpcode(void) const
+const R4300iInstruction & CArmRecompilerOps::GetOpcode(void) const
 {
     return m_Opcode;
 }

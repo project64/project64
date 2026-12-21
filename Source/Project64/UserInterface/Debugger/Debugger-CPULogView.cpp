@@ -324,7 +324,7 @@ void CDebugCPULogView::RefreshList(bool bUpdateBuffer)
 
         char szPC[9];
         sprintf(szPC, "%08X", state->pc);
-        R4300iInstruction Instruction(state->pc, state->opcode.Value);
+        const R4300iInstruction & Instruction = state->opcode;
 
         m_CPUListView.AddItem(nItem, 0, stdstr(szPC).ToUTF16().c_str());
         m_CPUListView.AddItem(nItem, 1, stdstr(Instruction.Name()).ToUTF16().c_str());

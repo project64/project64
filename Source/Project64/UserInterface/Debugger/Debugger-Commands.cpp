@@ -527,7 +527,7 @@ void CDebugCommandsView::ShowAddress(uint32_t address, bool top, bool bUserInput
         m_CommandList.AddItem(i, CCommandList::COL_ADDRESS, stdstr(addrStr).ToUTF16().c_str());
 
         COpInfo OpInfo;
-        R4300iOpcode & OpCode = OpInfo.m_OpCode;
+        R4300iInstruction & OpCode = OpInfo.m_OpCode;
 
         if (!m_Debugger->DebugLoad_VAddr(opAddr, OpCode.Value))
         {
@@ -562,7 +562,7 @@ void CDebugCommandsView::ShowAddress(uint32_t address, bool top, bool bUserInput
         {
             for (int offset = -4; offset > -24; offset -= 4)
             {
-                R4300iOpcode OpCodeTest;
+                R4300iInstruction OpCodeTest;
 
                 if (!m_Debugger->DebugLoad_VAddr(opAddr + offset, OpCodeTest.Value))
                 {
@@ -668,7 +668,7 @@ void CDebugCommandsView::CopyCommands(uint32_t address, uint32_t count)
         uint32_t opAddr = address + i * 4;
 
         COpInfo OpInfo;
-        R4300iOpcode & OpCode = OpInfo.m_OpCode;
+        R4300iInstruction & OpCode = OpInfo.m_OpCode;
 
         if (!m_Debugger->DebugLoad_VAddr(opAddr, OpCode.Value))
         {
@@ -710,7 +710,7 @@ void CDebugCommandsView::CopyCommands(uint32_t address, uint32_t count)
         {
             for (int offset = -4; offset > -24; offset -= 4)
             {
-                R4300iOpcode OpCodeTest;
+                R4300iInstruction OpCodeTest;
 
                 if (!m_Debugger->DebugLoad_VAddr(opAddr + offset, OpCodeTest.Value))
                 {
@@ -807,7 +807,7 @@ LRESULT CDebugCommandsView::OnCustomDrawList(NMHDR * pNMHDR)
     uint32_t address = m_StartAddress + (nItem * 4);
     uint32_t pc = (g_Reg != nullptr) ? (uint32_t)g_Reg->m_PROGRAM_COUNTER : 0;
 
-    R4300iOpcode pcOpcode;
+    R4300iInstruction pcOpcode;
     if (!m_Debugger->DebugLoad_VAddr(pc, pcOpcode.Value))
     {
         pcOpcode.Value = 0;
@@ -853,7 +853,7 @@ LRESULT CDebugCommandsView::OnCustomDrawList(NMHDR * pNMHDR)
 
     // Command and arguments
     COpInfo OpInfo;
-    R4300iOpcode & OpCode = OpInfo.m_OpCode;
+    R4300iInstruction & OpCode = OpInfo.m_OpCode;
     bool bAddrOkay = m_Debugger->DebugLoad_VAddr(address, OpCode.Value);
 
     struct

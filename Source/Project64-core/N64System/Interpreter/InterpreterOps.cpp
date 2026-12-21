@@ -42,7 +42,7 @@ R4300iOp::R4300iOp(CN64System & System, bool Force32bit) :
     m_InstructionMemory(nullptr),
     m_InstructionPtr(nullptr)
 {
-    m_Opcode.Value = 0;
+    m_Opcode.Reset(0, 0);
     BuildInterpreter(Force32bit);
 }
 
@@ -103,10 +103,12 @@ void R4300iOp::ExecuteOps(uint32_t Cycles)
             FetchAddress ^= 4;
             FetchPtr = (uint32_t *)((uintptr_t)FetchPtr ^ 4);
         }
-        if (!EmulateCache || !m_MMU.InstructionCacheFetch(FetchAddress, m_Opcode.Value))
+        uint32_t OpcodeValue;
+        if (!EmulateCache || !m_MMU.InstructionCacheFetch(FetchAddress, OpcodeValue))
         {
-            m_Opcode.Value = *FetchPtr;
+            OpcodeValue = *FetchPtr;
         }
+        m_Opcode.Reset(m_PROGRAM_COUNTER, OpcodeValue);
         if (g_DebugSettings.haveDebugger)
         {
             if (g_DebugSettings.haveExecutionBP && g_Debugger->ExecutionBP((uint32_t)m_PROGRAM_COUNTER))
