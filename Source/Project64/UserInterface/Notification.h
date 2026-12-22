@@ -41,6 +41,8 @@ public:
 
     virtual void BreakPoint(const char * FileName, int32_t LineNumber);
 
+    virtual void ISViewerOutput(const char * Text, size_t Length) const;
+
     void SetWindowCaption(const wchar_t * Caption);
 
     // Remember ROMS loaded and ROM directory selected

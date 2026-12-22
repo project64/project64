@@ -28,6 +28,7 @@ public:
     // Ask a yes/no question to the user, yes = true, no = false
     bool AskYesNoQuestion(const char * Question) const;
     void BreakPoint(const char * FileName, int32_t LineNumber);
+    void ISViewerOutput(const char * Text, size_t Length) const;
 
     void AppInitDone(void);
     bool ProcessGuiMessages(void) const;

@@ -1,3 +1,4 @@
+#include "Headless.h"
 #include "WTLApp.h"
 #include <Project64-core/AppInit.h>
 #include <Project64-core/N64System/N64System.h>
@@ -12,6 +13,10 @@
 
 int WINAPI WinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstance*/, LPSTR /*lpszArgs*/, int /*nWinMode*/)
 {
+    if (IsHeadlessCommandLine(__argc, __argv))
+    {
+        return RunHeadless(__argc, __argv);
+    }
     try
     {
         CoInitialize(nullptr);

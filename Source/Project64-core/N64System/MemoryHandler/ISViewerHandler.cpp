@@ -1,6 +1,7 @@
 #include "ISViewerHandler.h"
 #include <Project64-core/N64System/N64Rom.h>
 #include <Project64-core/N64System/N64System.h>
+#include <Project64-core/Notification.h>
 
 ISViewerHandler::ISViewerHandler(CN64System & System, RomMemoryHandler & RomHandler, CN64Rom & Rom) :
     m_RomMemoryHandler(RomHandler),
@@ -67,6 +68,7 @@ bool ISViewerHandler::Write32(uint32_t Address, uint32_t Value, uint32_t Mask)
                     m_hLogFile->Write(m_Buffer, LineEnd);
                     m_hLogFile->Flush();
                 }
+                g_Notify->ISViewerOutput(m_Buffer, LineEnd);
                 m_BufferPos -= LineEnd;
                 memmove(&m_Buffer[0], &m_Buffer[LineEnd], m_BufferPos);
             }

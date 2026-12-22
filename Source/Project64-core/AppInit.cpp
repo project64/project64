@@ -196,6 +196,27 @@ static bool ParseCommand(int32_t argc, char ** argv)
                 return false;
             }
         }
+        else if (strcmp(argv[i], "--headless") == 0)
+        {
+            g_Settings->SaveBool(Cmd_Headless, true);
+        }
+        else if (strcmp(argv[i], "--exit-on") == 0 || strcmp(argv[i], "--timeout") == 0)
+        {
+            if (ArgsLeft < 2)
+            {
+                WriteTrace(TraceAppInit, TraceError, "Not enough parameters for '%d: %s'", i, argv[i]);
+                return false;
+            }
+            if (strcmp(argv[i], "--exit-on") == 0)
+            {
+                g_Settings->SaveString(Cmd_ExitOnText, argv[i + 1]);
+            }
+            else
+            {
+                g_Settings->SaveDword(Cmd_TimeoutSeconds, strtoul(argv[i + 1], nullptr, 10));
+            }
+            i++;
+        }
         else if (ArgsLeft == 0 && argv[i][0] != '-')
         {
             g_Settings->SaveString(Cmd_RomFile, &(argv[i][0]));
@@ -233,7 +254,8 @@ bool AppInit(CNotification * Notify, const char * BaseDirectory, int argc, char 
         }
 
 #ifdef _WIN32
-        if (g_Settings->LoadBool(Setting_CheckEmuRunning) &&
+        if (!g_Settings->LoadBool(Cmd_Headless) &&
+            g_Settings->LoadBool(Setting_CheckEmuRunning) &&
             pjutil::TerminatedExistingExe())
         {
             ShutdownSystemSettings();

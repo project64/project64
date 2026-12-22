@@ -310,3 +310,7 @@ void CNotificationImp::BreakPoint(const char * FileName, int LineNumber)
         }
     }
 }
+
+void CNotificationImp::ISViewerOutput(const char * /*Text*/, size_t /*Length*/) const
+{
+}

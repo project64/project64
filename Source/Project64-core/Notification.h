@@ -29,6 +29,8 @@ public:
 
     virtual void BreakPoint(const char * FileName, int32_t LineNumber) = 0;
 
+    virtual void ISViewerOutput(const char * Text, size_t Length) const = 0;
+
     virtual void AppInitDone(void) = 0;
     virtual bool ProcessGuiMessages(void) const = 0;
     virtual void ChangeFullScreen(void) const = 0;

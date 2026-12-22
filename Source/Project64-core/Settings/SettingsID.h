@@ -16,6 +16,9 @@ enum SettingID
     Cmd_RomFile,
     Cmd_ComboDiskFile,
     Cmd_ShowHelp,
+    Cmd_Headless,
+    Cmd_ExitOnText,
+    Cmd_TimeoutSeconds,
 
     // Support files
     SupportFile_SettingsDirectory,

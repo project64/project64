@@ -96,6 +96,9 @@
     <ClCompile Include="Plugins\PluginList.cpp">
       <Filter>Source Files\Plugin Source</Filter>
     </ClCompile>
+    <ClCompile Include="Headless.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -411,6 +414,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="WTLApp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Headless.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Settings\GuiSettings.h">

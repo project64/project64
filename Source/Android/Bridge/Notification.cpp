@@ -133,6 +133,10 @@ void CNotificationImp::BreakPoint(const char * FileName, int32_t LineNumber)
     }
 }
 
+void CNotificationImp::ISViewerOutput(const char * /*Text*/, size_t /*Length*/) const
+{
+}
+
 void CNotificationImp::AppInitDone(void)
 {
 }

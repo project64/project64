@@ -72,6 +72,9 @@ void CSettings::AddHowToHandleSetting(const char * BaseDirectory)
     AddHandler(Cmd_ShowHelp, new CSettingTypeTempBool(false));
     AddHandler(Cmd_RomFile, new CSettingTypeTempString(""));
     AddHandler(Cmd_ComboDiskFile, new CSettingTypeTempString(""));
+    AddHandler(Cmd_Headless, new CSettingTypeTempBool(false, "Headless"));
+    AddHandler(Cmd_ExitOnText, new CSettingTypeTempString(""));
+    AddHandler(Cmd_TimeoutSeconds, new CSettingTypeTempNumber(600));
 
     // Support files
     AddHandler(SupportFile_SettingsDirectory, new CSettingTypeTempString(""));
