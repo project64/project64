@@ -384,7 +384,6 @@ bool CCodeSection::GenerateNativeCode(uint32_t Test)
 
     uint32_t ContinueSectionPC = m_ContinueSection ? m_ContinueSection->m_EnterPC : (uint32_t)-1;
     const R4300iInstruction & Opcode = m_RecompilerOps->GetOpcode();
-    R4300iInstruction Instruction((int32_t)m_RecompilerOps->GetCurrentPC(), Opcode.Value);
     do
     {
         if (m_RecompilerOps->GetCurrentPC() > m_CodeBlock.VAddrLast())
@@ -392,7 +391,7 @@ bool CCodeSection::GenerateNativeCode(uint32_t Test)
             m_CodeBlock.SetVAddrLast(m_RecompilerOps->GetCurrentPC());
         }
 
-        if (g_DebugSettings.debugging && g_DebugSettings.haveExecutionBP && Instruction.HasDelaySlot() && g_Debugger->ExecutionBP(m_RecompilerOps->GetCurrentPC() + 4))
+        if (g_DebugSettings.debugging && g_DebugSettings.haveExecutionBP && Opcode.HasDelaySlot() && g_Debugger->ExecutionBP(m_RecompilerOps->GetCurrentPC() + 4))
         {
             m_RecompilerOps->CompileExecuteDelaySlotBP();
             break;
