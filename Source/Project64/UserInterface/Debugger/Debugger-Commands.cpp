@@ -526,18 +526,16 @@ void CDebugCommandsView::ShowAddress(uint32_t address, bool top, bool bUserInput
 
         m_CommandList.AddItem(i, CCommandList::COL_ADDRESS, stdstr(addrStr).ToUTF16().c_str());
 
-        COpInfo OpInfo;
-        R4300iInstruction & OpCode = OpInfo.m_OpCode;
-
-        if (!m_Debugger->DebugLoad_VAddr(opAddr, OpCode.Value))
+        uint32_t OpcodeValue;
+        if (!m_Debugger->DebugLoad_VAddr(opAddr, OpcodeValue))
         {
             m_CommandList.AddItem(i, CCommandList::COL_COMMAND, L"***");
             m_bvAnnotatedLines.push_back(false);
             continue;
         }
 
-        R4300iInstruction Instruction(opAddr, OpCode.Value);
-        std::string cmdArgs = Instruction.Param();
+        R4300iInstruction OpCode(opAddr, OpcodeValue);
+        std::string cmdArgs = OpCode.Param();
 
         CSymbol jalSymbol;
 
@@ -558,7 +556,7 @@ void CDebugCommandsView::ShowAddress(uint32_t address, bool top, bool bUserInput
 
         CSymbol memSymbol;
 
-        if (OpInfo.IsLoadStoreCommand())
+        if (OpCode.IsLoadStore())
         {
             for (int offset = -4; offset > -24; offset -= 4)
             {
@@ -602,7 +600,7 @@ void CDebugCommandsView::ShowAddress(uint32_t address, bool top, bool bUserInput
             bLoadStoreAnnotation = true;
         }
 
-        m_CommandList.AddItem(i, CCommandList::COL_COMMAND, stdstr(Instruction.Name()).ToUTF16().c_str());
+        m_CommandList.AddItem(i, CCommandList::COL_COMMAND, stdstr(OpCode.Name()).ToUTF16().c_str());
         m_CommandList.AddItem(i, CCommandList::COL_PARAMETERS, stdstr(cmdArgs).ToUTF16().c_str());
 
         // Show routine symbol name for this address
@@ -624,7 +622,7 @@ void CDebugCommandsView::ShowAddress(uint32_t address, bool top, bool bUserInput
         }
 
         // Add arrow for branch instruction
-        if (OpInfo.IsBranch())
+        if (OpCode.IsBranch())
         {
             int startPos = i;
             int endPos = startPos + OpCode.signedOffset + 1;
@@ -667,10 +665,8 @@ void CDebugCommandsView::CopyCommands(uint32_t address, uint32_t count)
     {
         uint32_t opAddr = address + i * 4;
 
-        COpInfo OpInfo;
-        R4300iInstruction & OpCode = OpInfo.m_OpCode;
-
-        if (!m_Debugger->DebugLoad_VAddr(opAddr, OpCode.Value))
+        uint32_t OpcodeValue;
+        if (!m_Debugger->DebugLoad_VAddr(opAddr, OpcodeValue))
         {
             // Not sure what to do with this
             continue;
@@ -684,8 +680,8 @@ void CDebugCommandsView::CopyCommands(uint32_t address, uint32_t count)
 
         buffer.append(addrStr);
 
-        R4300iInstruction Instruction(opAddr, OpCode.Value);
-        std::string cmdArgs = Instruction.Param();
+        R4300iInstruction OpCode(opAddr, OpcodeValue);
+        std::string cmdArgs = OpCode.Param();
 
         CSymbol jalSymbol;
 
@@ -706,7 +702,7 @@ void CDebugCommandsView::CopyCommands(uint32_t address, uint32_t count)
 
         CSymbol memSymbol;
 
-        if (OpInfo.IsLoadStoreCommand())
+        if (OpCode.IsLoadStore())
         {
             for (int offset = -4; offset > -24; offset -= 4)
             {
@@ -750,7 +746,7 @@ void CDebugCommandsView::CopyCommands(uint32_t address, uint32_t count)
             bLoadStoreAnnotation = true;
         }
 
-        std::string instruction = Instruction.Name();
+        std::string instruction = OpCode.Name();
         while (instruction.length() < maximumMnemonicLength)
         {
             instruction.append(" ");
@@ -852,9 +848,9 @@ LRESULT CDebugCommandsView::OnCustomDrawList(NMHDR * pNMHDR)
     // (nSubItem == 1 || nSubItem == 2)
 
     // Command and arguments
-    COpInfo OpInfo;
-    R4300iInstruction & OpCode = OpInfo.m_OpCode;
-    bool bAddrOkay = m_Debugger->DebugLoad_VAddr(address, OpCode.Value);
+    uint32_t OpcodeValue = 0;
+    bool bAddrOkay = m_Debugger->DebugLoad_VAddr(address, OpcodeValue);
+    R4300iInstruction OpCode(address, OpcodeValue);
 
     struct
     {
@@ -874,23 +870,23 @@ LRESULT CDebugCommandsView::OnCustomDrawList(NMHDR * pNMHDR)
     {
         colors = {0xFFEEFF, 0xFF00FF};
     }
-    else if (OpInfo.IsStackAlloc())
+    else if (OpCode.IsStackAlloc())
     {
         colors = {0xCCDDFF, 0x001144};
     }
-    else if (OpInfo.IsStackFree())
+    else if (OpCode.IsStackFree())
     {
         colors = {0xFFDDDD, 0x440000};
     }
-    else if (OpInfo.IsNOP())
+    else if (OpCode.IsNOP())
     {
         colors = {0xFFFFFF, 0x888888};
     }
-    else if (OpInfo.IsJump())
+    else if (OpCode.IsJump())
     {
         colors = {0xEEFFEE, 0x006600};
     }
-    else if (OpInfo.IsBranch())
+    else if (OpCode.IsBranch())
     {
         colors = {0xFFFFFF, 0x337700};
     }
@@ -1174,13 +1170,13 @@ void CDebugCommandsView::CPUResume()
 
 void CDebugCommandsView::CPUStepOver()
 {
-    COpInfo opInfo;
-    if (!m_Debugger->DebugLoad_VAddr((uint32_t)g_Reg->m_PROGRAM_COUNTER, opInfo.m_OpCode.Value))
+    uint32_t OpcodeValue;
+    if (!m_Debugger->DebugLoad_VAddr((uint32_t)g_Reg->m_PROGRAM_COUNTER, OpcodeValue))
     {
         return;
     }
 
-    if (opInfo.IsJAL())
+    if (R4300iInstruction(g_Reg->m_PROGRAM_COUNTER, OpcodeValue).IsJAL())
     {
         // Put temp breakpoints on return address and resume
         m_Breakpoints->AddExecution((uint32_t)g_Reg->m_PROGRAM_COUNTER + 8, true);
@@ -1498,19 +1494,21 @@ LRESULT CDebugCommandsView::OnCommandListRightClicked(NMHDR * pNMHDR)
     uint32_t address = m_StartAddress + nItem * 4;
     m_SelectedAddress = address;
 
-    if (!m_Debugger->DebugLoad_VAddr(m_SelectedAddress, m_SelectedOpCode.Value))
+    uint32_t OpcodeValue;
+    if (!m_Debugger->DebugLoad_VAddr(m_SelectedAddress, OpcodeValue))
     {
         return 0;
     }
+    m_SelectedOpCode.Reset(m_SelectedAddress, OpcodeValue);
 
     HMENU hMenu = LoadMenu(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDR_OP_POPUP));
     HMENU hPopupMenu = GetSubMenu(hMenu, 0);
 
-    if (m_SelectedOpInfo.IsStaticJump())
+    if (m_SelectedOpCode.IsStaticJump())
     {
         m_FollowAddress = (m_SelectedAddress & 0xF0000000) | (m_SelectedOpCode.target * 4);
     }
-    else if (m_SelectedOpInfo.IsBranch())
+    else if (m_SelectedOpCode.IsBranch())
     {
         m_FollowAddress = m_SelectedAddress + (m_SelectedOpCode.signedOffset + 1) * 4;
     }
@@ -1519,9 +1517,9 @@ LRESULT CDebugCommandsView::OnCommandListRightClicked(NMHDR * pNMHDR)
         EnableMenuItem(hPopupMenu, ID_POPUPMENU_FOLLOWJUMP, MF_DISABLED | MF_GRAYED);
     }
 
-    if (m_SelectedOpInfo.IsLoadStoreCommand())
+    if (m_SelectedOpCode.IsLoadStore())
     {
-        m_FollowAddress = g_Reg->m_GPR[m_SelectedOpCode.base].UW[0] + m_SelectedOpCode.signedOffset;
+        m_FollowAddress = m_SelectedOpCode.LoadStoreAddress(g_Reg->m_GPR);
     }
     else
     {
@@ -1538,7 +1536,7 @@ LRESULT CDebugCommandsView::OnCommandListRightClicked(NMHDR * pNMHDR)
         EnableMenuItem(hPopupMenu, ID_POPUPMENU_RESTOREALL, MF_DISABLED | MF_GRAYED);
     }
 
-    if (m_SelectedOpInfo.IsNOP())
+    if (m_SelectedOpCode.IsNOP())
     {
         EnableMenuItem(hPopupMenu, ID_POPUPMENU_INSERTNOP, MF_DISABLED | MF_GRAYED);
     }

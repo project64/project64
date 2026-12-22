@@ -282,6 +282,67 @@ const DelaySlotCase DelaySlotCases[] = {
     {IType(R4300i_CP1, R4300i_COP1_BC, R4300i_COP1_BC_BCT, BranchForward), Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_ADD), false},
 };
 
+enum TestKinds : uint32_t
+{
+    NoKinds = 0,
+    StaticJump = 1 << 0,
+    Jump = 1 << 1,
+    JAL = 1 << 2,
+    Branch = 1 << 3,
+    NOP = 1 << 4,
+    LoadStore = 1 << 5,
+    Load = 1 << 6,
+    Store = 1 << 7,
+    StackAlloc = 1 << 8,
+    StackFree = 1 << 9,
+};
+
+struct KindCase
+{
+    uint32_t Word;
+    uint32_t Kinds;
+    int AccessBytes;
+};
+
+const int NoAccess = 0;
+
+const KindCase KindCases[] = {
+    {JType(R4300i_J, 0x400), StaticJump | Jump, NoAccess},
+    {JType(R4300i_JAL, 0x400), StaticJump | Jump | JAL, NoAccess},
+    {Special(RA, R0, R0, 0, R4300i_SPECIAL_JR), Jump, NoAccess},
+    {Special(A0, R0, RA, 0, R4300i_SPECIAL_JALR), Jump | JAL, NoAccess},
+    {Special(R0, R0, R0, 0, R4300i_SPECIAL_SYSCALL), Jump, NoAccess},
+    {Special(R0, R0, R0, 0, R4300i_SPECIAL_BREAK), Jump, NoAccess},
+    {RegImm(A0, R4300i_REGIMM_TEQI, 0), Jump, NoAccess},
+    {Cop0Function(R4300i_COP0_CO_ERET), Jump, NoAccess},
+    {IType(R4300i_BEQ, A0, V0, BranchForward), Branch, NoAccess},
+    {IType(R4300i_BGTZL, A0, R0, BranchForward), Branch, NoAccess},
+    {RegImm(A0, R4300i_REGIMM_BLTZ, BranchForward), Branch, NoAccess},
+    {RegImm(A0, R4300i_REGIMM_BGEZAL, BranchForward), Branch, NoAccess},
+    {IType(R4300i_CP1, R4300i_COP1_BC, R4300i_COP1_BC_BCT, BranchForward), Branch, NoAccess},
+    {Special(R0, R0, R0, 0, R4300i_SPECIAL_SLL), NOP, NoAccess},
+    {Special(R0, A0, V0, 2, R4300i_SPECIAL_SLL), NoKinds, NoAccess},
+    {IType(R4300i_LUI, R0, V0, 0x8000), NoKinds, NoAccess},
+    {IType(R4300i_LB, SP, V0, 0x10), LoadStore | Load, 1},
+    {IType(R4300i_LHU, SP, V0, 0x10), LoadStore | Load, 2},
+    {IType(R4300i_LW, SP, V0, 0x10), LoadStore | Load, 4},
+    {IType(R4300i_LD, SP, V0, 0x10), LoadStore | Load, 8},
+    {IType(R4300i_LDL, SP, V0, 0x10), LoadStore | Load, 8},
+    {IType(R4300i_LWC1, SP, 2, 0x10), LoadStore | Load, 4},
+    {IType(R4300i_LDC1, SP, 2, 0x10), LoadStore | Load, 8},
+    {IType(R4300i_SB, SP, V0, 0x10), LoadStore | Store, 1},
+    {IType(R4300i_SH, SP, V0, 0x10), LoadStore | Store, 2},
+    {IType(R4300i_SW, SP, V0, 0x10), LoadStore | Store, 4},
+    {IType(R4300i_SD, SP, V0, 0x10), LoadStore | Store, 8},
+    {IType(R4300i_SWC1, SP, 2, 0x10), LoadStore | Store, 4},
+    {IType(R4300i_SDC1, SP, 2, 0x10), LoadStore | Store, 8},
+    {IType(R4300i_CACHE, SP, 0, 0x10), NoKinds, NoAccess},
+    {IType(R4300i_ADDIU, SP, SP, 0xFFE8), StackAlloc, NoAccess},
+    {IType(R4300i_ADDIU, SP, SP, 0x0018), StackFree, NoAccess},
+    {IType(R4300i_ADDIU, SP, SP, 0), NoKinds, NoAccess},
+    {IType(R4300i_ADDIU, SP, V0, 0xFFF8), NoKinds, NoAccess},
+};
+
 static uint32_t ReadMask(const R4300iInstruction & Instruction)
 {
     uint32_t Mask = NoGprs;
@@ -423,6 +484,88 @@ static uint32_t CheckDelaySlot(const DelaySlotCase & Case)
     return 1;
 }
 
+static uint32_t KindsOf(const R4300iInstruction & Instruction)
+{
+    uint32_t Kinds = NoKinds;
+    Kinds |= Instruction.IsStaticJump() ? StaticJump : NoKinds;
+    Kinds |= Instruction.IsJump() ? Jump : NoKinds;
+    Kinds |= Instruction.IsJAL() ? JAL : NoKinds;
+    Kinds |= Instruction.IsBranch() ? Branch : NoKinds;
+    Kinds |= Instruction.IsNOP() ? NOP : NoKinds;
+    Kinds |= Instruction.IsLoadStore() ? LoadStore : NoKinds;
+    Kinds |= Instruction.IsLoad() ? Load : NoKinds;
+    Kinds |= Instruction.IsStore() ? Store : NoKinds;
+    Kinds |= Instruction.IsStackAlloc() ? StackAlloc : NoKinds;
+    Kinds |= Instruction.IsStackFree() ? StackFree : NoKinds;
+    return Kinds;
+}
+
+static std::string KindList(uint32_t Kinds)
+{
+    const struct
+    {
+        uint32_t Kind;
+        const char * Name;
+    } KindNames[] = {
+        {StaticJump, "StaticJump"},
+        {Jump, "Jump"},
+        {JAL, "JAL"},
+        {Branch, "Branch"},
+        {NOP, "NOP"},
+        {LoadStore, "LoadStore"},
+        {Load, "Load"},
+        {Store, "Store"},
+        {StackAlloc, "StackAlloc"},
+        {StackFree, "StackFree"},
+    };
+    std::string List;
+    for (const auto & KindName : KindNames)
+    {
+        if ((Kinds & KindName.Kind) != 0)
+        {
+            List += List.empty() ? "" : ",";
+            List += KindName.Name;
+        }
+    }
+    return List.empty() ? "none" : List;
+}
+
+static uint32_t CheckKind(const KindCase & Case)
+{
+    R4300iInstruction Instruction(TestAddress, Case.Word);
+    std::string Text = Instruction.NameAndParam();
+    uint32_t Kinds = KindsOf(Instruction);
+
+    uint32_t Failures = 0;
+    if (Kinds != Case.Kinds)
+    {
+        printf("%08X %s: kinds %s, expected %s\n", Case.Word, Text.c_str(), KindList(Kinds).c_str(), KindList(Case.Kinds).c_str());
+        Failures++;
+    }
+    int AccessBytes = Instruction.IsLoad() ? Instruction.NumBytesToLoad() : Instruction.IsStore() ? Instruction.NumBytesToStore()
+                                                                                                  : NoAccess;
+    if (AccessBytes != Case.AccessBytes)
+    {
+        printf("%08X %s: accesses %d bytes, expected %d\n", Case.Word, Text.c_str(), AccessBytes, Case.AccessBytes);
+        Failures++;
+    }
+    return Failures;
+}
+
+static uint32_t CheckLoadStoreAddress()
+{
+    MIPS_DWORD GPR[32] = {};
+    GPR[A0].UDW = 0xFFFFFFFF80001000ULL;
+    R4300iInstruction Instruction(TestAddress, IType(R4300i_LW, A0, V0, 0xFFFC));
+    uint32_t Address = Instruction.LoadStoreAddress(GPR);
+    if (Address == 0x80000FFC)
+    {
+        return 0;
+    }
+    printf("%s: LoadStoreAddress %08X, expected 80000FFC\n", Instruction.NameAndParam().c_str(), Address);
+    return 1;
+}
+
 int main()
 {
     uint32_t Failures = 0;
@@ -434,7 +577,12 @@ int main()
     {
         Failures += CheckDelaySlot(Case);
     }
-    printf("%u failures in %u instruction cases and %u delay slot cases\n", Failures, (uint32_t)(sizeof(InstructionCases) / sizeof(InstructionCases[0])),
-           (uint32_t)(sizeof(DelaySlotCases) / sizeof(DelaySlotCases[0])));
+    for (const KindCase & Case : KindCases)
+    {
+        Failures += CheckKind(Case);
+    }
+    Failures += CheckLoadStoreAddress();
+    printf("%u failures in %u instruction cases, %u delay slot cases and %u kind cases\n", Failures, (uint32_t)(sizeof(InstructionCases) / sizeof(InstructionCases[0])),
+           (uint32_t)(sizeof(DelaySlotCases) / sizeof(DelaySlotCases[0])), (uint32_t)(sizeof(KindCases) / sizeof(KindCases[0])));
     return Failures == 0 ? 0 : 1;
 }

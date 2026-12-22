@@ -743,17 +743,17 @@ LRESULT CDebugMemoryView::OnHxGetByteInfo(LPNMHDR lpNMHDR)
 
     if (g_Settings->LoadBool(Debugger_SteppingOps))
     {
-        COpInfo opInfo(g_System->Opcode());
-        if (opInfo.IsStoreCommand())
+        const R4300iInstruction & Opcode = g_System->Opcode();
+        if (Opcode.IsStore())
         {
-            cpuReadWriteAddress = opInfo.GetLoadStoreAddress();
-            cpuReadWriteNumBytes = opInfo.NumBytesToStore();
+            cpuReadWriteAddress = Opcode.LoadStoreAddress(g_Reg->m_GPR);
+            cpuReadWriteNumBytes = Opcode.NumBytesToStore();
             bHaveWriteTarget = true;
         }
-        else if (opInfo.IsLoadCommand())
+        else if (Opcode.IsLoad())
         {
-            cpuReadWriteAddress = opInfo.GetLoadStoreAddress();
-            cpuReadWriteNumBytes = opInfo.NumBytesToLoad();
+            cpuReadWriteAddress = Opcode.LoadStoreAddress(g_Reg->m_GPR);
+            cpuReadWriteNumBytes = Opcode.NumBytesToLoad();
             bHaveReadTarget = true;
         }
     }

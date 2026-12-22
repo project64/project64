@@ -192,7 +192,6 @@
     <ClInclude Include="UserInterface\Debugger\ScriptAPI\N64Image.h" />
     <ClInclude Include="UserInterface\Debugger\DMALog.h" />
     <ClInclude Include="UserInterface\Debugger\MemoryScanner.h" />
-    <ClInclude Include="UserInterface\Debugger\OpInfo.h" />
     <ClInclude Include="UserInterface\Debugger\ScriptAPI\ScriptAPI.h" />
     <ClInclude Include="UserInterface\Debugger\ScriptInstance.h" />
     <ClInclude Include="UserInterface\Debugger\ScriptSystem.h" />

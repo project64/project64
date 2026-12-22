@@ -3,7 +3,13 @@
 #include <cstdint>
 #include <string>
 
-#include "OpInfo.h"
+#include "DebugDialog.h"
+#include <Project64-core/N64System/Mips/R4300iInstruction.h>
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
+#include <Project64-core/Settings.h>
+#include <Project64/UserInterface/MainWindow.h>
+#include <windows.h>
 
 #pragma once
 
@@ -147,7 +153,7 @@ struct JSAppCallback
 struct JSHookCpuStepEnv
 {
     uint32_t pc;
-    COpInfo opInfo;
+    R4300iInstruction instruction;
     int outAffectedRegIndex; // set by the condition function
 };
 

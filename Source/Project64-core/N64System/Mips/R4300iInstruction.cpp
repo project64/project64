@@ -295,6 +295,134 @@ bool R4300iInstruction::WritesLO() const
     return false;
 }
 
+bool R4300iInstruction::IsStaticJump() const
+{
+    return op == R4300i_J || op == R4300i_JAL;
+}
+
+bool R4300iInstruction::IsJump() const
+{
+    if (op == R4300i_J || op == R4300i_JAL)
+    {
+        return true;
+    }
+    if (op == R4300i_SPECIAL && funct >= R4300i_SPECIAL_JR && funct <= R4300i_SPECIAL_BREAK)
+    {
+        return true;
+    }
+    if (op == R4300i_REGIMM && rt >= R4300i_REGIMM_TGEI && rt <= R4300i_REGIMM_TNEI)
+    {
+        return true;
+    }
+    if (op == R4300i_CP0 && (rs & 0x10) != 0 && funct == R4300i_COP0_CO_ERET)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool R4300iInstruction::IsJAL() const
+{
+    return op == R4300i_JAL || (op == R4300i_SPECIAL && funct == R4300i_SPECIAL_JALR);
+}
+
+bool R4300iInstruction::IsBranch() const
+{
+    if (op >= R4300i_BEQ && op <= R4300i_BGTZ || op >= R4300i_BEQL && op <= R4300i_BGTZL)
+    {
+        return true;
+    }
+    if (op == R4300i_REGIMM && (rt >= R4300i_REGIMM_BLTZ && rt <= R4300i_REGIMM_BGEZL || rt >= R4300i_REGIMM_BLTZAL && rt <= R4300i_REGIMM_BGEZALL))
+    {
+        return true;
+    }
+    if (op == R4300i_CP1 && fmt == R4300i_COP1_BC)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool R4300iInstruction::IsNOP() const
+{
+    return Value == 0;
+}
+
+bool R4300iInstruction::IsLoadStore() const
+{
+    return op >= R4300i_LDL && op <= R4300i_SD && op != R4300i_CACHE;
+}
+
+bool R4300iInstruction::IsLoad() const
+{
+    return op >= R4300i_LDL && op <= R4300i_LWU || op >= R4300i_LL && op <= R4300i_LD;
+}
+
+bool R4300iInstruction::IsStore() const
+{
+    return op >= R4300i_SB && op <= R4300i_SWR || op >= R4300i_SC && op <= R4300i_SD;
+}
+
+bool R4300iInstruction::IsStackAlloc() const
+{
+    return IsStackShift() && signedImmediate < 0;
+}
+
+bool R4300iInstruction::IsStackFree() const
+{
+    return IsStackShift() && signedImmediate > 0;
+}
+
+bool R4300iInstruction::IsStackShift() const
+{
+    const uint32_t StackPointer = 29;
+    return (op == R4300i_ADDIU || op == R4300i_ADDI) && rt == StackPointer;
+}
+
+uint32_t R4300iInstruction::LoadStoreAddress(const MIPS_DWORD * GPR) const
+{
+    return GPR[base].UW[0] + signedOffset;
+}
+
+int R4300iInstruction::NumBytesToLoad() const
+{
+    switch (op)
+    {
+    case R4300i_LB:
+    case R4300i_LBU:
+        return 1;
+    case R4300i_LH:
+    case R4300i_LHU:
+        return 2;
+    case R4300i_LD:
+    case R4300i_LDL:
+    case R4300i_LDR:
+    case R4300i_LDC1:
+        return 8;
+    default:
+        return 4;
+    }
+}
+
+int R4300iInstruction::NumBytesToStore() const
+{
+    switch (op)
+    {
+    case R4300i_SB:
+        return 1;
+    case R4300i_SH:
+        return 2;
+    case R4300i_SD:
+    case R4300i_SDL:
+    case R4300i_SDR:
+    case R4300i_SDC1:
+    case R4300i_SDC2:
+        return 8;
+    default:
+        return 4;
+    }
+}
+
 const char * R4300iInstruction::FPR_Type(uint32_t COP1OpCode)
 {
     if (COP1OpCode == R4300i_COP1_S)

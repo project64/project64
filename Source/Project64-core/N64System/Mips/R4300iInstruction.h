@@ -1,5 +1,6 @@
 #pragma once
 #include "R4300iOpcode.h"
+#include <Project64-core/N64System/N64Types.h>
 #include <string>
 
 #pragma warning(push)
@@ -36,6 +37,19 @@ public:
     bool ReadsLO() const;
     bool WritesHI() const;
     bool WritesLO() const;
+    bool IsStaticJump() const;
+    bool IsJump() const;
+    bool IsJAL() const;
+    bool IsBranch() const;
+    bool IsNOP() const;
+    bool IsLoadStore() const;
+    bool IsLoad() const;
+    bool IsStore() const;
+    bool IsStackAlloc() const;
+    bool IsStackFree() const;
+    uint32_t LoadStoreAddress(const MIPS_DWORD * GPR) const;
+    int NumBytesToLoad() const;
+    int NumBytesToStore() const;
 
     union
     {
@@ -105,6 +119,7 @@ private:
     static const char * FPR_Type(uint32_t COP1OpCode);
     static bool IsShiftByImmediate(uint32_t Funct);
     static bool IsShiftByRegister(uint32_t Funct);
+    bool IsStackShift() const;
 
     void DecodeName(std::string & Name, std::string & Param) const;
     void DecodeSpecialName(std::string & Name, std::string & Param) const;

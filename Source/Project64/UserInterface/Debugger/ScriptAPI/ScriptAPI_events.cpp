@@ -257,12 +257,12 @@ bool CbCond_ReadAddrBetween(JSAppCallback * cb, void * _env)
 {
     JSHookCpuStepEnv * env = (JSHookCpuStepEnv *)_env;
 
-    if (!env->opInfo.IsLoadCommand())
+    if (!env->instruction.IsLoad())
     {
         return false;
     }
 
-    uint32_t addr = env->opInfo.GetLoadStoreAddress();
+    uint32_t addr = env->instruction.LoadStoreAddress(g_Reg->m_GPR);
 
     return (addr >= cb->m_Params.addrStart && addr <= cb->m_Params.addrEnd);
 }
@@ -271,12 +271,12 @@ bool CbCond_WriteAddrBetween(JSAppCallback * cb, void * _env)
 {
     JSHookCpuStepEnv * env = (JSHookCpuStepEnv *)_env;
 
-    if (!env->opInfo.IsStoreCommand())
+    if (!env->instruction.IsStore())
     {
         return false;
     }
 
-    uint32_t addr = env->opInfo.GetLoadStoreAddress();
+    uint32_t addr = env->instruction.LoadStoreAddress(g_Reg->m_GPR);
 
     return (addr >= cb->m_Params.addrStart && addr <= cb->m_Params.addrEnd);
 }
@@ -295,7 +295,7 @@ bool CbCond_PcBetween_OpcodeEquals(JSAppCallback * cb, void * _env)
     }
 
     JSHookCpuStepEnv * env = (JSHookCpuStepEnv *)_env;
-    return cb->m_Params.opcode == (env->opInfo.m_OpCode.Value & cb->m_Params.opcodeMask);
+    return cb->m_Params.opcode == (env->instruction.Value & cb->m_Params.opcodeMask);
 }
 
 static bool CbCond_PcBetween_GprValueEquals(JSAppCallback * cb, void * _env)
@@ -380,10 +380,10 @@ duk_idx_t CbArgs_ReadEventObject(duk_context * ctx, void * _env)
     CDebuggerUI * debugger = inst->Debugger();
     JSHookCpuStepEnv * env = (JSHookCpuStepEnv *)_env;
 
-    uint32_t address = env->opInfo.GetLoadStoreAddress();
+    uint32_t address = env->instruction.LoadStoreAddress(g_Reg->m_GPR);
 
-    uint8_t op = env->opInfo.m_OpCode.op;
-    uint8_t rt = env->opInfo.m_OpCode.rt;
+    uint8_t op = env->instruction.op;
+    uint8_t rt = env->instruction.rt;
     bool bFPU = (op == R4300i_LWC1 || op == R4300i_LDC1);
 
     duk_push_object(ctx);
@@ -415,7 +415,7 @@ duk_idx_t CbArgs_ReadEventObject(duk_context * ctx, void * _env)
 
     bool bNeedUpper32 = false;
 
-    switch (env->opInfo.m_OpCode.op)
+    switch (env->instruction.op)
     {
     case R4300i_LB:
         debugger->DebugLoad_VAddr(address, value.s8);
@@ -531,10 +531,10 @@ duk_idx_t CbArgs_WriteEventObject(duk_context * ctx, void * _env)
     CDebuggerUI * debugger = inst->Debugger();
     JSHookCpuStepEnv * env = (JSHookCpuStepEnv *)_env;
 
-    uint32_t address = env->opInfo.GetLoadStoreAddress();
+    uint32_t address = env->instruction.LoadStoreAddress(g_Reg->m_GPR);
 
-    uint8_t op = env->opInfo.m_OpCode.op;
-    uint8_t rt = env->opInfo.m_OpCode.rt;
+    uint8_t op = env->instruction.op;
+    uint8_t rt = env->instruction.rt;
     bool bFPU = (op == R4300i_SWC1 || op == R4300i_SDC1);
 
     duk_push_object(ctx);
@@ -554,7 +554,7 @@ duk_idx_t CbArgs_WriteEventObject(duk_context * ctx, void * _env)
     bool bNeedUpper32 = false;
     uint64_t value64 = 0;
 
-    switch (env->opInfo.m_OpCode.op)
+    switch (env->instruction.op)
     {
     case R4300i_SB:
         duk_push_int(ctx, g_Reg->m_GPR[rt].B[0]);
@@ -653,7 +653,7 @@ duk_idx_t CbArgs_OpcodeEventObject(duk_context * ctx, void * _env)
     const DukPropListEntry props[] = {
         {"callbackId", DukUInt((int)((UINT_PTR)inst->CallbackId()))},
         {"pc", DukUInt(env->pc)},
-        {"opcode", DukUInt(env->opInfo.m_OpCode.Value)},
+        {"opcode", DukUInt(env->instruction.Value)},
         {nullptr},
     };
 
