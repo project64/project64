@@ -765,7 +765,7 @@ void CRSPRecompiler::BuildBranchLabels(void)
             }
             else
             {
-                Dest = (i + ((short)RspOp.offset << 2) + 4) & 0xFFC;
+                Dest = (i + (RspOp.signedOffset << 2) + 4) & 0xFFC;
                 RspCode.BranchLabels[RspCode.LabelCount] = Dest;
                 RspCode.LabelCount += 1;
 #ifdef BUILD_BRANCHLABELS_VERBOSE

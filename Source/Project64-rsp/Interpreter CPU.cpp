@@ -465,7 +465,7 @@ unsigned int RSP_branch_if(int condition)
     /* RSP_NextInstruction = DELAY_SLOT; */
     if (condition)
     {
-        new_PC = *PrgCount + 4 + ((short)RSPOpC.offset << 2);
+        new_PC = *PrgCount + 4 + (RSPOpC.signedOffset << 2);
     }
     else
     {

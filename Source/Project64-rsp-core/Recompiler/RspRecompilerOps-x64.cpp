@@ -187,7 +187,7 @@ void CRSPRecompilerOps::BEQ(void)
     }
     else if (m_NextInstruction == RSPPIPELINE_DELAY_SLOT_DONE)
     {
-        uint32_t Target = (m_CompilePC + ((short)m_OpCode.offset << 2) + 4) & 0x1FFC;
+        uint32_t Target = (m_CompilePC + (m_OpCode.signedOffset << 2) + 4) & 0x1FFC;
 
         if (m_OpCode.rs == 0 && m_OpCode.rt == 0)
         {
@@ -271,7 +271,7 @@ void CRSPRecompilerOps::BEQ(void)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
 #ifdef tofix
-        uint32_t Target = (m_CompilePC + ((short)m_OpCode.offset << 2) + 4) & 0xFFC;
+        uint32_t Target = (m_CompilePC + (m_OpCode.signedOffset << 2) + 4) & 0xFFC;
         CompileBranchExit(Target, m_CompilePC + 8);
 #endif
     }
@@ -328,7 +328,7 @@ void CRSPRecompilerOps::BNE(void)
     }
     else if (m_NextInstruction == RSPPIPELINE_DELAY_SLOT_DONE)
     {
-        uint32_t Target = (m_CompilePC + ((short)m_OpCode.offset << 2) + 4) & 0x1FFC;
+        uint32_t Target = (m_CompilePC + (m_OpCode.signedOffset << 2) + 4) & 0x1FFC;
 
         if (m_OpCode.rs == 0 && m_OpCode.rt == 0)
         {
@@ -405,7 +405,7 @@ void CRSPRecompilerOps::BNE(void)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
 #ifdef tofix
-        uint32_t Target = (m_CompilePC + ((short)m_OpCode.offset << 2) + 4) & 0xFFC;
+        uint32_t Target = (m_CompilePC + (m_OpCode.signedOffset << 2) + 4) & 0xFFC;
         CompileBranchExit(Target, m_CompilePC + 8);
 #endif
     }
@@ -446,7 +446,7 @@ void CRSPRecompilerOps::BLEZ(void)
     }
     else if (m_NextInstruction == RSPPIPELINE_DELAY_SLOT_DONE)
     {
-        uint32_t Target = (m_CompilePC + ((short)m_OpCode.offset << 2) + 4) & 0x1FFC;
+        uint32_t Target = (m_CompilePC + (m_OpCode.signedOffset << 2) + 4) & 0x1FFC;
 
         if (m_OpCode.rs == 0)
         {
@@ -496,7 +496,7 @@ void CRSPRecompilerOps::BLEZ(void)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
 #ifdef tofix
-        uint32_t Target = (m_CompilePC + ((short)m_OpCode.offset << 2) + 4) & 0xFFC;
+        uint32_t Target = (m_CompilePC + (m_OpCode.signedOffset << 2) + 4) & 0xFFC;
         CompileBranchExit(Target, m_CompilePC + 8);
 #endif
     }
@@ -534,7 +534,7 @@ void CRSPRecompilerOps::BGTZ(void)
     }
     else if (m_NextInstruction == RSPPIPELINE_DELAY_SLOT_DONE)
     {
-        uint32_t Target = (m_CompilePC + ((short)m_OpCode.offset << 2) + 4) & 0x1FFC;
+        uint32_t Target = (m_CompilePC + (m_OpCode.signedOffset << 2) + 4) & 0x1FFC;
 
         if (m_OpCode.rs == 0)
         {
@@ -565,7 +565,7 @@ void CRSPRecompilerOps::BGTZ(void)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
 #ifdef tofix
-        uint32_t Target = (m_CompilePC + ((short)m_OpCode.offset << 2) + 4) & 0xFFC;
+        uint32_t Target = (m_CompilePC + (m_OpCode.signedOffset << 2) + 4) & 0xFFC;
         CompileBranchExit(Target, m_CompilePC + 8);
 #endif
     }
@@ -588,7 +588,7 @@ void CRSPRecompilerOps::ADDI(void)
     }
     if (m_RegState.IsGprConst(m_OpCode.rs))
     {
-        uint32_t result = m_RegState.GetGprConstValue(m_OpCode.rs) + (int16_t)m_OpCode.immediate;
+        uint32_t result = m_RegState.GetGprConstValue(m_OpCode.rs) + m_OpCode.signedImmediate;
         m_Assembler->mov(asmjit::x86::dword_ptr(asmjit::x86::r14, GprOffset(m_OpCode.rt)), result);
         m_RegState.SetGprConst(m_OpCode.rt, result);
     }
@@ -598,7 +598,7 @@ void CRSPRecompilerOps::ADDI(void)
 
         if (m_OpCode.immediate != 0)
         {
-            m_Assembler->add(asmjit::x86::eax, (int32_t)((int16_t)m_OpCode.immediate));
+            m_Assembler->add(asmjit::x86::eax, m_OpCode.signedImmediate);
         }
         m_Assembler->mov(asmjit::x86::dword_ptr(asmjit::x86::r14, GprOffset(m_OpCode.rt)), asmjit::x86::eax);
         m_RegState.SetGprUnknown(m_OpCode.rt);
@@ -718,7 +718,7 @@ void CRSPRecompilerOps::LH(void)
     m_Assembler->mov(asmjit::x86::eax, asmjit::x86::dword_ptr(asmjit::x86::r14, GprOffset(m_OpCode.rs)));
     if (m_OpCode.offset != 0)
     {
-        m_Assembler->add(asmjit::x86::eax, (int16_t)m_OpCode.offset);
+        m_Assembler->add(asmjit::x86::eax, m_OpCode.signedOffset);
     }
     m_Assembler->and_(asmjit::x86::eax, 0xFFF);
     m_Assembler->test(asmjit::x86::eax, 1);
@@ -774,7 +774,7 @@ void CRSPRecompilerOps::LHU(void)
     m_Assembler->mov(asmjit::x86::eax, asmjit::x86::dword_ptr(asmjit::x86::r14, GprOffset(m_OpCode.rs)));
     if (m_OpCode.offset != 0)
     {
-        m_Assembler->add(asmjit::x86::eax, (int16_t)m_OpCode.offset);
+        m_Assembler->add(asmjit::x86::eax, m_OpCode.signedOffset);
     }
     m_Assembler->and_(asmjit::x86::eax, 0xFFF);
     m_Assembler->test(asmjit::x86::eax, 1);
@@ -833,7 +833,7 @@ void CRSPRecompilerOps::SH(void)
 
     if (m_RegState.IsGprConst(m_OpCode.base))
     {
-        uint32_t Address = (m_RegState.GetGprConstValue(m_OpCode.base) + (int16_t)m_OpCode.offset) & 0xFFF;
+        uint32_t Address = (m_RegState.GetGprConstValue(m_OpCode.base) + m_OpCode.signedOffset) & 0xFFF;
         if ((Address & 1) == 0)
         {
             m_Assembler->mov(asmjit::x86::word_ptr(asmjit::x86::r15, Address ^ 2), asmjit::x86::cx);
@@ -850,7 +850,7 @@ void CRSPRecompilerOps::SH(void)
     m_Assembler->mov(asmjit::x86::eax, asmjit::x86::dword_ptr(asmjit::x86::r14, GprOffset(m_OpCode.base)));
     if (m_OpCode.offset != 0)
     {
-        m_Assembler->add(asmjit::x86::eax, (int16_t)m_OpCode.offset);
+        m_Assembler->add(asmjit::x86::eax, m_OpCode.signedOffset);
     }
     m_Assembler->and_(asmjit::x86::eax, 0xFFF);
 
