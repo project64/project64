@@ -2510,11 +2510,11 @@ void CX86RecompilerOps::SLTI()
 
     if (m_RegWorkingSet.IsConst(m_Opcode.rs))
     {
-        uint32_t Result = m_RegWorkingSet.Is64Bit(m_Opcode.rs) ? ((int64_t)m_RegWorkingSet.GetMipsReg(m_Opcode.rs) < (int64_t)m_Opcode.signedImmediate ? 1 : 0) : (m_RegWorkingSet.GetMipsRegLo_S(m_Opcode.rs) < m_Opcode.signedImmediate ? 1 : 0);
-
+        const int64_t Immediate = m_Opcode.signedImmediate;
+        const int64_t RsValue = m_RegWorkingSet.Is64Bit(m_Opcode.rs) ? m_RegWorkingSet.GetMipsReg_S(m_Opcode.rs) : (m_RegWorkingSet.IsSigned(m_Opcode.rs) ? (int64_t)m_RegWorkingSet.GetMipsRegLo_S(m_Opcode.rs) : (int64_t)m_RegWorkingSet.GetMipsRegLo(m_Opcode.rs));
         m_RegWorkingSet.UnMap_GPR(m_Opcode.rt, false);
         m_RegWorkingSet.SetMipsRegState(m_Opcode.rt, CRegInfo::STATE_CONST_32_SIGN);
-        m_RegWorkingSet.SetMipsRegLo(m_Opcode.rt, Result);
+        m_RegWorkingSet.SetMipsRegLo(m_Opcode.rt, RsValue < Immediate ? 1 : 0);
     }
     else if (m_RegWorkingSet.IsMapped(m_Opcode.rs))
     {
@@ -2534,6 +2534,19 @@ void CX86RecompilerOps::SLTI()
             m_Assembler.SetbVariable(&m_BranchCompare, "m_BranchCompare");
             m_CodeBlock.Log("");
             m_Assembler.bind(Jump[1]);
+            m_RegWorkingSet.Map_GPR_32bit(m_Opcode.rt, false, -1);
+            m_Assembler.MoveVariableToX86reg(m_RegWorkingSet.GetMipsRegMapLo(m_Opcode.rt), &m_BranchCompare, "m_BranchCompare");
+        }
+        else if (m_RegWorkingSet.IsUnsigned(m_Opcode.rs) && m_Opcode.signedImmediate < 0)
+        {
+            m_RegWorkingSet.UnMap_GPR(m_Opcode.rt, false);
+            m_RegWorkingSet.SetMipsRegState(m_Opcode.rt, CRegInfo::STATE_CONST_32_SIGN);
+            m_RegWorkingSet.SetMipsRegLo(m_Opcode.rt, 0);
+        }
+        else if (m_RegWorkingSet.IsUnsigned(m_Opcode.rs))
+        {
+            m_Assembler.CompConstToX86reg(m_RegWorkingSet.GetMipsRegMapLo(m_Opcode.rs), m_Opcode.signedImmediate);
+            m_Assembler.SetbVariable(&m_BranchCompare, "m_BranchCompare");
             m_RegWorkingSet.Map_GPR_32bit(m_Opcode.rt, false, -1);
             m_Assembler.MoveVariableToX86reg(m_RegWorkingSet.GetMipsRegMapLo(m_Opcode.rt), &m_BranchCompare, "m_BranchCompare");
         }
