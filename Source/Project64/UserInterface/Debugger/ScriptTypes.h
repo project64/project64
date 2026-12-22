@@ -1,15 +1,10 @@
 #include <3rdparty/duktape/duk_module_duktape.h>
 #include <3rdparty/duktape/duktape.h>
+#include <Common/StdString.h>
 #include <cstdint>
 #include <string>
 
-#include "DebugDialog.h"
 #include <Project64-core/N64System/Mips/R4300iInstruction.h>
-#include <Project64-core/N64System/N64System.h>
-#include <Project64-core/N64System/SystemGlobals.h>
-#include <Project64-core/Settings.h>
-#include <Project64/UserInterface/MainWindow.h>
-#include <windows.h>
 
 #pragma once
 

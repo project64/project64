@@ -54,7 +54,7 @@ uint32_t RSPInstruction::ConditionalBranchTarget() const
     {
         return 0;
     }
-    return (m_Address + 4 + ((short)m_Instruction.offset << 2)) & 0x1FFC;
+    return (m_Address + 4 + (m_Instruction.signedOffset << 2)) & 0x1FFC;
 }
 
 uint32_t RSPInstruction::JumpTarget() const
@@ -681,38 +681,38 @@ void RSPInstruction::DecodeName(void) const
         if (m_Instruction.rs == 0 && m_Instruction.rt == 0)
         {
             strcpy(m_Name, "B");
-            sprintf(m_Param, "0x%08X", (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "0x%08X", (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         else if (m_Instruction.rs == 0 || m_Instruction.rt == 0)
         {
             strcpy(m_Name, "BEQZ");
-            sprintf(m_Param, "%s, 0x%08X", GPR_Name(m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "%s, 0x%08X", GPR_Name(m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         else
         {
             strcpy(m_Name, "BEQ");
-            sprintf(m_Param, "%s, %s, 0x%08X", GPR_Name(m_Instruction.rs), GPR_Name(m_Instruction.rt), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "%s, %s, 0x%08X", GPR_Name(m_Instruction.rs), GPR_Name(m_Instruction.rt), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         break;
     case RSP_BNE:
         if ((m_Instruction.rs == 0) ^ (m_Instruction.rt == 0))
         {
             strcpy(m_Name, "BNEZ");
-            sprintf(m_Param, "%s, 0x%08X", GPR_Name(m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "%s, 0x%08X", GPR_Name(m_Instruction.rs == 0 ? m_Instruction.rt : m_Instruction.rs), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         else
         {
             strcpy(m_Name, "BNE");
-            sprintf(m_Param, "%s, %s, 0x%08X", GPR_Name(m_Instruction.rs), GPR_Name(m_Instruction.rt), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "%s, %s, 0x%08X", GPR_Name(m_Instruction.rs), GPR_Name(m_Instruction.rt), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         break;
     case RSP_BLEZ:
         strcpy(m_Name, "BLEZ");
-        sprintf(m_Param, "%s, 0x%08X", GPR_Name(m_Instruction.rs), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+        sprintf(m_Param, "%s, 0x%08X", GPR_Name(m_Instruction.rs), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         break;
     case RSP_BGTZ:
         strcpy(m_Name, "BGTZ");
-        sprintf(m_Param, "%s, 0x%08X", GPR_Name(m_Instruction.rs), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+        sprintf(m_Param, "%s, 0x%08X", GPR_Name(m_Instruction.rs), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         break;
     case RSP_ADDI:
         strcpy(m_Name, "ADDI");
@@ -898,34 +898,34 @@ void RSPInstruction::DecodeRegImmName(void) const
     {
     case RSP_REGIMM_BLTZ:
         strcpy(m_Name, "BLTZ");
-        sprintf(m_Param, "%s, 0x%04X", GPR_Name(m_Instruction.rs), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+        sprintf(m_Param, "%s, 0x%04X", GPR_Name(m_Instruction.rs), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         break;
     case RSP_REGIMM_BGEZ:
         if (m_Instruction.rs == 0)
         {
             strcpy(m_Name, "B");
-            sprintf(m_Param, "0x%04X", (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "0x%04X", (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         else
         {
             strcpy(m_Name, "BGEZ");
-            sprintf(m_Param, "%s, 0x%04X", GPR_Name(m_Instruction.rs), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "%s, 0x%04X", GPR_Name(m_Instruction.rs), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         break;
     case RSP_REGIMM_BLTZAL:
         strcpy(m_Name, "BLTZAL");
-        sprintf(m_Param, "%s, 0x%04X", GPR_Name(m_Instruction.rs), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+        sprintf(m_Param, "%s, 0x%04X", GPR_Name(m_Instruction.rs), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         break;
     case RSP_REGIMM_BGEZAL:
         if (m_Instruction.rs == 0)
         {
             strcpy(m_Name, "BAL");
-            sprintf(m_Param, "0x%04X", (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "0x%04X", (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         else
         {
             strcpy(m_Name, "BGEZAL");
-            sprintf(m_Param, "%s, 0x%04X", GPR_Name(m_Instruction.rs), (m_Address + ((short)m_Instruction.offset << 2) + 4) & 0x1FFC);
+            sprintf(m_Param, "%s, 0x%04X", GPR_Name(m_Instruction.rs), (m_Address + (m_Instruction.signedOffset << 2) + 4) & 0x1FFC);
         }
         break;
     default:

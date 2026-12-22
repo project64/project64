@@ -102,7 +102,7 @@ bool IsRegisterConstant(uint32_t Reg, uint32_t * Constant)
                     {
                         return false;
                     }
-                    Const = (short)RspOp.immediate;
+                    Const = RspOp.signedImmediate;
                     References++;
                 }
                 else
@@ -135,7 +135,7 @@ bool IsRegisterConstant(uint32_t Reg, uint32_t * Constant)
                 {
                     return false;
                 }
-                Const = (short)RspOp.offset << 16;
+                Const = RspOp.signedOffset << 16;
                 References++;
             }
             break;

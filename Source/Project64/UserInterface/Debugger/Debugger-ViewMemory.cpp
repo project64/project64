@@ -4,6 +4,8 @@
 #include "Debugger-MemorySearch.h"
 #include "Symbols.h"
 #include <Project64-core/N64System/N64Rom.h>
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
 #include <Project64/UserInterface/Notification.h>
 
 CDebugMemoryView::jump_item_t CDebugMemoryView::JumpItems[] = {

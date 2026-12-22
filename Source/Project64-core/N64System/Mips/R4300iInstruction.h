@@ -1,5 +1,5 @@
 #pragma once
-#include "R4300iOpcode.h"
+#include "R4300iOpCodes.h"
 #include <Project64-core/N64System/N64Types.h>
 #include <string>
 

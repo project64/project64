@@ -196,7 +196,7 @@
     <ClInclude Include="N64System\Mips\MemoryVirtualMem.h" />
     <ClInclude Include="N64System\Mips\Mempak.h" />
     <ClInclude Include="N64System\Mips\R4300iInstruction.h" />
-    <ClInclude Include="N64System\Mips\R4300iOpcode.h" />
+    <ClInclude Include="N64System\Mips\R4300iOpCodes.h" />
     <ClInclude Include="N64System\Mips\R4300iRegisterName.h" />
     <ClInclude Include="N64System\Mips\Register.h" />
     <ClInclude Include="N64System\Mips\Rumblepak.h" />

@@ -1,5 +1,5 @@
 #include "Assembler.h"
-#include <Project64-core/N64System/Mips/R4300iOpcode.h>
+#include <Project64-core/N64System/Mips/R4300iOpCodes.h>
 #include <stdlib.h>
 #include <windows.h>
 

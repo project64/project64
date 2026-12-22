@@ -794,7 +794,7 @@
     <ClInclude Include="N64System\Mips\R4300iRegisterName.h">
       <Filter>Header Files\N64 System\Mips</Filter>
     </ClInclude>
-    <ClInclude Include="N64System\Mips\R4300iOpcode.h">
+    <ClInclude Include="N64System\Mips\R4300iOpCodes.h">
       <Filter>Header Files\N64 System\Mips</Filter>
     </ClInclude>
     <ClInclude Include="N64System\MemoryHandler\ISViewerHandler.h">

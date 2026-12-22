@@ -7,12 +7,7 @@
 #include "Debugger-CopyCommands.h"
 #include "Debugger-RegisterTabs.h"
 #include <Project64-core/N64System/Mips/R4300iInstruction.h>
-#include <Project64-core/N64System/N64System.h>
-#include <Project64-core/N64System/SystemGlobals.h>
-#include <Project64-core/Settings.h>
-#include <Project64/UserInterface/MainWindow.h>
 #include <Project64/UserInterface/WTLControls/TooltipDialog.h>
-#include <windows.h>
 
 class CCommandList :
     public CWindowImpl<CCommandList, CListViewCtrl>
