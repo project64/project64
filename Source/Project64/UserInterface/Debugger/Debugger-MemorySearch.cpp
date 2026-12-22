@@ -1,6 +1,8 @@
 #include "Debugger-MemorySearch.h"
 #include "Debugger-Commands.h"
 #include <Project64-core/N64System/N64Rom.h>
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
 #include <Project64/UserInterface/Notification.h>
 #include <Project64/UserInterface/WTLControls/GetCWindowText.h>
 

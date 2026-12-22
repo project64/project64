@@ -1,4 +1,6 @@
 #include "ScriptAPI.h"
+#include <Project64-core/N64System/N64System.h>
+#include <Project64-core/N64System/SystemGlobals.h>
 #include <Project64/UserInterface/Notification.h>
 
 #pragma warning(disable : 4702) // disable unreachable code warning

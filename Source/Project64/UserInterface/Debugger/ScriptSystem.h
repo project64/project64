@@ -1,5 +1,8 @@
+#include <Common/CriticalSection.h>
+#include <Common/StdString.h>
 #include <fstream>
 #include <map>
+#include <set>
 #include <windows.h>
 
 #include "ScriptTypes.h"
