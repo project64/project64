@@ -163,22 +163,20 @@ R4300iInstruction::GPRReadCount R4300iInstruction::GPRReadRegisters(uint32_t & R
 {
     if (op == R4300i_SPECIAL)
     {
-        uint32_t fn = funct;
-
-        if (IsShiftByRegister(fn) || fn >= R4300i_SPECIAL_MULT && fn <= R4300i_SPECIAL_NOR || fn >= R4300i_SPECIAL_SLT && fn <= R4300i_SPECIAL_DSUBU || IsTrapByRegister(fn))
+        if (IsShiftByRegister(funct) || funct >= R4300i_SPECIAL_MULT && funct <= R4300i_SPECIAL_NOR || funct >= R4300i_SPECIAL_SLT && funct <= R4300i_SPECIAL_DSUBU || IsTrapByRegister(funct))
         {
             Reg1 = rs;
             Reg2 = rt;
             return GPRReadCount::TwoRegisters;
         }
 
-        if (fn == R4300i_SPECIAL_MTLO || fn == R4300i_SPECIAL_MTHI || fn == R4300i_SPECIAL_JR || fn == R4300i_SPECIAL_JALR)
+        if (funct == R4300i_SPECIAL_MTLO || funct == R4300i_SPECIAL_MTHI || funct == R4300i_SPECIAL_JR || funct == R4300i_SPECIAL_JALR)
         {
             Reg1 = rs;
             return GPRReadCount::OneRegister;
         }
 
-        if (IsShiftByImmediate(fn))
+        if (IsShiftByImmediate(funct))
         {
             Reg1 = rt;
             return GPRReadCount::OneRegister;
@@ -233,8 +231,7 @@ bool R4300iInstruction::GPRWriteRegister(uint32_t & Reg) const
 {
     if (op == R4300i_SPECIAL)
     {
-        uint32_t fn = funct;
-        if (IsShiftByImmediate(fn) || IsShiftByRegister(fn) || fn >= R4300i_SPECIAL_ADD && fn <= R4300i_SPECIAL_NOR || fn >= R4300i_SPECIAL_SLT && fn <= R4300i_SPECIAL_DSUBU || fn == R4300i_SPECIAL_JALR || fn == R4300i_SPECIAL_MFLO || fn == R4300i_SPECIAL_MFHI)
+        if (IsShiftByImmediate(funct) || IsShiftByRegister(funct) || funct >= R4300i_SPECIAL_ADD && funct <= R4300i_SPECIAL_NOR || funct >= R4300i_SPECIAL_SLT && funct <= R4300i_SPECIAL_DSUBU || funct == R4300i_SPECIAL_JALR || funct == R4300i_SPECIAL_MFLO || funct == R4300i_SPECIAL_MFHI)
         {
             Reg = rd;
             return true;
