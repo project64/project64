@@ -144,13 +144,28 @@ bool R4300iInstruction::IsShiftByRegister(uint32_t Funct)
            Funct == R4300i_SPECIAL_DSLLV || Funct == R4300i_SPECIAL_DSRLV || Funct == R4300i_SPECIAL_DSRAV;
 }
 
+bool R4300iInstruction::IsTrapByRegister(uint32_t Funct)
+{
+    return Funct >= R4300i_SPECIAL_TGE && Funct <= R4300i_SPECIAL_TEQ || Funct == R4300i_SPECIAL_TNE;
+}
+
+bool R4300iInstruction::IsTrapByImmediate(uint32_t Rt)
+{
+    return Rt >= R4300i_REGIMM_TGEI && Rt <= R4300i_REGIMM_TEQI || Rt == R4300i_REGIMM_TNEI;
+}
+
+bool R4300iInstruction::IsRegImmBranch(uint32_t Rt)
+{
+    return Rt >= R4300i_REGIMM_BLTZ && Rt <= R4300i_REGIMM_BGEZL || Rt >= R4300i_REGIMM_BLTZAL && Rt <= R4300i_REGIMM_BGEZALL;
+}
+
 R4300iInstruction::GPRReadCount R4300iInstruction::GPRReadRegisters(uint32_t & Reg1, uint32_t & Reg2) const
 {
     if (op == R4300i_SPECIAL)
     {
         uint32_t fn = funct;
 
-        if (IsShiftByRegister(fn) || fn >= R4300i_SPECIAL_MULT && fn <= R4300i_SPECIAL_TNE)
+        if (IsShiftByRegister(fn) || fn >= R4300i_SPECIAL_MULT && fn <= R4300i_SPECIAL_NOR || fn >= R4300i_SPECIAL_SLT && fn <= R4300i_SPECIAL_DSUBU || IsTrapByRegister(fn))
         {
             Reg1 = rs;
             Reg2 = rt;
@@ -180,7 +195,8 @@ R4300iInstruction::GPRReadCount R4300iInstruction::GPRReadRegisters(uint32_t & R
         return GPRReadCount::TwoRegisters;
     }
 
-    if (op >= R4300i_BLEZL && op <= R4300i_LDR || op >= R4300i_LB && op <= R4300i_LWU || op >= R4300i_BLEZ && op <= R4300i_XORI || op >= R4300i_CACHE && op <= R4300i_LD || op >= R4300i_SWC1 && op <= R4300i_SDC2 || op == R4300i_REGIMM)
+    if (IsLoad() || IsStore() || op == R4300i_CACHE || op >= R4300i_BLEZ && op <= R4300i_XORI || op >= R4300i_BLEZL && op <= R4300i_DADDIU ||
+        op == R4300i_REGIMM && (IsRegImmBranch(rt) || IsTrapByImmediate(rt)))
     {
         Reg1 = rs;
         return GPRReadCount::OneRegister;
@@ -218,7 +234,7 @@ bool R4300iInstruction::GPRWriteRegister(uint32_t & Reg) const
     if (op == R4300i_SPECIAL)
     {
         uint32_t fn = funct;
-        if (IsShiftByImmediate(fn) || IsShiftByRegister(fn) || fn >= R4300i_SPECIAL_ADD && fn <= R4300i_SPECIAL_DSUBU || fn == R4300i_SPECIAL_JALR || fn == R4300i_SPECIAL_MFLO || fn == R4300i_SPECIAL_MFHI)
+        if (IsShiftByImmediate(fn) || IsShiftByRegister(fn) || fn >= R4300i_SPECIAL_ADD && fn <= R4300i_SPECIAL_NOR || fn >= R4300i_SPECIAL_SLT && fn <= R4300i_SPECIAL_DSUBU || fn == R4300i_SPECIAL_JALR || fn == R4300i_SPECIAL_MFLO || fn == R4300i_SPECIAL_MFHI)
         {
             Reg = rd;
             return true;
@@ -306,11 +322,11 @@ bool R4300iInstruction::IsJump() const
     {
         return true;
     }
-    if (op == R4300i_SPECIAL && funct >= R4300i_SPECIAL_JR && funct <= R4300i_SPECIAL_BREAK)
+    if (op == R4300i_SPECIAL && (funct == R4300i_SPECIAL_JR || funct == R4300i_SPECIAL_JALR || funct == R4300i_SPECIAL_SYSCALL || funct == R4300i_SPECIAL_BREAK || IsTrapByRegister(funct)))
     {
         return true;
     }
-    if (op == R4300i_REGIMM && rt >= R4300i_REGIMM_TGEI && rt <= R4300i_REGIMM_TNEI)
+    if (op == R4300i_REGIMM && IsTrapByImmediate(rt))
     {
         return true;
     }
@@ -332,7 +348,7 @@ bool R4300iInstruction::IsBranch() const
     {
         return true;
     }
-    if (op == R4300i_REGIMM && (rt >= R4300i_REGIMM_BLTZ && rt <= R4300i_REGIMM_BGEZL || rt >= R4300i_REGIMM_BLTZAL && rt <= R4300i_REGIMM_BGEZALL))
+    if (op == R4300i_REGIMM && IsRegImmBranch(rt))
     {
         return true;
     }
@@ -350,17 +366,18 @@ bool R4300iInstruction::IsNOP() const
 
 bool R4300iInstruction::IsLoadStore() const
 {
-    return op >= R4300i_LDL && op <= R4300i_SD && op != R4300i_CACHE;
+    return IsLoad() || IsStore();
 }
 
 bool R4300iInstruction::IsLoad() const
 {
-    return op >= R4300i_LDL && op <= R4300i_LWU || op >= R4300i_LL && op <= R4300i_LD;
+    return op == R4300i_LDL || op == R4300i_LDR || op >= R4300i_LB && op <= R4300i_LWU || op == R4300i_LL || op == R4300i_LWC1 ||
+           op == R4300i_LLD || op == R4300i_LDC1 || op == R4300i_LD;
 }
 
 bool R4300iInstruction::IsStore() const
 {
-    return op >= R4300i_SB && op <= R4300i_SWR || op >= R4300i_SC && op <= R4300i_SD;
+    return op >= R4300i_SB && op <= R4300i_SWR || op == R4300i_SC || op == R4300i_SWC1 || op == R4300i_SCD || op == R4300i_SDC1 || op == R4300i_SD;
 }
 
 bool R4300iInstruction::IsStackAlloc() const
@@ -394,13 +411,21 @@ int R4300iInstruction::NumBytesToLoad() const
     case R4300i_LH:
     case R4300i_LHU:
         return 2;
+    case R4300i_LW:
+    case R4300i_LWL:
+    case R4300i_LWR:
+    case R4300i_LWU:
+    case R4300i_LL:
+    case R4300i_LWC1:
+        return 4;
     case R4300i_LD:
     case R4300i_LDL:
     case R4300i_LDR:
+    case R4300i_LLD:
     case R4300i_LDC1:
         return 8;
     default:
-        return 4;
+        return 0;
     }
 }
 
@@ -412,14 +437,20 @@ int R4300iInstruction::NumBytesToStore() const
         return 1;
     case R4300i_SH:
         return 2;
+    case R4300i_SW:
+    case R4300i_SWL:
+    case R4300i_SWR:
+    case R4300i_SC:
+    case R4300i_SWC1:
+        return 4;
     case R4300i_SD:
     case R4300i_SDL:
     case R4300i_SDR:
+    case R4300i_SCD:
     case R4300i_SDC1:
-    case R4300i_SDC2:
         return 8;
     default:
-        return 4;
+        return 0;
     }
 }
 
@@ -547,7 +578,7 @@ void R4300iInstruction::DecodeName(std::string & Name, std::string & Param) cons
             Name = "MFC0";
             Param = stdstr_f("%s, %s", R4300iGPRName[rt], R4300iCop0Name[rd]);
             break;
-        case R4300i_COP1_DMF:
+        case R4300i_COP0_DMF:
             Name = "DMFC0";
             Param = stdstr_f("%s, %s", R4300iGPRName[rt], R4300iCop0Name[rd]);
             break;

@@ -24,6 +24,15 @@ enum TestFlags : uint32_t
     WritesLo = 1 << 4,
 };
 
+enum TestUnusedCopLoadStore : uint32_t
+{
+    LWC2 = 50,
+    LWC3 = 51,
+    LDC2 = 54,
+    SWC2 = 58,
+    SWC3 = 59,
+};
+
 const uint32_t NoGprs = 0;
 const uint64_t TestAddress = 0xFFFFFFFF80001000ULL;
 const uint32_t BranchForward = 4;
@@ -187,6 +196,12 @@ const InstructionCase InstructionCases[] = {
     {IType(R4300i_SCD, A0, V0, 0x10), "SCD", "V0, 0x0010 (A0)", Gpr(A0) | Gpr(V0), Gpr(V0), NoFlags},
     {IType(R4300i_SDC1, A0, 4, 0x10), "SDC1", "F4, 0x0010 (A0)", Gpr(A0), NoGprs, NoFlags},
     {IType(R4300i_SD, A0, V0, 0x10), "SD", "V0, 0x0010 (A0)", Gpr(A0) | Gpr(V0), NoGprs, NoFlags},
+    {IType(LWC2, A0, V0, 0x10), "UNKNOWN", "0xC8820010", NoGprs, NoGprs, NoFlags},
+    {IType(LWC3, A0, V0, 0x10), "UNKNOWN", "0xCC820010", NoGprs, NoGprs, NoFlags},
+    {IType(LDC2, A0, V0, 0x10), "UNKNOWN", "0xD8820010", NoGprs, NoGprs, NoFlags},
+    {IType(SWC2, A0, V0, 0x10), "UNKNOWN", "0xE8820010", NoGprs, NoGprs, NoFlags},
+    {IType(SWC3, A0, V0, 0x10), "UNKNOWN", "0xEC820010", NoGprs, NoGprs, NoFlags},
+    {IType(R4300i_SDC2, A0, V0, 0x10), "UNKNOWN", "0xF8820010", NoGprs, NoGprs, NoFlags},
 
     {Special(R0, R0, R0, 0, R4300i_SPECIAL_SLL), "NOP", "", Gpr(R0), Gpr(R0), NoFlags},
     {Special(R0, V0, T0, 4, R4300i_SPECIAL_SLL), "SLL", "T0, V0, 4", Gpr(V0), Gpr(T0), NoFlags},
@@ -242,6 +257,11 @@ const InstructionCase InstructionCases[] = {
     {Special(R0, V0, T0, 4, R4300i_SPECIAL_DSRL32), "DSRL32", "T0, V0, 4", Gpr(V0), Gpr(T0), NoFlags},
     {Special(R0, V0, T0, 4, R4300i_SPECIAL_DSRA32), "DSRA32", "T0, V0, 4", Gpr(V0), Gpr(T0), NoFlags},
     {Special(R0, R0, R0, 0, 1), "UNKNOWN", "0x00000001", NoGprs, NoGprs, NoFlags},
+    {Special(A0, V0, T0, 0, 10), "UNKNOWN", "0x0082400A", NoGprs, NoGprs, NoFlags},
+    {Special(A0, V0, T0, 0, 11), "UNKNOWN", "0x0082400B", NoGprs, NoGprs, NoFlags},
+    {Special(A0, V0, T0, 0, 40), "UNKNOWN", "0x00824028", NoGprs, NoGprs, NoFlags},
+    {Special(A0, V0, T0, 0, 41), "UNKNOWN", "0x00824029", NoGprs, NoGprs, NoFlags},
+    {Special(A0, V0, T0, 0, 53), "UNKNOWN", "0x00824035", NoGprs, NoGprs, NoFlags},
 
     {RegImm(A0, R4300i_REGIMM_BLTZ, BranchForward), "BLTZ", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BGEZ, BranchForward), "BGEZ", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
@@ -259,6 +279,8 @@ const InstructionCase InstructionCases[] = {
     {RegImm(R0, R4300i_REGIMM_BGEZAL, BranchForward), "BAL", "0x80001014", Gpr(R0), Gpr(RA), DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BLTZALL, BranchForward), "BLTZALL", "A0, 0x80001014", Gpr(A0), Gpr(RA), DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BGEZALL, BranchForward), "BGEZALL", "A0, 0x80001014", Gpr(A0), Gpr(RA), DelaySlot},
+    {RegImm(A0, 4, BranchForward), "UNKNOWN", "0x04840004", NoGprs, NoGprs, NoFlags},
+    {RegImm(A0, 13, 0x10), "UNKNOWN", "0x048D0010", NoGprs, NoGprs, NoFlags},
 };
 
 struct DelaySlotCase
@@ -313,7 +335,13 @@ const KindCase KindCases[] = {
     {Special(A0, R0, RA, 0, R4300i_SPECIAL_JALR), Jump | JAL, NoAccess},
     {Special(R0, R0, R0, 0, R4300i_SPECIAL_SYSCALL), Jump, NoAccess},
     {Special(R0, R0, R0, 0, R4300i_SPECIAL_BREAK), Jump, NoAccess},
+    {Special(A0, V0, R0, 0, R4300i_SPECIAL_TEQ), Jump, NoAccess},
+    {Special(A0, V0, R0, 0, R4300i_SPECIAL_TNE), Jump, NoAccess},
     {RegImm(A0, R4300i_REGIMM_TEQI, 0), Jump, NoAccess},
+    {Special(RA, R0, R0, 0, 10), NoKinds, NoAccess},
+    {Special(RA, R0, R0, 0, 11), NoKinds, NoAccess},
+    {RegImm(A0, 4, BranchForward), NoKinds, NoAccess},
+    {RegImm(A0, 13, 0), NoKinds, NoAccess},
     {Cop0Function(R4300i_COP0_CO_ERET), Jump, NoAccess},
     {IType(R4300i_BEQ, A0, V0, BranchForward), Branch, NoAccess},
     {IType(R4300i_BGTZL, A0, R0, BranchForward), Branch, NoAccess},
@@ -330,12 +358,32 @@ const KindCase KindCases[] = {
     {IType(R4300i_LDL, SP, V0, 0x10), LoadStore | Load, 8},
     {IType(R4300i_LWC1, SP, 2, 0x10), LoadStore | Load, 4},
     {IType(R4300i_LDC1, SP, 2, 0x10), LoadStore | Load, 8},
+    {IType(R4300i_LWL, SP, V0, 0x10), LoadStore | Load, 4},
+    {IType(R4300i_LWR, SP, V0, 0x10), LoadStore | Load, 4},
+    {IType(R4300i_LWU, SP, V0, 0x10), LoadStore | Load, 4},
+    {IType(R4300i_LDR, SP, V0, 0x10), LoadStore | Load, 8},
+    {IType(R4300i_LL, SP, V0, 0x10), LoadStore | Load, 4},
+    {IType(R4300i_LLD, SP, V0, 0x10), LoadStore | Load, 8},
     {IType(R4300i_SB, SP, V0, 0x10), LoadStore | Store, 1},
     {IType(R4300i_SH, SP, V0, 0x10), LoadStore | Store, 2},
     {IType(R4300i_SW, SP, V0, 0x10), LoadStore | Store, 4},
     {IType(R4300i_SD, SP, V0, 0x10), LoadStore | Store, 8},
     {IType(R4300i_SWC1, SP, 2, 0x10), LoadStore | Store, 4},
     {IType(R4300i_SDC1, SP, 2, 0x10), LoadStore | Store, 8},
+    {IType(R4300i_SWL, SP, V0, 0x10), LoadStore | Store, 4},
+    {IType(R4300i_SWR, SP, V0, 0x10), LoadStore | Store, 4},
+    {IType(R4300i_SDL, SP, V0, 0x10), LoadStore | Store, 8},
+    {IType(R4300i_SDR, SP, V0, 0x10), LoadStore | Store, 8},
+    {IType(R4300i_SC, SP, V0, 0x10), LoadStore | Store, 4},
+    {IType(R4300i_SCD, SP, V0, 0x10), LoadStore | Store, 8},
+    {IType(28, SP, V0, 0x10), NoKinds, NoAccess},
+    {IType(R4300i_RESERVED31, SP, V0, 0x10), NoKinds, NoAccess},
+    {IType(LWC2, SP, 2, 0x10), NoKinds, NoAccess},
+    {IType(LWC3, SP, 2, 0x10), NoKinds, NoAccess},
+    {IType(LDC2, SP, 2, 0x10), NoKinds, NoAccess},
+    {IType(SWC2, SP, 2, 0x10), NoKinds, NoAccess},
+    {IType(SWC3, SP, 2, 0x10), NoKinds, NoAccess},
+    {IType(R4300i_SDC2, SP, 2, 0x10), NoKinds, NoAccess},
     {IType(R4300i_CACHE, SP, 0, 0x10), NoKinds, NoAccess},
     {IType(R4300i_ADDIU, SP, SP, 0xFFE8), StackAlloc, NoAccess},
     {IType(R4300i_ADDIU, SP, SP, 0x0018), StackFree, NoAccess},
@@ -542,8 +590,7 @@ static uint32_t CheckKind(const KindCase & Case)
         printf("%08X %s: kinds %s, expected %s\n", Case.Word, Text.c_str(), KindList(Kinds).c_str(), KindList(Case.Kinds).c_str());
         Failures++;
     }
-    int AccessBytes = Instruction.IsLoad() ? Instruction.NumBytesToLoad() : Instruction.IsStore() ? Instruction.NumBytesToStore()
-                                                                                                  : NoAccess;
+    int AccessBytes = Instruction.IsStore() ? Instruction.NumBytesToStore() : Instruction.NumBytesToLoad();
     if (AccessBytes != Case.AccessBytes)
     {
         printf("%08X %s: accesses %d bytes, expected %d\n", Case.Word, Text.c_str(), AccessBytes, Case.AccessBytes);

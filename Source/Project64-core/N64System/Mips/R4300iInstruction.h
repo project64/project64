@@ -119,6 +119,9 @@ private:
     static const char * FPR_Type(uint32_t COP1OpCode);
     static bool IsShiftByImmediate(uint32_t Funct);
     static bool IsShiftByRegister(uint32_t Funct);
+    static bool IsTrapByRegister(uint32_t Funct);
+    static bool IsTrapByImmediate(uint32_t Rt);
+    static bool IsRegImmBranch(uint32_t Rt);
     bool IsStackShift() const;
 
     void DecodeName(std::string & Name, std::string & Param) const;
