@@ -114,45 +114,62 @@ bool R4300iInstruction::DelaySlotEffectsCompare(uint32_t DelayInstruction) const
         }
         return false;
     }
-    uint32_t WriteReg = DelaySlot.WritesGPR(), ReadReg1 = 0, ReadReg2 = 0;
-    ReadsGPR(ReadReg1, ReadReg2);
-    if (WriteReg != 0 && (WriteReg == ReadReg1 || WriteReg == ReadReg2))
-    {
-        return true;
-    }
-    return false;
+    uint32_t WriteReg;
+    return DelaySlot.GPRWriteRegister(WriteReg) && WriteReg != 0 && ReadsGPR(WriteReg);
 }
 
-void R4300iInstruction::ReadsGPR(uint32_t & Reg1, uint32_t & Reg2) const
+bool R4300iInstruction::ReadsGPR(uint32_t Reg) const
+{
+    uint32_t Reg1, Reg2;
+    GPRReadCount Count = GPRReadRegisters(Reg1, Reg2);
+    return (Count >= GPRReadCount::OneRegister && Reg == Reg1) || (Count == GPRReadCount::TwoRegisters && Reg == Reg2);
+}
+
+bool R4300iInstruction::WritesGPR(uint32_t Reg) const
+{
+    uint32_t WriteReg;
+    return GPRWriteRegister(WriteReg) && Reg == WriteReg;
+}
+
+bool R4300iInstruction::IsShiftByImmediate(uint32_t Funct)
+{
+    return Funct == R4300i_SPECIAL_SLL || Funct == R4300i_SPECIAL_SRL || Funct == R4300i_SPECIAL_SRA ||
+           Funct == R4300i_SPECIAL_DSLL || Funct == R4300i_SPECIAL_DSRL || Funct == R4300i_SPECIAL_DSRA ||
+           Funct == R4300i_SPECIAL_DSLL32 || Funct == R4300i_SPECIAL_DSRL32 || Funct == R4300i_SPECIAL_DSRA32;
+}
+
+bool R4300iInstruction::IsShiftByRegister(uint32_t Funct)
+{
+    return Funct == R4300i_SPECIAL_SLLV || Funct == R4300i_SPECIAL_SRLV || Funct == R4300i_SPECIAL_SRAV ||
+           Funct == R4300i_SPECIAL_DSLLV || Funct == R4300i_SPECIAL_DSRLV || Funct == R4300i_SPECIAL_DSRAV;
+}
+
+R4300iInstruction::GPRReadCount R4300iInstruction::GPRReadRegisters(uint32_t & Reg1, uint32_t & Reg2) const
 {
     if (op == R4300i_SPECIAL)
     {
         uint32_t fn = funct;
 
-        if (fn >= R4300i_SPECIAL_SLLV && fn <= R4300i_SPECIAL_SRAV || fn >= R4300i_SPECIAL_DSLLV && fn <= R4300i_SPECIAL_DSRAV || fn >= R4300i_SPECIAL_MULT && fn <= R4300i_SPECIAL_TNE)
+        if (IsShiftByRegister(fn) || fn >= R4300i_SPECIAL_MULT && fn <= R4300i_SPECIAL_TNE)
         {
             Reg1 = rs;
             Reg2 = rt;
-            return;
+            return GPRReadCount::TwoRegisters;
         }
 
         if (fn == R4300i_SPECIAL_MTLO || fn == R4300i_SPECIAL_MTHI || fn == R4300i_SPECIAL_JR || fn == R4300i_SPECIAL_JALR)
         {
             Reg1 = rs;
-            Reg2 = 0;
-            return;
+            return GPRReadCount::OneRegister;
         }
 
-        if (fn >= R4300i_SPECIAL_SLL && fn <= R4300i_SPECIAL_SRA || fn >= R4300i_SPECIAL_DSLL && fn <= R4300i_SPECIAL_DSRA32)
+        if (IsShiftByImmediate(fn))
         {
             Reg1 = rt;
-            Reg2 = 0;
-            return;
+            return GPRReadCount::OneRegister;
         }
 
-        Reg1 = 0;
-        Reg2 = 0;
-        return;
+        return GPRReadCount::NoRegisters;
     }
 
     if (op >= R4300i_SB && op <= R4300i_SWR || op == R4300i_SC || op == R4300i_SCD || op == R4300i_SD || op == R4300i_BEQ || op == R4300i_BEQL || op == R4300i_BNE || op == R4300i_BNEL ||
@@ -160,21 +177,19 @@ void R4300iInstruction::ReadsGPR(uint32_t & Reg1, uint32_t & Reg2) const
     {
         Reg1 = rs;
         Reg2 = rt;
-        return;
+        return GPRReadCount::TwoRegisters;
     }
 
-    if (op >= R4300i_BLEZL && op <= R4300i_LWU || op >= R4300i_BLEZ && op <= R4300i_XORI || op >= R4300i_CACHE && op <= R4300i_LD || op >= R4300i_SWC1 && op <= R4300i_SDC2 || op == R4300i_REGIMM)
+    if (op >= R4300i_BLEZL && op <= R4300i_LDR || op >= R4300i_LB && op <= R4300i_LWU || op >= R4300i_BLEZ && op <= R4300i_XORI || op >= R4300i_CACHE && op <= R4300i_LD || op >= R4300i_SWC1 && op <= R4300i_SDC2 || op == R4300i_REGIMM)
     {
         Reg1 = rs;
-        Reg2 = 0;
-        return;
+        return GPRReadCount::OneRegister;
     }
 
     if (op == R4300i_CP0 && (fmt == R4300i_COP0_MT || fmt == R4300i_COP0_DMT))
     {
         Reg1 = rt;
-        Reg2 = 0;
-        return;
+        return GPRReadCount::OneRegister;
     }
 
     if (op == R4300i_CP1)
@@ -182,8 +197,7 @@ void R4300iInstruction::ReadsGPR(uint32_t & Reg1, uint32_t & Reg2) const
         if (fmt == R4300i_COP1_MT || fmt == R4300i_COP1_DMT || fmt == R4300i_COP1_CT)
         {
             Reg1 = rt;
-            Reg2 = 0;
-            return;
+            return GPRReadCount::OneRegister;
         }
     }
 
@@ -192,54 +206,59 @@ void R4300iInstruction::ReadsGPR(uint32_t & Reg1, uint32_t & Reg2) const
         if (fmt == R4300i_COP2_MT || fmt == R4300i_COP2_DMT || fmt == R4300i_COP2_CT)
         {
             Reg1 = rt;
-            Reg2 = 0;
-            return;
+            return GPRReadCount::OneRegister;
         }
     }
 
-    Reg1 = 0;
-    Reg2 = 0;
+    return GPRReadCount::NoRegisters;
 }
 
-int32_t R4300iInstruction::WritesGPR(void) const
+bool R4300iInstruction::GPRWriteRegister(uint32_t & Reg) const
 {
     if (op == R4300i_SPECIAL)
     {
         uint32_t fn = funct;
-        if (fn >= R4300i_SPECIAL_SLL && fn <= R4300i_SPECIAL_SRAV || fn >= R4300i_SPECIAL_DSLLV && fn <= R4300i_SPECIAL_DSRAV || fn >= R4300i_SPECIAL_DIVU && fn <= R4300i_SPECIAL_DSUBU || fn >= R4300i_SPECIAL_DSLL && fn <= R4300i_SPECIAL_DSRA32 || fn == R4300i_SPECIAL_JALR || fn == R4300i_SPECIAL_MFLO || fn == R4300i_SPECIAL_MFHI)
+        if (IsShiftByImmediate(fn) || IsShiftByRegister(fn) || fn >= R4300i_SPECIAL_ADD && fn <= R4300i_SPECIAL_DSUBU || fn == R4300i_SPECIAL_JALR || fn == R4300i_SPECIAL_MFLO || fn == R4300i_SPECIAL_MFHI)
         {
-            return rd;
+            Reg = rd;
+            return true;
         }
     }
     else if (op == R4300i_REGIMM)
     {
         if (rt >= R4300i_REGIMM_BLTZAL && rt <= R4300i_REGIMM_BGEZALL)
         {
-            return 31; // RA
+            Reg = 31; // RA
+            return true;
         }
     }
-    else if (op >= R4300i_DADDI && op <= R4300i_LWU || op >= R4300i_ADDI && op <= R4300i_LUI || op == R4300i_LL || op == R4300i_LLD || op == R4300i_LD || op == R4300i_SC || op == R4300i_SCD)
+    else if (op >= R4300i_DADDI && op <= R4300i_LDR || op >= R4300i_LB && op <= R4300i_LWU || op >= R4300i_ADDI && op <= R4300i_LUI || op == R4300i_LL || op == R4300i_LLD || op == R4300i_LD || op == R4300i_SC || op == R4300i_SCD)
     {
-        return rt;
+        Reg = rt;
+        return true;
     }
     else if (op == R4300i_CP0 && (fmt == R4300i_COP0_MF || fmt == R4300i_COP0_DMF))
     {
-        return rt;
+        Reg = rt;
+        return true;
     }
     else if (op == R4300i_CP1 && (fmt == R4300i_COP1_MF || fmt == R4300i_COP1_DMF || fmt == R4300i_COP1_CF))
     {
-        return rt;
+        Reg = rt;
+        return true;
     }
     else if (op == R4300i_CP2 && (fmt == R4300i_COP2_MF || fmt == R4300i_COP2_DMF || fmt == R4300i_COP2_CF))
     {
-        return rt;
+        Reg = rt;
+        return true;
     }
 
     if (op == R4300i_JAL)
     {
-        return 31; // RA
+        Reg = 31; // RA
+        return true;
     }
-    return -1;
+    return false;
 }
 
 bool R4300iInstruction::ReadsHI() const

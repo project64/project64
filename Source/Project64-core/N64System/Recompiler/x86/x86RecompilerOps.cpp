@@ -568,11 +568,7 @@ void CX86RecompilerOps::Compile_Branch(RecompilerBranchCompare CompareType, bool
 
         if (Link)
         {
-            R4300iInstruction Instruction(m_CompilePC, m_Opcode.Value);
-            uint32_t ReadReg1, ReadReg2;
-            Instruction.ReadsGPR(ReadReg1, ReadReg2);
-
-            if (ReadReg1 != 31 && ReadReg2 != 31)
+            if (!m_Instruction.ReadsGPR(31))
             {
                 m_RegWorkingSet.UnMap_GPR(31, false);
                 m_RegWorkingSet.SetMipsRegLo(31, (uint32_t)m_CompilePC + 8);
@@ -862,11 +858,7 @@ void CX86RecompilerOps::Compile_BranchLikely(RecompilerBranchCompare CompareType
         m_Section->m_Cont.LinkLocation2 = asmjit::Label();
         if (Link)
         {
-            R4300iInstruction Instruction(m_CompilePC, m_Opcode.Value);
-            uint32_t ReadReg1, ReadReg2;
-            Instruction.ReadsGPR(ReadReg1, ReadReg2);
-
-            if (ReadReg1 != 31 && ReadReg2 != 31)
+            if (!m_Instruction.ReadsGPR(31))
             {
                 m_RegWorkingSet.UnMap_GPR(31, false);
                 m_RegWorkingSet.SetMipsRegLo(31, (uint32_t)(m_CompilePC + 8));
@@ -9986,7 +9978,7 @@ asmjit::x86::Gp CX86RecompilerOps::BaseOffsetAddress(bool UseBaseRegister)
 
 void CX86RecompilerOps::CompileLoadMemoryValue(asmjit::x86::Gp & AddressReg, const asmjit::x86::Gp & ValueReg, const asmjit::x86::Gp & ValueRegHi, uint8_t ValueSize, bool SignExtend)
 {
-    if (ValueSize == 32 && m_Instruction.WritesGPR() > 0)
+    if (ValueSize == 32 && m_Opcode.rt != 0 && m_Instruction.WritesGPR(m_Opcode.rt))
     {
         int32_t LoadReg = m_Opcode.rt == m_Opcode.base ? m_Opcode.base : -1;
         if (m_Opcode.op == R4300i_LWL || m_Opcode.op == R4300i_LWR)
@@ -10013,13 +10005,13 @@ void CX86RecompilerOps::CompileLoadMemoryValue(asmjit::x86::Gp & AddressReg, con
         m_RegWorkingSet.AfterCallDirect();
         CRegInfo ExitRegSet = m_RegWorkingSet;
         ExitRegSet.SetBlockCycleCount(ExitRegSet.GetBlockCycleCount() + g_GameSettings.countPerOp);
-        if (m_Instruction.WritesGPR() > 0)
+        if (m_Opcode.rt != 0 && m_Instruction.WritesGPR(m_Opcode.rt))
         {
             ExitRegSet.UnMap_GPR(m_Opcode.rt, false);
         }
         CompileExit((uint32_t)-1, (uint32_t)-1, ExitRegSet, ExitReason_Exception, false, &CX86Ops::JeLabel);
 
-        if (m_Instruction.WritesGPR() != 0)
+        if (m_Opcode.rt != 0 && m_Instruction.WritesGPR(m_Opcode.rt))
         {
             m_Assembler.MoveVariableToX86reg(m_RegWorkingSet.GetMipsRegMapLo(m_Opcode.rt), &m_TempValue32, "TempValue32");
         }
@@ -10058,7 +10050,7 @@ void CX86RecompilerOps::CompileLoadMemoryValue(asmjit::x86::Gp & AddressReg, con
     asmjit::x86::Gp TempReg = m_RegWorkingSet.Map_TempReg(x86Reg_Unknown, -1, false, false);
     CRegInfo ExitRegSet = m_RegWorkingSet;
     ExitRegSet.SetBlockCycleCount(ExitRegSet.GetBlockCycleCount() + g_GameSettings.countPerOp);
-    if (m_Instruction.WritesGPR() > 0)
+    if (m_Opcode.rt != 0 && m_Instruction.WritesGPR(m_Opcode.rt))
     {
         ExitRegSet.UnMap_GPR(m_Opcode.rt, false);
     }
@@ -10141,7 +10133,7 @@ void CX86RecompilerOps::CompileLoadMemoryValue(asmjit::x86::Gp & AddressReg, con
     m_CodeBlock.Log("");
     m_Assembler.bind(JumpFound);
 
-    if (m_Instruction.WritesGPR() == 0)
+    if (m_Instruction.WritesGPR(0))
     {
         //ignore load to R0
     }

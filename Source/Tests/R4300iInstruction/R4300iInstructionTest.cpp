@@ -86,10 +86,10 @@ const InstructionCase InstructionCases[] = {
     {JType(R4300i_JAL, 0x400), "JAL", "0x80001000", NoGprs, Gpr(RA), DelaySlot},
     {IType(R4300i_BEQ, A0, V0, BranchForward), "BEQ", "A0, V0, 0x80001014", Gpr(A0) | Gpr(V0), NoGprs, DelaySlot},
     {IType(R4300i_BEQ, A0, V0, BranchBack), "BEQ", "A0, V0, 0x80001000", Gpr(A0) | Gpr(V0), NoGprs, DelaySlot},
-    {IType(R4300i_BEQ, A0, R0, BranchForward), "BEQZ", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
-    {IType(R4300i_BEQ, R0, R0, BranchForward), "B", "0x80001014", NoGprs, NoGprs, DelaySlot},
+    {IType(R4300i_BEQ, A0, R0, BranchForward), "BEQZ", "A0, 0x80001014", Gpr(A0) | Gpr(R0), NoGprs, DelaySlot},
+    {IType(R4300i_BEQ, R0, R0, BranchForward), "B", "0x80001014", Gpr(R0), NoGprs, DelaySlot},
     {IType(R4300i_BNE, A0, V0, BranchForward), "BNE", "A0, V0, 0x80001014", Gpr(A0) | Gpr(V0), NoGprs, DelaySlot},
-    {IType(R4300i_BNE, A0, R0, BranchForward), "BNEZ", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
+    {IType(R4300i_BNE, A0, R0, BranchForward), "BNEZ", "A0, 0x80001014", Gpr(A0) | Gpr(R0), NoGprs, DelaySlot},
     {IType(R4300i_BLEZ, A0, R0, BranchForward), "BLEZ", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
     {IType(R4300i_BGTZ, A0, R0, BranchForward), "BGTZ", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
     {IType(R4300i_ADDI, A0, V0, 0x10), "ADDI", "V0, A0, 0x0010", Gpr(A0), Gpr(V0), NoFlags},
@@ -149,10 +149,10 @@ const InstructionCase InstructionCases[] = {
     {Cop(R4300i_CP2, R4300i_COP2_CT, V0, 3, 0, 0), "CTC2", "V0, R3", Gpr(V0), NoGprs, NoFlags},
     {IType(R4300i_CP3, R0, R0, 0), "Reserved(CP3)", "", NoGprs, NoGprs, NoFlags},
     {IType(R4300i_BEQL, A0, V0, BranchForward), "BEQL", "A0, V0, 0x80001014", Gpr(A0) | Gpr(V0), NoGprs, DelaySlot},
-    {IType(R4300i_BEQL, A0, R0, BranchForward), "BEQZL", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
-    {IType(R4300i_BEQL, R0, R0, BranchForward), "B", "0x80001014", NoGprs, NoGprs, DelaySlot},
+    {IType(R4300i_BEQL, A0, R0, BranchForward), "BEQZL", "A0, 0x80001014", Gpr(A0) | Gpr(R0), NoGprs, DelaySlot},
+    {IType(R4300i_BEQL, R0, R0, BranchForward), "B", "0x80001014", Gpr(R0), NoGprs, DelaySlot},
     {IType(R4300i_BNEL, A0, V0, BranchForward), "BNEL", "A0, V0, 0x80001014", Gpr(A0) | Gpr(V0), NoGprs, DelaySlot},
-    {IType(R4300i_BNEL, A0, R0, BranchForward), "BNEZL", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
+    {IType(R4300i_BNEL, A0, R0, BranchForward), "BNEZL", "A0, 0x80001014", Gpr(A0) | Gpr(R0), NoGprs, DelaySlot},
     {IType(R4300i_BLEZL, A0, R0, BranchForward), "BLEZL", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
     {IType(R4300i_BGTZL, A0, R0, BranchForward), "BGTZL", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
     {IType(R4300i_DADDI, A0, V0, 0x10), "DADDI", "V0, A0, 0x0010", Gpr(A0), Gpr(V0), NoFlags},
@@ -188,7 +188,7 @@ const InstructionCase InstructionCases[] = {
     {IType(R4300i_SDC1, A0, 4, 0x10), "SDC1", "F4, 0x0010 (A0)", Gpr(A0), NoGprs, NoFlags},
     {IType(R4300i_SD, A0, V0, 0x10), "SD", "V0, 0x0010 (A0)", Gpr(A0) | Gpr(V0), NoGprs, NoFlags},
 
-    {Special(R0, R0, R0, 0, R4300i_SPECIAL_SLL), "NOP", "", NoGprs, NoGprs, NoFlags},
+    {Special(R0, R0, R0, 0, R4300i_SPECIAL_SLL), "NOP", "", Gpr(R0), Gpr(R0), NoFlags},
     {Special(R0, V0, T0, 4, R4300i_SPECIAL_SLL), "SLL", "T0, V0, 4", Gpr(V0), Gpr(T0), NoFlags},
     {Special(R0, V0, T0, 4, R4300i_SPECIAL_SRL), "SRL", "T0, V0, 4", Gpr(V0), Gpr(T0), NoFlags},
     {Special(R0, V0, T0, 4, R4300i_SPECIAL_SRA), "SRA", "T0, V0, 4", Gpr(V0), Gpr(T0), NoFlags},
@@ -245,7 +245,7 @@ const InstructionCase InstructionCases[] = {
 
     {RegImm(A0, R4300i_REGIMM_BLTZ, BranchForward), "BLTZ", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BGEZ, BranchForward), "BGEZ", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
-    {RegImm(R0, R4300i_REGIMM_BGEZ, BranchForward), "B", "0x80001014", NoGprs, NoGprs, DelaySlot},
+    {RegImm(R0, R4300i_REGIMM_BGEZ, BranchForward), "B", "0x80001014", Gpr(R0), NoGprs, DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BLTZL, BranchForward), "BLTZL", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BGEZL, BranchForward), "BGEZL", "A0, 0x80001014", Gpr(A0), NoGprs, DelaySlot},
     {RegImm(A0, R4300i_REGIMM_TGEI, 0x10), "TGEI", "A0, 0x0010", Gpr(A0), NoGprs, NoFlags},
@@ -256,7 +256,7 @@ const InstructionCase InstructionCases[] = {
     {RegImm(A0, R4300i_REGIMM_TNEI, 0x10), "TNEI", "A0, 0x0010", Gpr(A0), NoGprs, NoFlags},
     {RegImm(A0, R4300i_REGIMM_BLTZAL, BranchForward), "BLTZAL", "A0, 0x80001014", Gpr(A0), Gpr(RA), DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BGEZAL, BranchForward), "BGEZAL", "A0, 0x80001014", Gpr(A0), Gpr(RA), DelaySlot},
-    {RegImm(R0, R4300i_REGIMM_BGEZAL, BranchForward), "BAL", "0x80001014", NoGprs, Gpr(RA), DelaySlot},
+    {RegImm(R0, R4300i_REGIMM_BGEZAL, BranchForward), "BAL", "0x80001014", Gpr(R0), Gpr(RA), DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BLTZALL, BranchForward), "BLTZALL", "A0, 0x80001014", Gpr(A0), Gpr(RA), DelaySlot},
     {RegImm(A0, R4300i_REGIMM_BGEZALL, BranchForward), "BGEZALL", "A0, 0x80001014", Gpr(A0), Gpr(RA), DelaySlot},
 };
@@ -284,15 +284,40 @@ const DelaySlotCase DelaySlotCases[] = {
 
 static uint32_t ReadMask(const R4300iInstruction & Instruction)
 {
+    uint32_t Mask = NoGprs;
+    for (uint32_t Reg = 0; Reg < 32; Reg++)
+    {
+        if (Instruction.ReadsGPR(Reg))
+        {
+            Mask |= Gpr(Reg);
+        }
+    }
+    return Mask;
+}
+
+static uint32_t ReadRegistersMask(const R4300iInstruction & Instruction)
+{
     uint32_t Reg1 = 0, Reg2 = 0;
-    Instruction.ReadsGPR(Reg1, Reg2);
-    return (Gpr(Reg1) | Gpr(Reg2)) & ~Gpr(R0);
+    switch (Instruction.GPRReadRegisters(Reg1, Reg2))
+    {
+    case R4300iInstruction::GPRReadCount::NoRegisters: return NoGprs;
+    case R4300iInstruction::GPRReadCount::OneRegister: return Gpr(Reg1);
+    case R4300iInstruction::GPRReadCount::TwoRegisters: return Gpr(Reg1) | Gpr(Reg2);
+    }
+    return NoGprs;
 }
 
 static uint32_t WriteMask(const R4300iInstruction & Instruction)
 {
-    int32_t Reg = Instruction.WritesGPR();
-    return Reg > 0 ? Gpr(Reg) : NoGprs;
+    uint32_t Mask = NoGprs;
+    for (uint32_t Reg = 0; Reg < 32; Reg++)
+    {
+        if (Instruction.WritesGPR(Reg))
+        {
+            Mask |= Gpr(Reg);
+        }
+    }
+    return Mask;
 }
 
 static uint32_t FlagsOf(const R4300iInstruction & Instruction)
@@ -363,6 +388,12 @@ static uint32_t CheckInstruction(const InstructionCase & Case)
     if (Reads != Case.Reads)
     {
         printf("%08X %s: reads %s, expected %s\n", Case.Word, Case.Name, GprList(Reads).c_str(), GprList(Case.Reads).c_str());
+        Failures++;
+    }
+    uint32_t ReadRegisters = ReadRegistersMask(Instruction);
+    if (ReadRegisters != Case.Reads)
+    {
+        printf("%08X %s: GPRReadRegisters %s, expected %s\n", Case.Word, Case.Name, GprList(ReadRegisters).c_str(), GprList(Case.Reads).c_str());
         Failures++;
     }
     if (Writes != Case.Writes)

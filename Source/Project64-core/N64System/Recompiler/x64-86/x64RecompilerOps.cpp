@@ -142,11 +142,7 @@ void CX64RecompilerOps::Compile_Branch(RecompilerBranchCompare CompareType, bool
 
         if (Link)
         {
-            R4300iInstruction Instruction(m_CompilePC, m_Opcode.Value);
-            uint32_t ReadReg1, ReadReg2;
-            Instruction.ReadsGPR(ReadReg1, ReadReg2);
-
-            if (ReadReg1 != 31 && ReadReg2 != 31)
+            if (!m_Instruction.ReadsGPR(31))
             {
                 m_RegWorkingSet.UnMap_GPR(31, false);
                 m_RegWorkingSet.SetMipsRegLo(31, (uint32_t)m_CompilePC + 8);
@@ -408,11 +404,7 @@ void CX64RecompilerOps::Compile_BranchLikely(RecompilerBranchCompare CompareType
         m_Section->m_Cont.LinkLocation2 = asmjit::Label();
         if (Link)
         {
-            R4300iInstruction Instruction(m_CompilePC, m_Opcode.Value);
-            uint32_t ReadReg1, ReadReg2;
-            Instruction.ReadsGPR(ReadReg1, ReadReg2);
-
-            if (ReadReg1 != 31 && ReadReg2 != 31)
+            if (!m_Instruction.ReadsGPR(31))
             {
                 m_RegWorkingSet.UnMap_GPR(31, false);
                 m_RegWorkingSet.SetMipsRegLo(31, (uint32_t)(m_CompilePC + 8));
@@ -7075,7 +7067,7 @@ void CX64RecompilerOps::CompileLoadMemoryValue(asmjit::x86::Gp & AddressReg, con
     }
 
     CRegInfo ExitRegSet = m_RegWorkingSet.WithAddedCycles(g_GameSettings.countPerOp);
-    if (m_Instruction.WritesGPR() > 0 && ValueReg.isValid())
+    if (m_Opcode.rt != 0 && m_Instruction.WritesGPR(m_Opcode.rt) && ValueReg.isValid())
     {
         ExitRegSet.UnMap_GPR(m_Opcode.rt, false);
     }

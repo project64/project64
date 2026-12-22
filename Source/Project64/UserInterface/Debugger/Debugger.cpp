@@ -636,23 +636,13 @@ void CDebuggerUI::CPUStepStarted()
     {
         R4300iInstruction opInfo(g_Reg->m_PROGRAM_COUNTER, g_System->Opcode().Value);
 
-        if (m_Breakpoints->HaveAnyGPRWriteBP())
+        for (uint32_t Reg = 1; Reg < 32; Reg++)
         {
-            uint32_t nReg = opInfo.WritesGPR();
-            if (nReg != 0 && m_Breakpoints->HaveGPRWriteBP(nReg))
+            if ((m_Breakpoints->HaveGPRWriteBP(Reg) && opInfo.WritesGPR(Reg)) ||
+                (m_Breakpoints->HaveGPRReadBP(Reg) && opInfo.ReadsGPR(Reg)))
             {
                 g_Settings->SaveBool(Debugger_SteppingOps, true);
-            }
-        }
-
-        if (m_Breakpoints->HaveAnyGPRReadBP())
-        {
-            uint32_t nReg1 = 0, nReg2 = 0;
-            opInfo.ReadsGPR(nReg1, nReg2);
-
-            if ((nReg1 != 0 && m_Breakpoints->HaveGPRReadBP(nReg1)) || (nReg2 != 0 && m_Breakpoints->HaveGPRReadBP(nReg2)))
-            {
-                g_Settings->SaveBool(Debugger_SteppingOps, true);
+                break;
             }
         }
 

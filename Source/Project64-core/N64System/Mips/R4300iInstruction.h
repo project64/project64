@@ -8,6 +8,13 @@
 class R4300iInstruction
 {
 public:
+    enum class GPRReadCount
+    {
+        NoRegisters,
+        OneRegister,
+        TwoRegisters,
+    };
+
     R4300iInstruction();
     R4300iInstruction(uint64_t Address, uint32_t Instruction);
 
@@ -21,8 +28,10 @@ public:
 
     bool HasDelaySlot(void) const;
     bool DelaySlotEffectsCompare(uint32_t DelayInstruction) const;
-    void ReadsGPR(uint32_t & Reg1, uint32_t & Reg2) const;
-    int32_t WritesGPR(void) const;
+    GPRReadCount GPRReadRegisters(uint32_t & Reg1, uint32_t & Reg2) const;
+    bool GPRWriteRegister(uint32_t & Reg) const;
+    bool ReadsGPR(uint32_t Reg) const;
+    bool WritesGPR(uint32_t Reg) const;
     bool ReadsHI() const;
     bool ReadsLO() const;
     bool WritesHI() const;
@@ -94,6 +103,8 @@ public:
 
 private:
     static const char * FPR_Type(uint32_t COP1OpCode);
+    static bool IsShiftByImmediate(uint32_t Funct);
+    static bool IsShiftByRegister(uint32_t Funct);
 
     void DecodeName(std::string & Name, std::string & Param) const;
     void DecodeSpecialName(std::string & Name, std::string & Param) const;
