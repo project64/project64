@@ -25,7 +25,7 @@ class CRspProfiling
     typedef struct
     {
         SPECIAL_TIMERS Timer;
-        char * Name;
+        const char * Name;
     } TIMER_NAME;
 
     uint32_t m_CurrentTimerAddr, CurrentDisplayCount;
