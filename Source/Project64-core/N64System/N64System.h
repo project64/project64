@@ -39,6 +39,8 @@ class CN64System :
 public:
     typedef void (*CallBackFunction)(void *);
 
+    static const uint64_t NoBranchInDelaySlot = (uint64_t)-1;
+
     CN64System(CPlugins * Plugins, uint32_t randomizer_seed, bool SavesReadOnly, bool SyncSystem);
     virtual ~CN64System(void);
 
@@ -198,6 +200,7 @@ private:
     PIPELINE_STAGE m_PipelineStage;
     uint64_t m_JumpToLocation;
     uint64_t m_JumpDelayLocation;
+    uint64_t m_BranchInDelaySlotPC;
     uint32_t m_TLBLoadAddress;
     uint32_t m_TLBStoreAddress;
     uint32_t m_SyncCount;

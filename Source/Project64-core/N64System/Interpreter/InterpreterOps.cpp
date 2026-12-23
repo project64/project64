@@ -171,6 +171,7 @@ void R4300iOp::ExecuteOps(uint32_t Cycles)
             PipelineStage = PIPELINE_STAGE_PERMLOOP_DELAY_DONE;
             break;
         case PIPELINE_STAGE_JUMP:
+            m_System.m_BranchInDelaySlotPC = CN64System::NoBranchInDelaySlot;
             CheckTimer = (JumpToLocation < m_PROGRAM_COUNTER - 4 || TestTimer);
             m_PROGRAM_COUNTER = JumpToLocation;
             PipelineStage = PIPELINE_STAGE_NORMAL;
@@ -196,6 +197,7 @@ void R4300iOp::ExecuteOps(uint32_t Cycles)
             break;
         case PIPELINE_STAGE_JUMP_DELAY_SLOT:
             PipelineStage = PIPELINE_STAGE_JUMP;
+            m_System.m_BranchInDelaySlotPC = m_PROGRAM_COUNTER - 4;
             m_PROGRAM_COUNTER = JumpToLocation;
             JumpToLocation = JumpDelayLocation;
             updateInstructionMemory = true;

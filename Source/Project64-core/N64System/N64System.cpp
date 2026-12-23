@@ -43,6 +43,7 @@ CN64System::CN64System(CPlugins * Plugins, uint32_t randomizer_seed, bool SavesR
     m_PipelineStage(PIPELINE_STAGE_NORMAL),
     m_JumpToLocation(0),
     m_JumpDelayLocation(0),
+    m_BranchInDelaySlotPC(NoBranchInDelaySlot),
     m_TLBLoadAddress(0),
     m_TLBStoreAddress(0),
     m_SyncCount(0),

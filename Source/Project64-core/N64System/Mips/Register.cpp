@@ -642,7 +642,13 @@ void CRegisters::TriggerException(uint32_t ExceptionCode, uint32_t Coprocessor)
     CAUSE_REGISTER.ExceptionCode = ExceptionCode;
     CAUSE_REGISTER.CoprocessorUnitNumber = Coprocessor;
     CAUSE_REGISTER.BranchDelay = m_System.m_PipelineStage == PIPELINE_STAGE_JUMP || m_System.m_PipelineStage == PIPELINE_STAGE_PERMLOOP_DELAY_DONE;
-    EPC_REGISTER = (int64_t)((int32_t)m_PROGRAM_COUNTER - (CAUSE_REGISTER.BranchDelay ? 4 : 0));
+    uint64_t ExceptionPC = m_PROGRAM_COUNTER;
+    if (CAUSE_REGISTER.BranchDelay)
+    {
+        bool DelaySlotFollowsBranch = m_System.m_BranchInDelaySlotPC == CN64System::NoBranchInDelaySlot;
+        ExceptionPC = DelaySlotFollowsBranch ? m_PROGRAM_COUNTER - 4 : m_System.m_BranchInDelaySlotPC;
+    }
+    EPC_REGISTER = (int64_t)(int32_t)ExceptionPC;
     STATUS_REGISTER.ExceptionLevel = 1;
     m_System.m_TLB.COP0StatusChanged();
     m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
