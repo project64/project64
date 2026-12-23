@@ -1065,8 +1065,7 @@ void R4300iOp::BEQL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
 }
 
@@ -1078,8 +1077,7 @@ void R4300iOp::BNEL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
 }
 
@@ -1091,8 +1089,7 @@ void R4300iOp::BLEZL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
 }
 
@@ -1104,8 +1101,7 @@ void R4300iOp::BGTZL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
 }
 
@@ -2373,8 +2369,7 @@ void R4300iOp::REGIMM_BLTZL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
 }
 
@@ -2386,8 +2381,7 @@ void R4300iOp::REGIMM_BGEZL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
 }
 
@@ -2425,8 +2419,7 @@ void R4300iOp::REGIMM_BLTZALL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
     m_GPR[31].DW = (int32_t)(m_System.m_PipelineStage == PIPELINE_STAGE_JUMP_DELAY_SLOT ? m_System.m_JumpToLocation + 4 : m_PROGRAM_COUNTER + 8);
 }
@@ -2439,8 +2432,7 @@ void R4300iOp::REGIMM_BGEZALL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
     m_GPR[31].DW = (int32_t)(m_System.m_PipelineStage == PIPELINE_STAGE_JUMP_DELAY_SLOT ? m_System.m_JumpToLocation + 4 : m_PROGRAM_COUNTER + 8);
 }
@@ -2721,8 +2713,7 @@ void R4300iOp::COP1_BCFL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
 }
 
@@ -2739,8 +2730,7 @@ void R4300iOp::COP1_BCTL()
     }
     else
     {
-        m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
-        m_System.m_JumpToLocation = (m_PROGRAM_COUNTER) + 8;
+        m_System.AnnulDelaySlot();
     }
 }
 

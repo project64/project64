@@ -164,6 +164,7 @@ private:
     void NotifyCallback(CN64SystemCB Type);
     void DelayedJump(uint64_t JumpLocation);
     void DelayedRelativeJump(uint64_t RelativeLocation);
+    void AnnulDelaySlot();
 
     // CPU methods
     void ExecuteRecompiler();

@@ -2322,6 +2322,19 @@ void CN64System::DelayedRelativeJump(uint64_t RelativeLocation)
     }
 }
 
+void CN64System::AnnulDelaySlot()
+{
+    if (m_PipelineStage == PIPELINE_STAGE_JUMP)
+    {
+        m_JumpToLocation += 4;
+    }
+    else
+    {
+        m_PipelineStage = PIPELINE_STAGE_JUMP;
+        m_JumpToLocation = m_Reg.m_PROGRAM_COUNTER + 8;
+    }
+}
+
 void CN64System::RefreshScreen()
 {
     m_Plugins->RSP()->WaitForThread();
