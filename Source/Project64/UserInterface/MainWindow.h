@@ -122,10 +122,10 @@ private:
 
     static LRESULT CALLBACK MainGui_Proc(HWND, DWORD, WPARAM, LPARAM);
 
-    friend void RomBowserEnabledChanged(CMainGui * Gui);
-    friend void RomBowserColoumnsChanged(CMainGui * Gui);
-    friend void RomBrowserListChanged(CMainGui * Gui);
-    friend void DiscordRPCChanged(CMainGui * Gui);
+    static void RomBowserEnabledChanged(CMainGui * Gui);
+    static void RomBowserColoumnsChanged(CMainGui * Gui);
+    static void RomBrowserListChanged(CMainGui * Gui);
+    static void DiscordRPCChanged(CMainGui * Gui);
     static void LoadingInProgressChanged(CMainGui * Gui);
     static void GameLoaded(CMainGui * Gui);
     static void GamePaused(CMainGui * Gui);
