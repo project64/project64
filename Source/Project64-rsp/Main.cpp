@@ -108,7 +108,7 @@ uint32_t AsciiToHex(char * HexValue)
     return Value;
 }
 
-void DisplayError(char * Message, ...)
+void DisplayError(const char * Message, ...)
 {
     char Msg[400];
     va_list ap;

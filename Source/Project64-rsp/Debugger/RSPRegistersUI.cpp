@@ -492,6 +492,15 @@ void SetupRSP_GPRPanel(HWND hDlg)
     }
 }
 
+static void InsertRegisterTab(HWND hTab, int Index, const char * Title, int Panel)
+{
+    TC_ITEMA item;
+    item.mask = TCIF_TEXT | TCIF_PARAM;
+    item.pszText = const_cast<char *>(Title);
+    item.lParam = Panel;
+    ::SendMessageA(hTab, TCM_INSERTITEMA, (WPARAM)Index, (LPARAM)&item);
+}
+
 void SetupRSP_RegistersMain(HWND hDlg)
 {
 #define WindowWidth 630
@@ -502,24 +511,12 @@ void SetupRSP_RegistersMain(HWND hDlg)
                            hDlg, (HMENU)IDC_TAB_CONTROL, (HINSTANCE)hinstDLL, NULL);
     if (hTab)
     {
-        TC_ITEMA item;
         SendMessage(hTab, WM_SETFONT, (WPARAM)GetStockObject(DEFAULT_GUI_FONT), 0);
-        item.mask = TCIF_TEXT | TCIF_PARAM;
-        item.pszText = " General Purpose ";
-        item.lParam = GeneralPurpose;
-        (int)::SendMessageA(hTab, TCM_INSERTITEMA, (WPARAM)(int)(0), (LPARAM)(const TC_ITEMA *)(&item));
-        item.lParam = ControlProcessor0;
-        item.pszText = " Control Processor 0 ";
-        (int)::SendMessageA(hTab, TCM_INSERTITEMA, (WPARAM)(int)(1), (LPARAM)(const TC_ITEMA *)(&item));
-        item.lParam = HiddenRegisters;
-        item.pszText = " Hidden Registers ";
-        (int)::SendMessageA(hTab, TCM_INSERTITEMA, (WPARAM)(int)(2), (LPARAM)(const TC_ITEMA *)(&item));
-        item.lParam = Vector1;
-        item.pszText = " RSP Vectors $v0 - $v15 ";
-        (int)::SendMessageA(hTab, TCM_INSERTITEMA, (WPARAM)(int)(3), (LPARAM)(const TC_ITEMA *)(&item));
-        item.lParam = Vector2;
-        item.pszText = " RSP Vectors $v16 - $v31 ";
-        (int)::SendMessageA(hTab, TCM_INSERTITEMA, (WPARAM)(int)(4), (LPARAM)(const TC_ITEMA *)(&item));
+        InsertRegisterTab(hTab, 0, " General Purpose ", GeneralPurpose);
+        InsertRegisterTab(hTab, 1, " Control Processor 0 ", ControlProcessor0);
+        InsertRegisterTab(hTab, 2, " Hidden Registers ", HiddenRegisters);
+        InsertRegisterTab(hTab, 3, " RSP Vectors $v0 - $v15 ", Vector1);
+        InsertRegisterTab(hTab, 4, " RSP Vectors $v16 - $v31 ", Vector2);
     }
 
     SetupRSP_HiddenPanel(hDlg);
