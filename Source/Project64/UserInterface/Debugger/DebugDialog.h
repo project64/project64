@@ -98,9 +98,9 @@ public:
 
     void HideWindow(void)
     {
-        if (m_hWnd && ::IsWindow(m_hWnd))
+        if (this->m_hWnd && ::IsWindow(this->m_hWnd))
         {
-            ::EndDialog(m_hWnd, 0);
+            ::EndDialog(this->m_hWnd, 0);
         }
         if (m_DialogThread)
         {
@@ -117,7 +117,7 @@ public:
 
     void ShowWindow(void)
     {
-        if (m_hWnd == nullptr)
+        if (this->m_hWnd == nullptr)
         {
             DWORD ThreadID;
             ResetEvent(m_CreatedEvent);
@@ -127,13 +127,13 @@ public:
                 WriteTrace(TraceUserInterface, TraceError, "Failed to get window create notification");
             }
         }
-        if (m_hWnd)
+        if (this->m_hWnd)
         {
-            if (::IsIconic((HWND)m_hWnd))
+            if (::IsIconic((HWND)this->m_hWnd))
             {
-                SendMessage(m_hWnd, WM_SYSCOMMAND, SC_RESTORE, NULL);
+                SendMessage(this->m_hWnd, WM_SYSCOMMAND, SC_RESTORE, NULL);
             }
-            SetForegroundWindow((HWND)m_hWnd);
+            SetForegroundWindow((HWND)this->m_hWnd);
         }
     }
 
