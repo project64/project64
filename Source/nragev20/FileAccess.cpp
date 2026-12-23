@@ -964,7 +964,7 @@ BOOL SendFilestoList( HWND hDlgItem, WORD wType )
 
     WIN32_FIND_DATA FindFile;
     TCHAR szPattern[MAX_PATH + 10];
-    TCHAR *pszExtensions;
+    const TCHAR *pszExtensions;
     BOOL Success;
 
     switch( wType )
@@ -984,7 +984,7 @@ BOOL SendFilestoList( HWND hDlgItem, WORD wType )
     }
 
     TCHAR *pcPoint;
-    TCHAR *pszExt;
+    const TCHAR *pszExt;
     bool bValidFile;
 
     hFindFile = FindFirstFile( szPattern, &FindFile );
@@ -1119,7 +1119,7 @@ bool BrowseFile( HWND hDlg, TCHAR *pszFileName, DWORD dwType, bool fSave )
     DWORD dwFlags = /*OFN_DONTADDTORECENT |*/ OFN_NOCHANGEDIR;
     dwFlags |= (fSave)  ? OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT
                         : OFN_HIDEREADONLY | OFN_FILEMUSTEXIST;
-    TCHAR *pszExt = NULL;
+    const TCHAR *pszExt = NULL;
 
     TCHAR *pszTemp = pszFilter;
     int nFilters = 0;

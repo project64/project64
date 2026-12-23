@@ -47,7 +47,7 @@ typedef struct _GBCART
 bool LoadCart(LPGBCART Cart, LPCTSTR RomFile, LPCTSTR RamFile, LPCTSTR TdfFile);
 // bool ReadCart(LPGBCART Cart, WORD dwAddress, BYTE *Data);
 // bool WriteCart(LPGBCART Cart, WORD dwAddress, BYTE *Data);
-bool SaveCart(LPGBCART Cart, LPTSTR SaveFile, LPTSTR TimeFile);
+bool SaveCart(LPGBCART Cart, LPCTSTR SaveFile, LPCTSTR TimeFile);
 bool UnloadCart(LPGBCART Cart);
 
 /*

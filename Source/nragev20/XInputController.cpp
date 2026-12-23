@@ -407,7 +407,7 @@ TCHAR * GetN64ButtonFromXInputControl( LPXCONTROLLER gController, int XInputButt
     return GetN64ButtonNameFromButtonCode( N64ButtonCode );
 }
 
-TCHAR * GetN64ButtonArrayFromXAnalog( LPXCONTROLLER gController, int XThStickOrXDpad )
+const TCHAR * GetN64ButtonArrayFromXAnalog( LPXCONTROLLER gController, int XThStickOrXDpad )
 {
     using namespace N64_BUTTONS;
 

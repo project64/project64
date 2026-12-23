@@ -1961,7 +1961,7 @@ BOOL CALLBACK ModifierTabProc( HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
             lvItem.mask = LVIF_TEXT | LVIF_PARAM;
             lvItem.iItem = 0;
             lvItem.iSubItem = 0;
-            lvItem.pszText = _T("");
+            lvItem.pszText = const_cast<LPTSTR>(_T(""));
 
             ListView_SetItemCount( hDlgItem, pcController->nModifiers );
             for( lvItem.lParam = 0; lvItem.lParam < pcController->nModifiers; ++lvItem.lParam )
@@ -3736,7 +3736,7 @@ bool GetButtonText( const BUTTON& btnButton, LPTSTR Buffer )
                         IDS_C_YAXIS,
                         IDS_C_WHEEL,
                         IDS_C_BUTTON };
-    const LPTSTR AxeID[] = {    TEXT( " +" ),
+    const LPCTSTR AxeID[] = {    TEXT( " +" ),
                         TEXT( " -" ),
                         TEXT( " /\\" ),
                         TEXT( " >" ),
@@ -3744,7 +3744,7 @@ bool GetButtonText( const BUTTON& btnButton, LPTSTR Buffer )
                         TEXT( " <" ) };
     TCHAR a[16], b[16], buff[16]; // We have to allocate the space, stack is easier than P_malloc
     TCHAR Btn[6];
-    LPTSTR Text[] = {a, b, NULL };
+    LPCTSTR Text[] = {a, b, NULL };
     bool bReturn = true;
     DIDEVICEOBJECTINSTANCE didoi;
     didoi.dwSize = sizeof(DIDEVICEOBJECTINSTANCE);
@@ -3752,50 +3752,50 @@ bool GetButtonText( const BUTTON& btnButton, LPTSTR Buffer )
     switch ( btnButton.bBtnType )
     {
     case DT_JOYBUTTON:
-        LoadString( g_hResourceDLL, iDevice[1], Text[0], 16 );
-        LoadString( g_hResourceDLL, iGamepad[12], Text[1], 16 );
+        LoadString( g_hResourceDLL, iDevice[1], a, 16 );
+        LoadString( g_hResourceDLL, iGamepad[12], b, 16 );
         Text[2] = Btn;
         wsprintf( Btn, TEXT( "%02u" ), btnButton.bOffset );
         break;
     case DT_JOYAXE:
-        LoadString( g_hResourceDLL, iDevice[1], Text[0], 16 );
-        LoadString( g_hResourceDLL, iGamepad[btnButton.bOffset], Text[1], 16 );
+        LoadString( g_hResourceDLL, iDevice[1], a, 16 );
+        LoadString( g_hResourceDLL, iGamepad[btnButton.bOffset], b, 16 );
         Text[2] = AxeID[btnButton.bAxisID];
         break;
     case DT_JOYSLIDER:
-        LoadString( g_hResourceDLL, iDevice[1], Text[0], 16 );
+        LoadString( g_hResourceDLL, iDevice[1], a, 16 );
         LoadString( g_hResourceDLL, iGamepad[btnButton.bOffset], buff, 16 );
-        wsprintf(Text[1], buff, btnButton.bOffset - 5 );
+        wsprintf(b, buff, btnButton.bOffset - 5 );
         Text[2] = AxeID[btnButton.bAxisID];
     case DT_JOYPOV:
-        LoadString( g_hResourceDLL, iDevice[1], Text[0], 16 );
+        LoadString( g_hResourceDLL, iDevice[1], a, 16 );
         LoadString( g_hResourceDLL, iGamepad[btnButton.bOffset], buff, 16 );
-        wsprintf(Text[1], buff, btnButton.bOffset - 7 );
+        wsprintf(b, buff, btnButton.bOffset - 7 );
         Text[2] = AxeID[2 + btnButton.bAxisID];
         break;
     case DT_KEYBUTTON:
-        LoadString( g_hResourceDLL, iDevice[2], Text[0], 16 );
+        LoadString( g_hResourceDLL, iDevice[2], a, 16 );
         // TODO: This is great! Can we do this for all of them?
         if (btnButton.parentDevice->didHandle->GetObjectInfo(&didoi, btnButton.bOffset, DIPH_BYOFFSET) == DI_OK)
             Text[1] = didoi.tszName;
         else
-        LoadString( g_hResourceDLL, IDS_C_UNKNOWN, Text[1], 16 );
+        LoadString( g_hResourceDLL, IDS_C_UNKNOWN, b, 16 );
         Text[2] = TEXT( "" );
         break;
     case DT_MOUSEBUTTON:
-        LoadString( g_hResourceDLL, iDevice[3], Text[0], 16 );
-        LoadString( g_hResourceDLL, iMouse[3], Text[1], 16 );
+        LoadString( g_hResourceDLL, iDevice[3], a, 16 );
+        LoadString( g_hResourceDLL, iMouse[3], b, 16 );
         Text[2] = Btn;
         wsprintf( Btn, TEXT( "%02u" ), btnButton.bOffset );
         break;
     case DT_MOUSEAXE:
-        LoadString( g_hResourceDLL, iDevice[3], Text[0], 16 );
-        LoadString( g_hResourceDLL, iMouse[btnButton.bOffset], Text[1], 16 );
+        LoadString( g_hResourceDLL, iDevice[3], a, 16 );
+        LoadString( g_hResourceDLL, iMouse[btnButton.bOffset], b, 16 );
         Text[2] = AxeID[btnButton.bAxisID];
         break;
     case DT_UNASSIGNED:
     default:
-        LoadString( g_hResourceDLL, iDevice[0], Text[0], 16 );
+        LoadString( g_hResourceDLL, iDevice[0], a, 16 );
         Text[1] = Text[2] = TEXT( "" );
         bReturn = false;
     }

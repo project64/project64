@@ -1185,7 +1185,7 @@ bool WriteCartCamera(LPGBCART Cart, WORD dwAddress, BYTE *Data)
     return true;
 }
 
-bool SaveCart(LPGBCART Cart, LPTSTR SaveFile, LPTSTR TimeFile)
+bool SaveCart(LPGBCART Cart, LPCTSTR SaveFile, LPCTSTR TimeFile)
 {
     DWORD NumQuarterBlocks = 0;
     gbCartRTC RTCTimer;
