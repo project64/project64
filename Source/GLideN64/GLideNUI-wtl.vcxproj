@@ -35,6 +35,7 @@
     <ClCompile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
+      <ConformanceMode>false</ConformanceMode>
       <ForcedIncludeFiles>
         windows.h;
         shellapi.h;
