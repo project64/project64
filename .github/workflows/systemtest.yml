@@ -1,0 +1,59 @@
+name: n64-systemtest
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+env:
+  SYSTEMTEST_ROM_REPO: project64/n64-systemtest
+  SYSTEMTEST_ROM_TAG: v3.0.0-1d87f63
+  MESA_VERSION: 26.3.2
+
+jobs:
+  systemtest:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Win32
+            mesa-arch: x86
+          - platform: x64
+            mesa-arch: x64
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check out GLideN64
+        run: git submodule update --init --depth 1 Source/GLideN64/Source
+      - name: Build
+        run: |
+          $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          foreach ($project in 'Source/Project64/Project64.vcxproj', 'Source/GLideN64/GLideN64.vcxproj') {
+            & $msbuild $project -p:Configuration=Release -p:Platform=${{ matrix.platform }} -p:SolutionDir=$env:GITHUB_WORKSPACE/ -m -v:minimal -nologo
+            if ($LASTEXITCODE -ne 0) { throw "$project failed to build" }
+          }
+      - name: Download n64-systemtest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download $env:SYSTEMTEST_ROM_TAG --repo $env:SYSTEMTEST_ROM_REPO --pattern n64-systemtest-base.z64 --dir $env:RUNNER_TEMP/rom
+      - name: Download Mesa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $env:MESA_VERSION --repo pal1000/mesa-dist-win --pattern "mesa3d-$env:MESA_VERSION-release-msvc.7z" --dir $env:RUNNER_TEMP
+          7z x "$env:RUNNER_TEMP/mesa3d-$env:MESA_VERSION-release-msvc.7z" "-o$env:RUNNER_TEMP/mesa" '${{ matrix.mesa-arch }}/opengl32.dll' '${{ matrix.mesa-arch }}/libgallium_wgl.dll'
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to extract Mesa' }
+      - name: Run n64-systemtest
+        env:
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          $rom = Get-ChildItem $env:RUNNER_TEMP/rom -Filter *.z64 | Select-Object -First 1
+          Source/Script/systemtest.ps1 -Platform ${{ matrix.platform }} -Rom $rom.FullName -WorkDir $env:RUNNER_TEMP/systemtest -OpenGLDir $env:RUNNER_TEMP/mesa/${{ matrix.mesa-arch }}
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: n64-systemtest-${{ matrix.platform }}
+          path: ${{ runner.temp }}/systemtest/n64-systemtest.log
+          if-no-files-found: ignore
