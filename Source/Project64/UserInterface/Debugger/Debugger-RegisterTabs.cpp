@@ -710,7 +710,7 @@ CRect CRegisterTabs::GetPageRect()
     return pageRect;
 }
 
-CWindow CRegisterTabs::AddTab(char * caption, int dialogId, DLGPROC dlgProc)
+CWindow CRegisterTabs::AddTab(const char * caption, int dialogId, DLGPROC dlgProc)
 {
     AddItem(stdstr(caption).ToUTF16().c_str());
 

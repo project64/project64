@@ -841,7 +841,7 @@ void CRomBrowser::RomList_GetDispInfo(LPARAM pnmh)
     }
     if (lpdi->item.pszText == nullptr || wcslen(lpdi->item.pszText) == 0)
     {
-        lpdi->item.pszText = L" ";
+        lpdi->item.pszText = const_cast<LPWSTR>(L" ");
     }
 }
 

@@ -15,56 +15,20 @@ LRESULT CDebugTlb::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 {
     DlgSavePos_Init(DebuggerUI_TLBPos);
 
-    LV_COLUMN col;
     float DPIScale = CClientDC(m_hWnd).GetDeviceCaps(LOGPIXELSX) / 96.0f;
 
-    col.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT | LVCF_SUBITEM;
-    col.fmt = LVCFMT_LEFT;
+    CListViewCtrl EntriesList(GetDlgItem(IDC_LIST));
+    EntriesList.InsertColumn(0, L"Index", LVCFMT_LEFT, (int)(40 * DPIScale), 0);
+    EntriesList.InsertColumn(1, L"Page mask", LVCFMT_LEFT, (int)(90 * DPIScale), 1);
+    EntriesList.InsertColumn(2, L"Entry Hi", LVCFMT_LEFT, (int)(90 * DPIScale), 2);
+    EntriesList.InsertColumn(3, L"Entry Lo0", LVCFMT_LEFT, (int)(90 * DPIScale), 3);
+    EntriesList.InsertColumn(4, L"Entry Lo1", LVCFMT_LEFT, (int)(90 * DPIScale), 4);
 
-    col.pszText = L"Index";
-    col.cx = (int)(40 * DPIScale);
-    col.iSubItem = 0;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST), 0, &col);
-
-    col.pszText = L"Page mask";
-    col.cx = (int)(90 * DPIScale);
-    col.iSubItem = 1;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST), 1, &col);
-
-    col.pszText = L"Entry Hi";
-    col.cx = (int)(90 * DPIScale);
-    col.iSubItem = 2;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST), 2, &col);
-
-    col.pszText = L"Entry Lo0";
-    col.cx = (int)(90 * DPIScale);
-    col.iSubItem = 3;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST), 3, &col);
-
-    col.pszText = L"Entry Lo1";
-    col.cx = (int)(90 * DPIScale);
-    col.iSubItem = 4;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST), 4, &col);
-
-    col.pszText = L"Index";
-    col.cx = (int)(40 * DPIScale);
-    col.iSubItem = 0;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST2), 0, &col);
-
-    col.pszText = L"Valid";
-    col.cx = (int)(40 * DPIScale);
-    col.iSubItem = 1;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST2), 1, &col);
-
-    col.pszText = L"Dirty";
-    col.cx = (int)(40 * DPIScale);
-    col.iSubItem = 2;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST2), 2, &col);
-
-    col.pszText = L"Rule";
-    col.cx = (int)(270 * DPIScale);
-    col.iSubItem = 3;
-    ListView_InsertColumn(GetDlgItem(IDC_LIST2), 3, &col);
+    CListViewCtrl RulesList(GetDlgItem(IDC_LIST2));
+    RulesList.InsertColumn(0, L"Index", LVCFMT_LEFT, (int)(40 * DPIScale), 0);
+    RulesList.InsertColumn(1, L"Valid", LVCFMT_LEFT, (int)(40 * DPIScale), 1);
+    RulesList.InsertColumn(2, L"Dirty", LVCFMT_LEFT, (int)(40 * DPIScale), 2);
+    RulesList.InsertColumn(3, L"Rule", LVCFMT_LEFT, (int)(270 * DPIScale), 3);
 
     RefreshTLBWindow();
     SendMessage(GetDlgItem(IDC_TLB_ENTRIES), BM_SETCHECK, BST_CHECKED, 0);

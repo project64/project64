@@ -14,7 +14,7 @@ static CN64Image * GetThisImage(duk_context * ctx)
     if (image == nullptr)
     {
         duk_push_error_object(ctx, DUK_ERR_ERROR, "internal image object is null");
-        return duk_throw(ctx);
+        duk_throw_raw(ctx);
     }
 
     return image;

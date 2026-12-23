@@ -43,7 +43,7 @@ public:
     void Attach(HWND hWndNew, CDebuggerUI * debugger);
     HWND Detach();
 
-    CWindow AddTab(char * caption, int dialogId, DLGPROC dlgProc);
+    CWindow AddTab(const char * caption, int dialogId, DLGPROC dlgProc);
     void ShowTab(int nPage);
     CRect GetPageRect();
     void RedrawCurrentTab();
@@ -98,7 +98,7 @@ private:
 
     static constexpr FieldPair SPPC = {IDC_SP_PC_LBL, IDC_SP_PC_EDIT};
 
-    static constexpr char * ExceptionCodes[] = {
+    static constexpr const char * ExceptionCodes[] = {
         "Interrupt",
         "TLB mod",
         "TLB load/fetch",

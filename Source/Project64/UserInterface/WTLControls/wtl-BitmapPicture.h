@@ -26,7 +26,7 @@ private:
     CBitmapPicture(const CBitmapPicture &);
     CBitmapPicture & operator=(const CBitmapPicture &);
 
-    bool CBitmapPicture::SetBitmap(HBITMAP hBitmap);
+    bool SetBitmap(HBITMAP hBitmap);
 
     int m_nResourceID;
     std::wstring m_strResourceName;
