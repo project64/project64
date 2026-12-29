@@ -2,38 +2,36 @@
 SETLOCAL
 
 set BuildMode=Release
-if not "%1" == "" set BuildMode=%1
-if "%1" == "debug" set BuildMode=Debug
-if "%1" == "release" set BuildMode=Release
+if /I "%~1" == "debug" set BuildMode=Debug
 
-set MSVC-BUILDER=
-set origdir=%cd%
-cd /d %~dp0..\..\
-set base_dir=%cd%
-cd /d %origdir%
+set Platform=Win32
+if /I "%~2" == "x64" set Platform=x64
 
-if exist "C:\Program Files (x86)\Microsoft Visual Studio 14.0\Common7\IDE\devenv.com" ( set MSVC-BUILDER="C:\Program Files (x86)\Microsoft Visual Studio 14.0\Common7\IDE\devenv.com")
-if exist "C:\Program Files\Microsoft Visual Studio 14.0\Common7\IDE\devenv.com" ( set MSVC-BUILDER="C:\Program Files\Microsoft Visual Studio 14.0\Common7\IDE\devenv.com")
+for %%i in ("%~dp0..\..") do set base_dir=%%~fi
 
-if %MSVC-BUILDER% == "" ( 
-	echo can not find visual studio 2015
-	goto :end
+set VSWHERE="%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if not exist %VSWHERE% (
+	echo can not find the Visual Studio installer
+	goto :EndErr
 )
 
-:: Build Win32 version of the software
-%MSVC-BUILDER% "%base_dir%\Project64.sln" /rebuild "%BuildMode%|Win32"
+set MSBUILD=
+for /f "usebackq delims=" %%i in (`%VSWHERE% -version [17.0^,18.0^) -latest -products * -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find MSBuild\**\Bin\MSBuild.exe`) do if not defined MSBUILD set MSBUILD="%%i"
+if not defined MSBUILD (
+	echo can not find Visual Studio 2022 with the C++ tools
+	goto :EndErr
+)
+
+%MSBUILD% "%base_dir%\Project64.sln" -t:Rebuild -p:Configuration=%BuildMode% -p:Platform=%Platform% -m -v:minimal -nologo
 set Result=%ERRORLEVEL%
 echo Done - ERRORLEVEL: %Result%
 IF %Result% NEQ 0 goto :EndErr
 
 echo Build ok
-goto :end
-
-:EndErr
-ENDLOCAL
-echo Build failed
-exit /B 1
-
-:End
 ENDLOCAL
 exit /B 0
+
+:EndErr
+echo Build failed
+ENDLOCAL
+exit /B 1
