@@ -72,6 +72,10 @@ public:
     {
         return m_PrivilegeMode == PrivilegeMode_Kernel || !m_AddressSize32bit;
     }
+    bool UserMode32BitAddressing() const
+    {
+        return m_PrivilegeMode == PrivilegeMode_User && m_AddressSize32bit;
+    }
     bool VAddrUnused32(uint32_t VAddr)
     {
         return m_PrivilegeMode != PrivilegeMode_Kernel && VAddrMemorySegment((int32_t)VAddr) == MemorySegment_Unused;

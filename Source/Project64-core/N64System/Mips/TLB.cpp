@@ -54,6 +54,10 @@ void CTLB::Reset(bool InvalidateTLB)
 bool CTLB::AddressDefined(uint64_t VAddr, bool & Dirty)
 {
     Dirty = true;
+    if (UserMode32BitAddressing())
+    {
+        VAddr = (uint64_t)((int32_t)VAddr);
+    }
     MemorySegment Segment = VAddrMemorySegment(VAddr);
     if (Segment == MemorySegment_Mapped)
     {
@@ -197,6 +201,10 @@ void CTLB::COP0StatusChanged(void)
 {
     bool ExceptionMode = m_Reg.STATUS_REGISTER.ExceptionLevel || m_Reg.STATUS_REGISTER.ErrorLevel;
     m_PrivilegeMode = ExceptionMode ? PrivilegeMode_Kernel : m_Reg.STATUS_REGISTER.PrivilegeMode;
+    if (m_PrivilegeMode == PrivilegeMode_Reserved)
+    {
+        m_PrivilegeMode = PrivilegeMode_User;
+    }
     m_ReverseEndian = m_PrivilegeMode == PrivilegeMode_User && m_Reg.STATUS_REGISTER.RE;
     switch (m_PrivilegeMode)
     {
@@ -315,6 +323,10 @@ bool CTLB::VAddrToPAddrCached(uint64_t VAddr, uint32_t & PAddr, bool & MemoryUnu
 {
     MemoryUnused = false;
     Cached = false;
+    if (UserMode32BitAddressing())
+    {
+        VAddr = (uint64_t)((int32_t)VAddr);
+    }
 #if defined(__i386__) || defined(_M_IX86)
     if (g_GameSettings.core32Bit && (uint64_t)((int32_t)VAddr) != VAddr)
     {

@@ -600,11 +600,19 @@ void CRegisters::TriggerAddressException(uint64_t Address, uint32_t ExceptionCod
             ExceptionCode = EXC_MOD;
         }
     }
-    BAD_VADDR_REGISTER = Address;
-    ENTRYHI_REGISTER.SetFromAddress(Address);
-    CONTEXT_REGISTER.BadVPN2 = Address >> 13;
-    XCONTEXT_REGISTER.BadVPN2 = Address >> 13;
-    XCONTEXT_REGISTER.R = Address >> 62;
+    uint64_t BadVAddr = Address;
+    uint64_t TranslatedAddress = Address;
+    if (m_TLB.UserMode32BitAddressing() && (Address & 0x80000000) == 0)
+    {
+        // Hardware keeps only bits 61:40 and 31:0 of a 32-bit user mode fault address in BadVAddr
+        BadVAddr = Address & 0x3FFFFF00FFFFFFFF;
+        TranslatedAddress = (uint32_t)Address;
+    }
+    BAD_VADDR_REGISTER = BadVAddr;
+    ENTRYHI_REGISTER.SetFromAddress(TranslatedAddress);
+    CONTEXT_REGISTER.BadVPN2 = TranslatedAddress >> 13;
+    XCONTEXT_REGISTER.BadVPN2 = TranslatedAddress >> 13;
+    XCONTEXT_REGISTER.R = TranslatedAddress >> 62;
 
     TriggerException(ExceptionCode, 0);
     if (SpecialOffset)

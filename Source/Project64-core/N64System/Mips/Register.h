@@ -75,7 +75,8 @@ enum PRIVILEGE_MODE : unsigned
 {
     PrivilegeMode_Kernel,
     PrivilegeMode_Supervisor,
-    PrivilegeMode_User
+    PrivilegeMode_User,
+    PrivilegeMode_Reserved,
 };
 
 union COP0Status
