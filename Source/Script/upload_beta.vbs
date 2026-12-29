@@ -33,7 +33,7 @@ sub CreateUploadTarget()
 
     Dim objHTTP
     Set objHTTP = CreateObject("MSXML2.XMLHTTP")
-    objHTTP.open "GET", BuildUrl & "buildTimestamp", False
+    objHTTP.open "GET", BuildUrl & "buildTimestamp?format=yyyy-MM-dd%20HH:mm:ss", False
     objHTTP.send
     if (objHTTP.status <> 200) then
         WScript.StdOut.WriteLine "failed to get job timestamp (" & BuildUrl & "buildTimestamp)"
@@ -55,7 +55,7 @@ sub CreateUploadTarget()
 
     Dim xmlDoc
     Set xmlDoc = objHTTP.responseXML
-    Set objLst = xmlDoc.getElementsByTagName("freeStyleBuild")
+    Set objLst = xmlDoc.getElementsByTagName("workflowRun")
 
     Dim ProductDescription
     For each elem in objLst
@@ -96,9 +96,9 @@ sub CreateUploadTarget()
     dim data
     data = "option=com_betafile"
     data = data & "&task=CreateProduct"
-    data = data & "&password="&WScript.Arguments(1)
-    data = data & "&jform[product_name]="&WScript.Arguments(3)
-    data = data & "&jform[product_desc]="&ProductDescription
+    data = data & "&password="&FormEncode(WScript.Arguments(1))
+    data = data & "&jform[product_name]="&FormEncode(WScript.Arguments(3))
+    data = data & "&jform[product_desc]="&FormEncode(ProductDescription)
     data = data & "&jform[product_date]="&Year(build_date) & "-" & Month(build_date) & "-" & Day(build_date) & " " & Hour(build_date) & ":" & Minute(build_date) & ":" & Second(build_date)
     
     Set objHTTP = CreateObject("Microsoft.XMLHTTP")
@@ -116,6 +116,11 @@ sub CreateUploadTarget()
 
     Set objHTTP = Nothing
 end sub
+
+' Escapes the characters that would otherwise end or change a form field
+Function FormEncode(Text)
+    FormEncode = Replace(Replace(Replace(Text, "%", "%25"), "&", "%26"), "+", "%2B")
+End Function
 
 sub UploadFiles()
     DirToUpload = WScript.Arguments(2)
