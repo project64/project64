@@ -1,0 +1,99 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' }}
+
+env:
+  SYSTEMTEST_ROM_REPO: project64/n64-systemtest
+  SYSTEMTEST_ROM_TAG: v3.0.0-1d87f63
+  MESA_VERSION: 26.3.2
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [Win32, x64]
+    steps:
+      # The build number in the version is the commit count, so the whole history is needed.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check out submodules
+        run: git submodule update --init --recursive --depth 1
+      - name: Build
+        run: |
+          $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          & $msbuild Project64.sln -p:Configuration=Release -p:Platform=${{ matrix.platform }} -m -v:minimal -nologo
+          if ($LASTEXITCODE -ne 0) { throw 'Project64.sln failed to build' }
+      - name: Package
+        run: |
+          $version = & Source/Script/SetGitProperties.cmd | Select-Object -First 1
+          "PACKAGE=Project64-$version-${{ matrix.platform }}" >> $env:GITHUB_ENV
+          & Source/Script/package_zip.cmd "Project64-$version-${{ matrix.platform }}.zip" ${{ matrix.platform }}
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+      - name: Check package contents
+        run: |
+          $required = 'Project64.exe', 'Config/Project64.rdb', 'Lang/English.pj.Lang', 'Plugin/Audio/Project64-Audio.dll', 'Plugin/GFX/Project64-Video.dll', 'Plugin/GFX/GLideN64/GLideN64.dll', 'Plugin/Input/Project64-Input.dll', 'Plugin/Input/PJ64_NRage.dll', 'Plugin/RSP/Project64-RSP.dll'
+          $missing = @($required | Where-Object { -not (Test-Path "Bin/Package/$_" -PathType Leaf) })
+          if ($missing.Count -ne 0) { throw "The package has no $($missing -join ', ')" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE }}
+          path: Bin/Package/
+          if-no-files-found: error
+
+  systemtest:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Win32
+            mesa-arch: x86
+          - platform: x64
+            mesa-arch: x64
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Project64-*-${{ matrix.platform }}
+          path: ${{ runner.temp }}/project64
+          merge-multiple: true
+      - name: Download n64-systemtest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download $env:SYSTEMTEST_ROM_TAG --repo $env:SYSTEMTEST_ROM_REPO --pattern n64-systemtest-base.z64 --dir $env:RUNNER_TEMP/rom
+      - name: Download Mesa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $env:MESA_VERSION --repo pal1000/mesa-dist-win --pattern "mesa3d-$env:MESA_VERSION-release-msvc.7z" --dir $env:RUNNER_TEMP
+          7z x "$env:RUNNER_TEMP/mesa3d-$env:MESA_VERSION-release-msvc.7z" "-o$env:RUNNER_TEMP/mesa" '${{ matrix.mesa-arch }}/opengl32.dll' '${{ matrix.mesa-arch }}/libgallium_wgl.dll'
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to extract Mesa' }
+      - name: Run n64-systemtest
+        env:
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          $rom = Get-ChildItem $env:RUNNER_TEMP/rom -Filter *.z64 | Select-Object -First 1
+          Source/Script/systemtest.ps1 -Platform ${{ matrix.platform }} -Project64Dir $env:RUNNER_TEMP/project64 -Rom $rom.FullName -WorkDir $env:RUNNER_TEMP/systemtest -OpenGLDir $env:RUNNER_TEMP/mesa/${{ matrix.mesa-arch }}
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: n64-systemtest-${{ matrix.platform }}
+          path: ${{ runner.temp }}/systemtest/n64-systemtest.log
+          if-no-files-found: ignore

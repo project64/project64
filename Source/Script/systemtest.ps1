@@ -1,5 +1,6 @@
 param(
     [Parameter(Mandatory)] [ValidateSet('Win32', 'x64')] [string] $Platform,
+    [Parameter(Mandatory)] [string] $Project64Dir,
     [Parameter(Mandatory)] [string] $Rom,
     [Parameter(Mandatory)] [string] $WorkDir,
     [string] $OpenGLDir,
@@ -7,7 +8,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$Root = Resolve-Path "$PSScriptRoot\..\.."
 $Rom = Resolve-Path $Rom
 $Log = Join-Path $WorkDir 'n64-systemtest.log'
 $CpuInterpreter = 1
@@ -18,11 +18,7 @@ function Write-Annotation([string] $Message) {
 }
 
 Remove-Item $WorkDir -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force "$WorkDir\Config", "$WorkDir\Lang" | Out-Null
-Copy-Item "$Root\Bin\$Platform\Release\Project64.exe" $WorkDir
-Copy-Item "$Root\Plugin\$Platform" "$WorkDir\Plugin" -Recurse
-Copy-Item "$Root\Lang\English.pj.Lang" "$WorkDir\Lang"
-Copy-Item "$Root\Config\*.rdb", "$Root\Config\*.rdx", "$Root\Config\*.rdn" "$WorkDir\Config"
+Copy-Item $Project64Dir $WorkDir -Recurse
 if ($OpenGLDir) {
     Copy-Item "$OpenGLDir\opengl32.dll", "$OpenGLDir\libgallium_wgl.dll" $WorkDir
 }
