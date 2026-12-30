@@ -451,6 +451,78 @@ int R4300iInstruction::NumBytesToStore() const
     }
 }
 
+uint32_t R4300iInstruction::CycleCount() const
+{
+    if (op == R4300i_SPECIAL)
+    {
+        return SpecialCycleCount(funct);
+    }
+    if (op == R4300i_CP0 && (fmt == R4300i_COP0_MT || fmt == R4300i_COP0_DMT))
+    {
+        return 2;
+    }
+    if (op == R4300i_CP1 && (fmt == R4300i_COP1_S || fmt == R4300i_COP1_D))
+    {
+        return FloatCycleCount(fmt == R4300i_COP1_D, funct);
+    }
+    if (op == R4300i_CP1 && (fmt == R4300i_COP1_W || fmt == R4300i_COP1_L))
+    {
+        return funct == R4300i_COP1_FUNCT_CVT_S || funct == R4300i_COP1_FUNCT_CVT_D ? 5 : 1;
+    }
+    return 1;
+}
+
+uint32_t R4300iInstruction::SpecialCycleCount(uint32_t Funct)
+{
+    switch (Funct)
+    {
+    case R4300i_SPECIAL_MULT:
+    case R4300i_SPECIAL_MULTU:
+        return 5;
+    case R4300i_SPECIAL_DMULT:
+    case R4300i_SPECIAL_DMULTU:
+        return 8;
+    case R4300i_SPECIAL_DIV:
+    case R4300i_SPECIAL_DIVU:
+        return 37;
+    case R4300i_SPECIAL_DDIV:
+    case R4300i_SPECIAL_DDIVU:
+        return 69;
+    default:
+        return 1;
+    }
+}
+
+uint32_t R4300iInstruction::FloatCycleCount(bool Double, uint32_t Funct)
+{
+    switch (Funct)
+    {
+    case R4300i_COP1_FUNCT_ADD:
+    case R4300i_COP1_FUNCT_SUB:
+        return 3;
+    case R4300i_COP1_FUNCT_MUL:
+        return Double ? 8 : 5;
+    case R4300i_COP1_FUNCT_DIV:
+    case R4300i_COP1_FUNCT_SQRT:
+        return Double ? 58 : 29;
+    case R4300i_COP1_FUNCT_ROUND_L:
+    case R4300i_COP1_FUNCT_TRUNC_L:
+    case R4300i_COP1_FUNCT_CEIL_L:
+    case R4300i_COP1_FUNCT_FLOOR_L:
+    case R4300i_COP1_FUNCT_ROUND_W:
+    case R4300i_COP1_FUNCT_TRUNC_W:
+    case R4300i_COP1_FUNCT_CEIL_W:
+    case R4300i_COP1_FUNCT_FLOOR_W:
+    case R4300i_COP1_FUNCT_CVT_W:
+    case R4300i_COP1_FUNCT_CVT_L:
+        return 5;
+    case R4300i_COP1_FUNCT_CVT_S:
+        return Double ? 2 : 1;
+    default:
+        return 1;
+    }
+}
+
 const char * R4300iInstruction::FPR_Type(uint32_t COP1OpCode)
 {
     if (COP1OpCode == R4300i_COP1_S)

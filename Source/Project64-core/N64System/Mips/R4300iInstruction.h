@@ -50,6 +50,7 @@ public:
     uint32_t LoadStoreAddress(const MIPS_DWORD * GPR) const;
     int NumBytesToLoad() const;
     int NumBytesToStore() const;
+    uint32_t CycleCount() const;
 
     union
     {
@@ -122,6 +123,8 @@ private:
     static bool IsTrapByRegister(uint32_t Funct);
     static bool IsTrapByImmediate(uint32_t Rt);
     static bool IsRegImmBranch(uint32_t Rt);
+    static uint32_t SpecialCycleCount(uint32_t Funct);
+    static uint32_t FloatCycleCount(bool Double, uint32_t Funct);
     bool IsStackShift() const;
 
     void DecodeName(std::string & Name, std::string & Param) const;
