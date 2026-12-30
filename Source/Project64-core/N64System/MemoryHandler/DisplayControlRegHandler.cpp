@@ -130,7 +130,13 @@ void DisplayControlRegHandler::WriteRegister(uint32_t Address, uint32_t Value, u
         }
         RequestRDPList();
         break;
-        //case 0x04100008: g_Reg->DPC_CURRENT_REG = Value; break;
+    case 0x04100008:
+    case 0x04100010:
+    case 0x04100014:
+    case 0x04100018:
+    case 0x0410001C:
+        // CURRENT, CLOCK, BUFBUSY, PIPEBUSY and TMEM are read-only on hardware
+        break;
     case 0x0410000C:
         if ((MaskedValue & DPC_CLR_XBUS_DMEM_DMA) != 0 && (Value & DPC_SET_XBUS_DMEM_DMA) == 0)
         {
