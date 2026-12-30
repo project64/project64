@@ -613,6 +613,80 @@ static uint32_t CheckLoadStoreAddress()
     return 1;
 }
 
+struct CycleCountCase
+{
+    uint32_t Word;
+    uint32_t Cycles;
+};
+
+const CycleCountCase CycleCountCases[] = {
+    {0, 1},
+    {Special(A0, V0, T0, 0, R4300i_SPECIAL_ADDU), 1},
+    {Special(0, 0, 0, 0, R4300i_SPECIAL_SYNC), 1},
+    {Special(0, 0, V0, 0, R4300i_SPECIAL_MFLO), 1},
+    {Special(A0, 0, 0, 0, R4300i_SPECIAL_MTHI), 1},
+    {Special(A0, V0, 0, 0, R4300i_SPECIAL_MULT), 5},
+    {Special(A0, V0, 0, 0, R4300i_SPECIAL_MULTU), 5},
+    {Special(A0, V0, 0, 0, R4300i_SPECIAL_DMULT), 8},
+    {Special(A0, V0, 0, 0, R4300i_SPECIAL_DMULTU), 8},
+    {Special(A0, V0, 0, 0, R4300i_SPECIAL_DIV), 37},
+    {Special(A0, V0, 0, 0, R4300i_SPECIAL_DIVU), 37},
+    {Special(A0, V0, 0, 0, R4300i_SPECIAL_DDIV), 69},
+    {Special(A0, V0, 0, 0, R4300i_SPECIAL_DDIVU), 69},
+    {IType(R4300i_LW, A0, V0, 0), 1},
+    {IType(R4300i_SD, A0, V0, 0), 1},
+    {IType(R4300i_BEQL, A0, V0, BranchForward), 1},
+    {JType(R4300i_JAL, 0x400), 1},
+    {Cop(R4300i_CP0, R4300i_COP0_MF, V0, TestStatusReg, 0, 0), 1},
+    {Cop(R4300i_CP0, R4300i_COP0_DMF, V0, TestStatusReg, 0, 0), 1},
+    {Cop(R4300i_CP0, R4300i_COP0_MT, V0, TestStatusReg, 0, 0), 2},
+    {Cop(R4300i_CP0, R4300i_COP0_DMT, V0, TestStatusReg, 0, 0), 2},
+    {Cop0Function(R4300i_COP0_CO_TLBP), 1},
+    {Cop0Function(R4300i_COP0_CO_TLBWR), 1},
+    {Cop(R4300i_CP1, R4300i_COP1_MT, V0, 4, 0, 0), 1},
+    {Cop(R4300i_CP1, R4300i_COP1_DMT, V0, 4, 0, 0), 1},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_ADD), 3},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_ADD), 3},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_SUB), 3},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_SUB), 3},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_MUL), 5},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_MUL), 8},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_DIV), 29},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_DIV), 58},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_SQRT), 29},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_SQRT), 58},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_ABS), 1},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_NEG), 1},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_MOV), 1},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_C_EQ), 1},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_C_NGT), 1},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_ROUND_W), 5},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_TRUNC_L), 5},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_CEIL_W), 5},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_FLOOR_L), 5},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_CVT_W), 5},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_CVT_L), 5},
+    {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_CVT_D), 1},
+    {Fpu(R4300i_COP1_D, R4300i_COP1_FUNCT_CVT_S), 2},
+    {Fpu(R4300i_COP1_W, R4300i_COP1_FUNCT_CVT_S), 5},
+    {Fpu(R4300i_COP1_W, R4300i_COP1_FUNCT_CVT_D), 5},
+    {Fpu(R4300i_COP1_L, R4300i_COP1_FUNCT_CVT_S), 5},
+    {Fpu(R4300i_COP1_L, R4300i_COP1_FUNCT_CVT_D), 5},
+    {Fpu(R4300i_COP1_W, R4300i_COP1_FUNCT_ADD), 1},
+};
+
+static uint32_t CheckCycleCount(const CycleCountCase & Case)
+{
+    R4300iInstruction Instruction(TestAddress, Case.Word);
+    uint32_t Cycles = Instruction.CycleCount();
+    if (Cycles == Case.Cycles)
+    {
+        return 0;
+    }
+    printf("%08X %s: %u cycles, expected %u\n", Case.Word, Instruction.NameAndParam().c_str(), Cycles, Case.Cycles);
+    return 1;
+}
+
 int main()
 {
     uint32_t Failures = 0;
@@ -628,8 +702,12 @@ int main()
     {
         Failures += CheckKind(Case);
     }
+    for (const CycleCountCase & Case : CycleCountCases)
+    {
+        Failures += CheckCycleCount(Case);
+    }
     Failures += CheckLoadStoreAddress();
-    printf("%u failures in %u instruction cases, %u delay slot cases and %u kind cases\n", Failures, (uint32_t)(sizeof(InstructionCases) / sizeof(InstructionCases[0])),
-           (uint32_t)(sizeof(DelaySlotCases) / sizeof(DelaySlotCases[0])), (uint32_t)(sizeof(KindCases) / sizeof(KindCases[0])));
+    printf("%u failures in %u instruction cases, %u delay slot cases, %u kind cases and %u cycle count cases\n", Failures, (uint32_t)(sizeof(InstructionCases) / sizeof(InstructionCases[0])),
+           (uint32_t)(sizeof(DelaySlotCases) / sizeof(DelaySlotCases[0])), (uint32_t)(sizeof(KindCases) / sizeof(KindCases[0])), (uint32_t)(sizeof(CycleCountCases) / sizeof(CycleCountCases[0])));
     return Failures == 0 ? 0 : 1;
 }
