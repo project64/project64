@@ -4,17 +4,19 @@ param(
     [Parameter(Mandatory)] [string] $Rom,
     [Parameter(Mandatory)] [string] $WorkDir,
     [string] $OpenGLDir,
-    [int] $TimeoutSeconds = 600
+    [int] $TimeoutSeconds = 600,
+    [int] $MaxTimingFailures
 )
 $ErrorActionPreference = 'Stop'
 
 $Rom = Resolve-Path $Rom
+$RunName = "$([IO.Path]::GetFileNameWithoutExtension($Rom)) $Platform"
 $Log = Join-Path $WorkDir 'n64-systemtest.log'
 $CpuInterpreter = 1
 $RspInterpreter = 0
 
-function Write-Annotation([string] $Message) {
-    Write-Host "::error title=n64-systemtest $Platform::$($Message.Replace('%', '%25'))"
+function Write-Annotation([string] $Message, [string] $Level = 'error') {
+    Write-Host "::$Level title=$RunName::$($Message.Replace('%', '%25'))"
 }
 
 Remove-Item $WorkDir -Recurse -Force -ErrorAction SilentlyContinue
@@ -48,23 +50,42 @@ Emulate Cache=1
 CPU Method=$RspInterpreter
 "@ | Set-Content "$WorkDir\Config\Project64.cfg" -Encoding ascii
 
-Write-Host "::group::n64-systemtest output ($Platform)"
+Write-Host "::group::$RunName output"
 & "$WorkDir\Project64.exe" --headless --exit-on 'Slowest tests:' --timeout $TimeoutSeconds $Rom | Tee-Object -FilePath $Log
 $ExitCode = $LASTEXITCODE
 Write-Host '::endgroup::'
 
 $Output = @(Get-Content $Log)
-foreach ($Line in $Output -match "^Test '.*' failed:|^Project64 (error|fatal error|break point):") {
+foreach ($Line in $Output -match '^Project64 (error|fatal error|break point):') {
     Write-Annotation $Line
 }
-$Summary = $Output -match '^Finished in ' | Select-Object -First 1
-if ($Summary) {
-    Write-Host $Summary
+foreach ($Line in $Output -match '^(Finished in |[\w-]+: Failed \d+ of )') {
+    Write-Host $Line
 }
 
+$Problems = @()
 if ($ExitCode -ne 0) {
-    throw "Project64 exited with code $ExitCode"
+    $Problems += "Project64 exited with code $ExitCode"
 }
-if ($Summary -notmatch 'Base: Failed 0 of ') {
-    throw 'n64-systemtest did not pass every test'
+if (-not ($Output -match '^Finished in .*Base: Failed 0 of ')) {
+    $Problems += 'n64-systemtest did not pass every base test'
+}
+if ($PSBoundParameters.ContainsKey('MaxTimingFailures')) {
+    $TimingSummary = @($Output -match '^Timing: Failed \d+ of ')[0]
+    if ($TimingSummary -notmatch '^Timing: Failed (\d+) of ') {
+        $Problems += 'n64-systemtest printed no timing summary'
+    }
+    elseif ([int]$Matches[1] -gt $MaxTimingFailures) {
+        $Problems += "timing failures rose to $($Matches[1]), more than the allowed $MaxTimingFailures"
+    }
+    elseif ([int]$Matches[1] -lt $MaxTimingFailures) {
+        Write-Annotation "Timing failures dropped to $($Matches[1]); lower the allowed count from $MaxTimingFailures" 'warning'
+    }
+}
+
+if ($Problems.Count -ne 0) {
+    foreach ($Line in $Output -match "^Test '.*' failed:") {
+        Write-Annotation $Line
+    }
+    throw ($Problems -join '; ')
 }
