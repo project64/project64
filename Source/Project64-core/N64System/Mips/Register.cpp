@@ -415,9 +415,7 @@ void CRegisters::Cop0_MT(COP0Reg Reg, uint64_t Value)
         // Ignore - Read only
         break;
     case COP0Reg_Count:
-        m_SystemTimer.UpdateTimers();
-        m_CP0[Reg] = Value & 0xFFFFFFFF;
-        m_SystemTimer.UpdateCompareTimer();
+        m_SystemTimer.SetCount((uint32_t)Value);
         break;
     case COP0Reg_EntryHi:
         m_CP0[Reg] = Value & 0xC00000FFFFFFE0FF;

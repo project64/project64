@@ -2,8 +2,18 @@
 #include <Common/Trace.h>
 #include <Project64-core/Settings.h>
 #include <Project64-core/TraceModulesProject64.h>
+#include <algorithm>
 
 GameSettings g_GameSettings = {};
+
+static const uint32_t CycleAccurateCounterFactor = (uint32_t)-1;
+static const uint32_t CpuCyclesPerCount = 2;
+
+static void SetOverClockModifier(uint32_t OverClockModifier)
+{
+    g_GameSettings.overClockModifier = std::clamp(OverClockModifier, 1u, 100u);
+    g_GameSettings.timerTicksPerCount = g_GameSettings.overClockModifier * (g_GameSettings.cycleAccurate ? CpuCyclesPerCount : 1);
+}
 
 void RefreshSyncToAudio(void)
 {
@@ -53,19 +63,16 @@ void RefreshGameSettings(void)
     g_GameSettings.lookUpMode = (FUNC_LOOKUP_METHOD)g_Settings->LoadDword(Game_FuncLookupMode);
     g_GameSettings.systemType = (SYSTEM_TYPE)g_Settings->LoadDword(Game_SystemType);
     g_GameSettings.cpuType = (CPU_TYPE)g_Settings->LoadDword(Game_CpuType);
-    g_GameSettings.overClockModifier = g_Settings->LoadDword(Game_OverClockModifier);
-    if (g_GameSettings.countPerOp == 0)
+    g_GameSettings.cycleAccurate = g_GameSettings.countPerOp == CycleAccurateCounterFactor;
+    if (g_GameSettings.cycleAccurate)
+    {
+        g_GameSettings.countPerOp = 1;
+    }
+    else if (g_GameSettings.countPerOp == 0)
     {
         g_GameSettings.countPerOp = 2;
     }
-    if (g_GameSettings.overClockModifier < 1)
-    {
-        g_GameSettings.overClockModifier = 1;
-    }
-    if (g_GameSettings.overClockModifier > 100)
-    {
-        g_GameSettings.overClockModifier = 100;
-    }
+    SetOverClockModifier(g_Settings->LoadDword(Game_OverClockModifier));
     g_GameSettings.diskSeekTimingType = (DISK_SEEK_TYPE)g_Settings->LoadDword(Game_DiskSeekTiming);
     g_GameSettings.unalignedDMA = g_Settings->LoadBool(Game_UnalignedDMA);
     g_GameSettings.enableDisk = g_Settings->LoadBool(Setting_EnableDisk);
@@ -92,22 +99,7 @@ void SetGameOverClockModifier(bool enhancementOverClock, uint32_t enhancementOve
     g_GameSettings.enhancementOverClock = enhancementOverClock;
     g_GameSettings.enhancementOverClockModifier = enhancementOverClockModifier;
 
-    if (g_GameSettings.enhancementOverClock)
-    {
-        g_GameSettings.overClockModifier = g_GameSettings.enhancementOverClockModifier;
-    }
-    else
-    {
-        g_GameSettings.overClockModifier = g_Settings->LoadDword(Game_OverClockModifier);
-    }
-    if (g_GameSettings.overClockModifier < 1)
-    {
-        g_GameSettings.overClockModifier = 1;
-    }
-    if (g_GameSettings.overClockModifier > 100)
-    {
-        g_GameSettings.overClockModifier = 100;
-    }
+    SetOverClockModifier(enhancementOverClock ? enhancementOverClockModifier : g_Settings->LoadDword(Game_OverClockModifier));
 }
 
 static bool s_GameSettingsRegistered = false;

@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)] [string] $WorkDir,
     [string] $OpenGLDir,
     [int] $TimeoutSeconds = 600,
-    [int] $MaxTimingFailures
+    [int] $MaxTimingFailures,
+    [switch] $CycleAccurate
 )
 $ErrorActionPreference = 'Stop'
 
@@ -13,6 +14,7 @@ $Rom = Resolve-Path $Rom
 $RunName = "$([IO.Path]::GetFileNameWithoutExtension($Rom)) $Platform"
 $Log = Join-Path $WorkDir 'n64-systemtest.log'
 $CpuInterpreter = 1
+$CounterFactor = if ($CycleAccurate) { '-1' } else { '2' }
 $RspInterpreter = 0
 
 function Write-Annotation([string] $Message, [string] $Level = 'error') {
@@ -29,6 +31,7 @@ if ($OpenGLDir) {
 [00000000-00000000-C:0]
 Good Name=n64-systemtest
 CpuType=$CpuInterpreter
+Counter Factor=$CounterFactor
 "@ | Set-Content "$WorkDir\Config\Project64.rdb.user" -Encoding ascii
 
 @"

@@ -82,7 +82,8 @@ void R4300iOp::ExecuteOps(uint32_t Cycles)
     bool & TestTimer = m_System.m_TestTimer;
     CSystemEvents & SystemEvents = m_System.m_SystemEvents;
     const bool & DoSomething = SystemEvents.DoSomething();
-    uint32_t CountPerOp = g_GameSettings.countPerOp;
+    const uint32_t CountPerOp = g_GameSettings.countPerOp;
+    const bool CycleAccurate = g_GameSettings.cycleAccurate;
     int32_t & NextTimer = *g_NextTimer;
     bool CheckTimer = false;
     bool updateInstructionMemory = true;
@@ -140,12 +141,21 @@ void R4300iOp::ExecuteOps(uint32_t Cycles)
             }
         }
 
+        uint32_t OpCycles = CycleAccurate ? m_Opcode.CycleCount() : CountPerOp;
+        if (CycleAccurate)
+        {
+            // An instruction's own cycles have passed by the time it reads COUNT
+            NextTimer -= OpCycles;
+        }
         (this->*Jump_Opcode[m_Opcode.op])();
         m_GPR[0].DW = 0; // MIPS $zero hard-wired to 0
-        NextTimer -= CountPerOp;
+        if (!CycleAccurate)
+        {
+            NextTimer -= OpCycles;
+        }
         if (Cycles != (uint32_t)-1)
         {
-            Cycles -= CountPerOp;
+            Cycles = Cycles > OpCycles ? Cycles - OpCycles : 0;
         }
 
         if (g_DebugSettings.trackCPUStepEnded)

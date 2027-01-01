@@ -47,6 +47,7 @@ public:
     uint32_t GetTimer(TimerType Type);
     void StopTimer(TimerType Type);
     void UpdateTimers();
+    void SetCount(uint32_t Value);
     void TimerDone();
     void Reset();
     void UpdateCompareTimer();
@@ -78,6 +79,7 @@ private:
     CN64System & m_System;
     TIMER_DETAILS m_TimerDetatils[MaxTimer];
     int32_t m_LastUpdate;
+    int32_t m_TicksPastCount;
     int32_t & m_NextTimer;
     TimerType m_Current;
     bool m_inFixTimer;

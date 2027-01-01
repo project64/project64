@@ -203,10 +203,11 @@ void VideoInterfaceHandler::UpdateHalfLine()
         return;
     }
 
+    int32_t HalfLineTicks = (int32_t)(g_GameSettings.viRefreshRate * g_GameSettings.timerTicksPerCount);
     int32_t check_value = (int32_t)(m_HalfLineCheck - NextViTimer);
     if (check_value > 0 && check_value < 40)
     {
-        m_NextTimer -= g_GameSettings.viRefreshRate;
+        m_NextTimer -= HalfLineTicks;
         if (m_NextTimer < 0)
         {
             m_NextTimer = 0 - g_GameSettings.countPerOp;
@@ -214,7 +215,7 @@ void VideoInterfaceHandler::UpdateHalfLine()
         m_SystemTimer.UpdateTimers();
         NextViTimer = m_SystemTimer.GetTimer(CSystemTimer::ViTimer);
     }
-    m_HalfLine = (uint32_t)(m_NextTimer / g_GameSettings.viRefreshRate);
+    m_HalfLine = (uint32_t)(m_NextTimer / HalfLineTicks);
     m_HalfLine &= ~1;
     m_HalfLine |= m_FieldSerration;
     VI_V_CURRENT_LINE_REG = m_HalfLine;
