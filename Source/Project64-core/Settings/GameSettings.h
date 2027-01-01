@@ -14,7 +14,9 @@ struct GameSettings
     bool smmTlb;
     uint32_t viRefreshRate;
     uint32_t aiCountPerBytes;
+    bool cycleAccurate;
     uint32_t countPerOp;
+    uint32_t timerTicksPerCount;
     uint32_t rdramSize;
     uint32_t delaySI;
     bool randomizeSipiInterrupts;

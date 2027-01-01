@@ -6,6 +6,7 @@
 CSystemTimer::CSystemTimer(CN64System & System) :
     m_System(System),
     m_LastUpdate(0),
+    m_TicksPastCount(0),
     m_NextTimer(System.m_NextTimer),
     m_Current(UnknownTimer),
     m_inFixTimer(false),
@@ -26,6 +27,7 @@ void CSystemTimer::Reset()
     }
     m_Current = UnknownTimer;
     m_LastUpdate = 0;
+    m_TicksPastCount = 0;
     m_NextTimer = 0;
 
     SetTimer(ViTimer, 50000, false);
@@ -34,7 +36,6 @@ void CSystemTimer::Reset()
 
 void CSystemTimer::SetTimer(TimerType Type, uint32_t Cycles, bool bRelative)
 {
-    Cycles *= g_GameSettings.overClockModifier;
     if (Type >= MaxTimer || Type == UnknownTimer)
     {
         g_Notify->BreakPoint(__FILE__, __LINE__);
@@ -42,21 +43,22 @@ void CSystemTimer::SetTimer(TimerType Type, uint32_t Cycles, bool bRelative)
     }
     UpdateTimers();
 
+    int64_t Ticks = (int64_t)Cycles * g_GameSettings.timerTicksPerCount;
     m_TimerDetatils[Type].Active = true;
     if (bRelative)
     {
         if (m_TimerDetatils[Type].Active)
         {
-            m_TimerDetatils[Type].CyclesToTimer += Cycles; // Add to the timer
+            m_TimerDetatils[Type].CyclesToTimer += Ticks;
         }
         else
         {
-            m_TimerDetatils[Type].CyclesToTimer = (int64_t)Cycles - (int64_t)m_NextTimer; // Replace the new cycles
+            m_TimerDetatils[Type].CyclesToTimer = Ticks - m_TicksPastCount - (int64_t)m_NextTimer;
         }
     }
     else
     {
-        m_TimerDetatils[Type].CyclesToTimer = (int64_t)Cycles - (int64_t)m_NextTimer; // Replace the new cycles
+        m_TimerDetatils[Type].CyclesToTimer = Ticks - m_TicksPastCount - (int64_t)m_NextTimer;
     }
     FixTimers();
 }
@@ -81,7 +83,7 @@ uint32_t CSystemTimer::GetTimer(TimerType Type)
     {
         return 0x7FFFFFFF;
     }
-    return (uint32_t)(CyclesToTimer / g_GameSettings.overClockModifier);
+    return (uint32_t)(CyclesToTimer / g_GameSettings.timerTicksPerCount);
 }
 
 void CSystemTimer::StopTimer(TimerType Type)
@@ -153,13 +155,16 @@ void CSystemTimer::FixTimers()
 
 void CSystemTimer::UpdateTimers()
 {
-    int TimeTaken = (m_LastUpdate - m_NextTimer) / g_GameSettings.overClockModifier;
-    if (TimeTaken != 0)
+    int32_t TicksTaken = m_LastUpdate - m_NextTimer;
+    if (TicksTaken != 0)
     {
         int32_t random, wired;
         m_LastUpdate = m_NextTimer;
+        m_TicksPastCount += TicksTaken;
+        int32_t TimeTaken = m_TicksPastCount / (int32_t)g_GameSettings.timerTicksPerCount;
+        m_TicksPastCount -= TimeTaken * g_GameSettings.timerTicksPerCount;
         m_Reg.COUNT_REGISTER = (uint32_t)(m_Reg.COUNT_REGISTER + TimeTaken);
-        random = (uint32_t)m_Reg.RANDOM_REGISTER - ((TimeTaken * g_GameSettings.overClockModifier) / g_GameSettings.countPerOp);
+        random = (uint32_t)m_Reg.RANDOM_REGISTER - (TicksTaken / g_GameSettings.countPerOp);
         wired = (uint32_t)m_Reg.WIRED_REGISTER;
         if (wired > 31)
         {
@@ -180,6 +185,14 @@ void CSystemTimer::UpdateTimers()
             m_Reg.RANDOM_REGISTER = random & 0x1F;
         }
     }
+}
+
+void CSystemTimer::SetCount(uint32_t Value)
+{
+    UpdateTimers();
+    m_Reg.COUNT_REGISTER = Value;
+    m_TicksPastCount = 0;
+    UpdateCompareTimer();
 }
 
 void CSystemTimer::TimerDone()
@@ -366,6 +379,7 @@ void CSystemTimer::LoadData(zipFile & file)
     unzReadCurrentFile(file, (void *)&m_LastUpdate, sizeof(m_LastUpdate));
     unzReadCurrentFile(file, &m_NextTimer, sizeof(m_NextTimer));
     unzReadCurrentFile(file, (void *)&m_Current, sizeof(m_Current));
+    m_TicksPastCount = 0;
 }
 
 void CSystemTimer::LoadData(CFile & file)
@@ -390,6 +404,7 @@ void CSystemTimer::LoadData(CFile & file)
     file.Read((void *)&m_LastUpdate, sizeof(m_LastUpdate));
     file.Read(&m_NextTimer, sizeof(m_NextTimer));
     file.Read((void *)&m_Current, sizeof(m_Current));
+    m_TicksPastCount = 0;
 }
 
 void CSystemTimer::RecordDifference(CLog & LogFile, const CSystemTimer & rSystemTimer)
@@ -397,6 +412,10 @@ void CSystemTimer::RecordDifference(CLog & LogFile, const CSystemTimer & rSystem
     if (m_LastUpdate != rSystemTimer.m_LastUpdate)
     {
         LogFile.LogF("Timer-LastUpdate: %X %X\r\n", m_LastUpdate, rSystemTimer.m_LastUpdate);
+    }
+    if (m_TicksPastCount != rSystemTimer.m_TicksPastCount)
+    {
+        LogFile.LogF("Timer-TicksPastCount: %X %X\r\n", m_TicksPastCount, rSystemTimer.m_TicksPastCount);
     }
     if (m_NextTimer != rSystemTimer.m_NextTimer)
     {
@@ -427,6 +446,10 @@ void CSystemTimer::RecordDifference(CLog & LogFile, const CSystemTimer & rSystem
 bool CSystemTimer::operator==(const CSystemTimer & rSystemTimer) const
 {
     if (m_LastUpdate != rSystemTimer.m_LastUpdate)
+    {
+        return false;
+    }
+    if (m_TicksPastCount != rSystemTimer.m_TicksPastCount)
     {
         return false;
     }

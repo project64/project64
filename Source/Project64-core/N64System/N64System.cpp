@@ -2324,6 +2324,11 @@ void CN64System::DelayedRelativeJump(uint64_t RelativeLocation)
 
 void CN64System::AnnulDelaySlot()
 {
+    const int32_t AnnulledDelaySlotCycles = 1;
+    if (g_GameSettings.cycleAccurate)
+    {
+        m_NextTimer -= AnnulledDelaySlotCycles;
+    }
     if (m_PipelineStage == PIPELINE_STAGE_JUMP)
     {
         m_JumpToLocation += 4;

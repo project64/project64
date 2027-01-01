@@ -6267,7 +6267,7 @@ void CX64RecompilerOps::UpdateCounters(CRegInfo & RegSet, bool CheckTimer, bool 
         }
     }
 
-    if ((UpdateTimer || g_GameSettings.overClockModifier != 1) && g_SyncSystem)
+    if ((UpdateTimer || g_GameSettings.timerTicksPerCount != 1) && g_SyncSystem)
     {
         RegSet.BeforeCallDirect();
         m_Assembler.sub(asmjit::x86::rsp, 32);

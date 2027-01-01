@@ -15,6 +15,7 @@ concurrency:
 env:
   SYSTEMTEST_ROM_REPO: project64/n64-systemtest
   SYSTEMTEST_ROM_TAG: v3.0.0-1d87f63
+  SYSTEMTEST_TIMING_FAILURE_LIMIT: 923
   MESA_VERSION: 26.3.2
 
 jobs:
@@ -76,7 +77,7 @@ jobs:
       - name: Download n64-systemtest
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download $env:SYSTEMTEST_ROM_TAG --repo $env:SYSTEMTEST_ROM_REPO --pattern n64-systemtest-base.z64 --dir $env:RUNNER_TEMP/rom
+        run: gh release download $env:SYSTEMTEST_ROM_TAG --repo $env:SYSTEMTEST_ROM_REPO --pattern n64-systemtest-base.z64 --pattern n64-systemtest-base-cycle-timing.z64 --dir $env:RUNNER_TEMP/rom
       - name: Download Mesa
         env:
           GH_TOKEN: ${{ github.token }}
@@ -87,13 +88,18 @@ jobs:
       - name: Run n64-systemtest
         env:
           GALLIUM_DRIVER: llvmpipe
-        run: |
-          $rom = Get-ChildItem $env:RUNNER_TEMP/rom -Filter *.z64 | Select-Object -First 1
-          Source/Script/systemtest.ps1 -Platform ${{ matrix.platform }} -Project64Dir $env:RUNNER_TEMP/project64 -Rom $rom.FullName -WorkDir $env:RUNNER_TEMP/systemtest -OpenGLDir $env:RUNNER_TEMP/mesa/${{ matrix.mesa-arch }}
-      - name: Upload log
+        run: Source/Script/systemtest.ps1 -Platform ${{ matrix.platform }} -Project64Dir $env:RUNNER_TEMP/project64 -Rom $env:RUNNER_TEMP/rom/n64-systemtest-base.z64 -WorkDir $env:RUNNER_TEMP/systemtest -OpenGLDir $env:RUNNER_TEMP/mesa/${{ matrix.mesa-arch }}
+      - name: Run n64-systemtest timing
+        if: ${{ !cancelled() }}
+        env:
+          GALLIUM_DRIVER: llvmpipe
+        run: Source/Script/systemtest.ps1 -Platform ${{ matrix.platform }} -Project64Dir $env:RUNNER_TEMP/project64 -Rom $env:RUNNER_TEMP/rom/n64-systemtest-base-cycle-timing.z64 -WorkDir $env:RUNNER_TEMP/systemtest-timing -OpenGLDir $env:RUNNER_TEMP/mesa/${{ matrix.mesa-arch }} -CycleAccurate -MaxTimingFailures $env:SYSTEMTEST_TIMING_FAILURE_LIMIT
+      - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: n64-systemtest-${{ matrix.platform }}
-          path: ${{ runner.temp }}/systemtest/n64-systemtest.log
+          path: |
+            ${{ runner.temp }}/systemtest/n64-systemtest.log
+            ${{ runner.temp }}/systemtest-timing/n64-systemtest.log
           if-no-files-found: ignore
