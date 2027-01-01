@@ -461,13 +461,22 @@ uint32_t R4300iInstruction::CycleCount() const
     {
         return 2;
     }
+    if (op == R4300i_CP0 && (rs & 0x10) != 0 && funct == R4300i_COP0_CO_ERET)
+    {
+        return 2;
+    }
     if (op == R4300i_CP1 && (fmt == R4300i_COP1_S || fmt == R4300i_COP1_D))
     {
         return FloatCycleCount(fmt == R4300i_COP1_D, funct);
     }
     if (op == R4300i_CP1 && (fmt == R4300i_COP1_W || fmt == R4300i_COP1_L))
     {
-        return funct == R4300i_COP1_FUNCT_CVT_S || funct == R4300i_COP1_FUNCT_CVT_D ? 5 : 1;
+        if (funct == R4300i_COP1_FUNCT_CVT_S || funct == R4300i_COP1_FUNCT_CVT_D)
+        {
+            return 5;
+        }
+        // The rest are unimplemented, a multi-cycle operation takes a second cycle to find that out
+        return FloatCycleCount(false, funct) > 1 ? 2 : 1;
     }
     return 1;
 }

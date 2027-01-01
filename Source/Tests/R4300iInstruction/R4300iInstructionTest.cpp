@@ -643,6 +643,7 @@ const CycleCountCase CycleCountCases[] = {
     {Cop(R4300i_CP0, R4300i_COP0_DMT, V0, TestStatusReg, 0, 0), 2},
     {Cop0Function(R4300i_COP0_CO_TLBP), 1},
     {Cop0Function(R4300i_COP0_CO_TLBWR), 1},
+    {Cop0Function(R4300i_COP0_CO_ERET), 2},
     {Cop(R4300i_CP1, R4300i_COP1_MT, V0, 4, 0, 0), 1},
     {Cop(R4300i_CP1, R4300i_COP1_DMT, V0, 4, 0, 0), 1},
     {Fpu(R4300i_COP1_S, R4300i_COP1_FUNCT_ADD), 3},
@@ -672,7 +673,12 @@ const CycleCountCase CycleCountCases[] = {
     {Fpu(R4300i_COP1_W, R4300i_COP1_FUNCT_CVT_D), 5},
     {Fpu(R4300i_COP1_L, R4300i_COP1_FUNCT_CVT_S), 5},
     {Fpu(R4300i_COP1_L, R4300i_COP1_FUNCT_CVT_D), 5},
-    {Fpu(R4300i_COP1_W, R4300i_COP1_FUNCT_ADD), 1},
+    {Fpu(R4300i_COP1_W, R4300i_COP1_FUNCT_ADD), 2},
+    {Fpu(R4300i_COP1_L, R4300i_COP1_FUNCT_MUL), 2},
+    {Fpu(R4300i_COP1_W, R4300i_COP1_FUNCT_ROUND_W), 2},
+    {Fpu(R4300i_COP1_W, R4300i_COP1_FUNCT_CVT_W), 2},
+    {Fpu(R4300i_COP1_L, R4300i_COP1_FUNCT_CVT_W), 2},
+    {Fpu(R4300i_COP1_W, 16), 1},
 };
 
 static uint32_t CheckCycleCount(const CycleCountCase & Case)
