@@ -25,6 +25,11 @@ public:
         return m_Opcode;
     }
 
+    uint32_t OpCycles(void) const
+    {
+        return m_OpCycles;
+    }
+
 private:
     R4300iOp();
     R4300iOp(const R4300iOp &);
@@ -294,6 +299,7 @@ private:
     CTLB & m_TLB;
     CMipsMemoryVM & m_MMU;
     R4300iInstruction m_Opcode;
+    uint32_t m_OpCycles;
     uint64_t & m_PROGRAM_COUNTER;
     MIPS_DWORD * m_GPR;
     MIPS_DWORD * m_FPR;

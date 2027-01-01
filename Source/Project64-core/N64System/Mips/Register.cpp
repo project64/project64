@@ -659,4 +659,25 @@ void CRegisters::TriggerException(uint32_t ExceptionCode, uint32_t Coprocessor)
     m_System.m_TLB.COP0StatusChanged();
     m_System.m_PipelineStage = PIPELINE_STAGE_JUMP;
     m_System.m_JumpToLocation = 0xFFFFFFFF80000180;
+    if (g_GameSettings.cycleAccurate)
+    {
+        ChargeExceptionCycles(ExceptionCode);
+    }
+}
+
+void CRegisters::ChargeExceptionCycles(uint32_t ExceptionCode)
+{
+    const int32_t ExceptionEntryCycles = 4;
+
+    m_System.m_NextTimer -= ExceptionEntryCycles;
+    switch (ExceptionCode)
+    {
+    case EXC_SYSCALL:
+    case EXC_BREAK:
+    case EXC_II:
+    case EXC_CPU:
+        // Raised before the instruction executes, so its own cycles are not spent
+        m_System.m_NextTimer += m_System.m_OpCodes.OpCycles();
+        break;
+    }
 }

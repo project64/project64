@@ -482,6 +482,7 @@ public:
     void Reset(bool bPostPif, CMipsMemoryVM & MMU);
     void TriggerAddressException(uint64_t Address, uint32_t ExceptionCode);
     void TriggerException(uint32_t ExceptionCode, uint32_t Coprocessor = 0);
+    void ChargeExceptionCycles(uint32_t ExceptionCode);
 
     bool Cop0Usable() const;
     bool InterruptPending() const;

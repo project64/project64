@@ -25,6 +25,7 @@ R4300iOp::R4300iOp(CN64System & System, bool Force32bit) :
     m_Reg(System.m_Reg),
     m_TLB(System.m_TLB),
     m_MMU(System.m_MMU_VM),
+    m_OpCycles(1),
     m_PROGRAM_COUNTER(System.m_Reg.m_PROGRAM_COUNTER),
     m_GPR(System.m_Reg.m_GPR),
     m_FPR(System.m_Reg.m_FPR),
@@ -145,6 +146,7 @@ void R4300iOp::ExecuteOps(uint32_t Cycles)
         if (CycleAccurate)
         {
             // An instruction's own cycles have passed by the time it reads COUNT
+            m_OpCycles = OpCycles;
             NextTimer -= OpCycles;
         }
         (this->*Jump_Opcode[m_Opcode.op])();
@@ -227,6 +229,7 @@ void R4300iOp::ExecuteOps(uint32_t Cycles)
             g_Notify->BreakPoint(__FILE__, __LINE__);
         }
     }
+    m_OpCycles = 1;
     g_SystemTimer->UpdateTimers();
 }
 
